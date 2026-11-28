@@ -71,6 +71,12 @@ export function pageForPath(pathname: string): { page: Page; authorId: string | 
   return { ...r, programId: r.page === "program-detail" ? r.authorId : null, authorId: r.page === "program-detail" ? null : r.authorId };
 }
 
+/** false for an address the app does not know: it still opens the home page, but must not be indexed as one */
+export function isKnownPath(pathname: string): boolean {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  return path === "/" || path === "/account" || pageForPathBase(path).page !== "home";
+}
+
 function pageForPathBase(pathname: string): { page: Page; authorId: string | null } {
   const path = pathname.replace(/\/+$/, "") || "/";
   const pm = /^\/programs\/([^/]+)$/.exec(path);

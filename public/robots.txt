@@ -3,5 +3,6 @@ Allow: /
 Disallow: /account
 Disallow: /cart
 Disallow: /payment-result
+Disallow: /author-login
 
 Sitemap: https://sensoria.courses/sitemap.xml

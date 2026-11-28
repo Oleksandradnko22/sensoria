@@ -60,17 +60,12 @@ export default function LegalLayout({ title, lead, metaTitle, metaDescription, s
     return i >= 0 ? i : 0;
   });
 
+  // App.tsx sets the next page's title / description on every page change, so nothing is restored on leaving
   useEffect(() => {
-    const prev = document.title;
     const desc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    const prevDesc = desc?.content;
     document.title = metaTitle;
     if (desc) desc.content = metaDescription;
     h1Ref.current?.focus({ preventScroll: true });
-    return () => {
-      document.title = prev;
-      if (desc && prevDesc !== undefined) desc.content = prevDesc;
-    };
   }, [metaTitle, metaDescription]);
 
   // One section at a time; switching keeps the reader at the top of the panel.

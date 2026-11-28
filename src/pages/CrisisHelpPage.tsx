@@ -16,13 +16,9 @@ const tel = (n: string) => `tel:${n.replace(/\s/g, "")}`;
 
 export default function CrisisHelpPage() {
   const h1Ref = useRef<HTMLHeadingElement>(null);
+  // the tab title and description come from src/seo/pages.ts (App.tsx)
   useEffect(() => {
-    const prev = document.title;
-    document.title = "Допомога в кризі — Sensoria";
     h1Ref.current?.focus({ preventScroll: true });
-    return () => {
-      document.title = prev;
-    };
   }, []);
 
   return (

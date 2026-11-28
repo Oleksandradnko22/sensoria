@@ -151,7 +151,11 @@ function Detail({ program: loadedProgram, session, onBackToCatalog, onRequireLog
   }, []);
   useEffect(() => {
     document.title = `${program.title} — Sensoria`;
-  }, [program.title]);
+    // the same description as the page's own HTML from the build (scripts/seoMaterials.ts)
+    const text = (program.description ?? "").replace(/\s+/g, " ").trim();
+    const desc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (desc && text) desc.content = text.length > 155 ? `${text.slice(0, 154)}…` : text;
+  }, [program.title, program.description]);
   const onTabKey = (e: React.KeyboardEvent, i: number) => {
     if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
     e.preventDefault();

@@ -126,19 +126,10 @@ export default function ContactsPage({ onOpenParticipantDashboard, onOpenAuthorD
   const [copyFailed, setCopyFailed] = useState(false);
   const h1Ref = useRef<HTMLHeadingElement>(null);
 
-  // SPA page change: set the tab title and move focus to the heading so
-  // keyboard / screen-reader users start at the top of the new page.
+  // SPA page change: move focus to the heading so keyboard / screen-reader users start at the top of the new page.
+  // (The tab title and description come from src/seo/pages.ts — App.tsx.)
   useEffect(() => {
-    const prev = document.title;
-    const desc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    const prevDesc = desc?.content;
-    document.title = "Контакти — Sensoria";
-    if (desc) desc.content = "Контакти Sensoria: електронна пошта, допомога в кабінеті, відповіді на часті запитання, співпраця та зворотний зв’язок.";
     h1Ref.current?.focus({ preventScroll: true });
-    return () => {
-      document.title = prev;
-      if (desc && prevDesc !== undefined) desc.content = prevDesc;
-    };
   }, []);
 
   const copy = async () => {

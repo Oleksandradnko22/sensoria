@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { pageForPath, pathForPage } from "./routes.ts";
+import { isKnownPath, pageForPath, pathForPage } from "./routes.ts";
 
 test("page -> path", () => {
   assert.equal(pathForPage("home"), "/");
@@ -30,4 +30,11 @@ test("path -> page", () => {
   assert.deepEqual(pageForPath("/account"), { page: "home", authorId: null, programId: null });
   assert.deepEqual(pageForPath("/nope"), { page: "home", authorId: null, programId: null });
   assert.deepEqual(pageForPath("/authors/%E0%A4%A"), { page: "home", authorId: null, programId: null });
+});
+
+test("unknown addresses are not indexed as the home page", () => {
+  for (const p of ["/", "/account", "/programs", "/programs/", "/programs/x", "/authors/x", "/start", "/admin", "/author-login", "/crisis-help"]) {
+    assert.equal(isKnownPath(p), true, p);
+  }
+  for (const p of ["/nope", "/programs/x/y", "/authors/%E0%A4%A", "/index.php"]) assert.equal(isKnownPath(p), false, p);
 });

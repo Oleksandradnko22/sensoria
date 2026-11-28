@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
 import { loadMaterialsFromDb } from "./lib/publicMaterials";
 import { useMaterialsVersion } from "./lib/materialsStore";
 import "./utils/devPreview"; // reads ?demo= before the router rewrites the URL (dev only)
@@ -47,7 +47,8 @@ import { guides } from "./data/guides";
 import { track } from "./services/analytics";
 import { getStateProfile } from "./utils/getStateProfile";
 import { SHOW_DEMO } from "./utils/demoMode";
-import { pageForPath, pathForPage, type Page } from "./utils/routes";
+import { isKnownPath, pageForPath, pathForPage, type Page } from "./utils/routes";
+import { PAGES as SEO_PAGES, SITE, seoPageFor } from "./seo/pages";
 import { captureReferralFromUrl, claimStoredReferral } from "./lib/referral";
 
 function ProgramPagePlaceholder({
@@ -122,6 +123,13 @@ const LibraryHomePage = lazy(() => import("./pages/LibraryHomePage"));
 const AuthorDashboardPage = lazy(() => import("./pages/AuthorDashboardPage"));
 // the address the site was opened with (the app rewrites it at once, before the session is known)
 const BOOT_PATH = typeof window !== "undefined" ? window.location.pathname : "/";
+// An unknown address still opens the home page (the hosting answers 200 for every path), so search engines are told
+// not to index it — otherwise each mistyped link counts as a copy of the home page («soft 404»).
+if (typeof document !== "undefined" && !isKnownPath(BOOT_PATH)) {
+  const m = document.createElement("meta");
+  m.name = "robots"; m.content = "noindex";
+  document.head.appendChild(m);
+}
 const ParticipantDashboardPage = lazy(() => import("./pages/ParticipantDashboardPage"));
 const DashboardAuthPage = lazy(() => import("./pages/DashboardAuthPage"));
 const AdminDashboardPage = lazy(() => import("./pages/AdminDashboardPage"));
@@ -165,12 +173,28 @@ function AppInner() {
     if (window.location.pathname !== target) window.history.pushState(null, "", target);
   }, [page, authorProfileId, programDetailId]);
 
-  // Tab title per page. Pages with their own title (program, author, legal, contacts, crisis help) set it
-  // themselves: their effects run first, so this one leaves them alone.
-  useEffect(() => {
+  // Tab title, description and canonical per page — the same as the page's own HTML from the build (src/seo/pages.ts).
+  // A layout effect runs before the pages' own effects, so pages with their own title (program, author, legal,
+  // contacts, crisis help) still set it on top of this.
+  useLayoutEffect(() => {
+    const path = pathForPage(page, page === "program-detail" ? programDetailId : authorProfileId);
+    const seo = SEO_HEAD_PAGES.has(page) ? seoPageFor(path) : undefined;
     const t = PAGE_TITLES[page];
-    if (t) document.title = t === DEFAULT_TITLE ? t : `${t} — Sensoria`;
-  }, [page]);
+    if (seo) document.title = seo.title;
+    else if (t) document.title = t === DEFAULT_TITLE ? t : `${t} — Sensoria`;
+    const desc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (desc) desc.content = seo?.description ?? DEFAULT_DESCRIPTION;
+    // canonical: the address without ?ref=… and without a trailing slash; only for pages meant for search
+    let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (seo || page === "program-detail" || page === "author-profile") {
+      if (!link) {
+        link = document.createElement("link");
+        link.rel = "canonical";
+        document.head.appendChild(link);
+      }
+      link.href = `${SITE}${path === "/" ? "/" : path}`;
+    } else link?.remove();
+  }, [page, programDetailId, authorProfileId]);
 
   // `?ref=<authorId>` from an author's referral link is remembered (30 days, last click wins)
   useEffect(() => {
@@ -1771,6 +1795,12 @@ if (page === "admin-dashboard") {
 }
 
 const DEFAULT_TITLE = "Sensoria — психологічні програми, гайди та медитації";
+const DEFAULT_DESCRIPTION = SEO_PAGES[0].description;
+// pages whose title / description come from src/seo/pages.ts (the funnel shares /start, but only its first step is the test page)
+const SEO_HEAD_PAGES = new Set<Page>([
+  "home", "catalog", "guides", "meditations", "state-selection", "contacts", "crisis-help", "for-authors", "author-apply",
+  "terms", "privacy", "refunds", "participant-agreement", "author-agreement",
+]);
 const PAGE_TITLES: Partial<Record<Page, string>> = {
   "for-authors": "Для авторів",
   "author-apply": "Анкета автора",

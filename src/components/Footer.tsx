@@ -70,6 +70,7 @@ export default function Footer({
     { label: "Гайди", onClick: onOpenGuides, path: "/guides" },
     { label: "Медитації", onClick: onOpenMeditations, path: "/meditations" },
     { label: "Психологічний тест", onClick: onOpenTest, path: "/start" },
+    { label: "Статті", path: "/articles" },
   ];
   const documents: Item[] = [
     { label: "Умови використання", onClick: onOpenTerms, path: "/terms" },

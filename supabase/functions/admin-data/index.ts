@@ -1281,7 +1281,29 @@ Deno.serve(async (req) => {
             const { data: cur } = await admin.from("content").select("author_id, status").eq("id", contentId).maybeSingle();
             if (!cur || cur.status !== "review") return json({ error: "Матеріал не на перевірці." }, 400);
             await admin.from("author_details").update({ approved_to_publish: true }).eq("profile_id", cur.author_id);
-            return done("approve_material", { status: "published" }, "approved");
+            const res = await done("approve_material", { status: "published" }, "approved");
+            // the first published material: tell the author, and ask for links to their pages on Sensoria from their
+            // own site and social profiles (the most natural links for search engines — docs/seo-plan.md, розділ 8)
+            if (res.ok && resendKey) {
+              const [{ data: c }, { data: p }] = await Promise.all([
+                admin.from("content").select("kind, slug").eq("id", contentId).maybeSingle(),
+                admin.from("profiles").select("name, email").eq("id", cur.author_id).maybeSingle(),
+              ]);
+              if (p?.email) {
+                const site = Deno.env.get("SITE_URL") ?? "https://sensoria.courses";
+                const materialUrl = c?.kind === "guide" && c.slug ? `${site}/guides/${encodeURIComponent(c.slug)}`
+                  : c?.kind === "meditation" && c.slug ? `${site}/meditations/${encodeURIComponent(c.slug)}`
+                  : `${site}/programs/${encodeURIComponent(contentId)}`;
+                const authorUrl = `${site}/authors/${encodeURIComponent(cur.author_id)}`;
+                const text = `Вітаємо${p.name ? `, ${p.name}` : ""}!\n\nВаш матеріал «${item.title}» перевірено й опубліковано на Sensoria: ${materialUrl}\n\nЩоб люди, які вже знають вас, легко знайшли ваші матеріали, додайте посилання на вашу сторінку автора на свій сайт, в опис профілю в Instagram, Telegram-каналі чи на інших платформах: ${authorUrl}\n\nНаприклад: «Мої програми, гайди й медитації на Sensoria — ${authorUrl}».\n\nПосилання для продажу з вашою реферальною позначкою — у кабінеті, розділ «Просування».\n\nПитання — відповідайте на цей лист або пишіть ${OPERATOR.email}.`;
+                await fetch("https://api.resend.com/emails", {
+                  method: "POST",
+                  headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+                  body: JSON.stringify({ from: fromAddress, to: p.email, subject: "Ваш перший матеріал опубліковано на Sensoria", ...brandFromText("Матеріал опубліковано", text, "Ви отримали цей лист, бо ваш матеріал опубліковано на Sensoria.") }),
+                }).catch(() => {});
+              }
+            }
+            return res;
           }
           case "send_back":
             return done("send_back_material", { status: "draft" }, "sent_back");

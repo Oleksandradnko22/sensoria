@@ -41,6 +41,8 @@ type Props = {
   initialCategories?: string[];
   // Set when arriving from a Header search-result click: opens that meditation's page straight away.
   initialSelectedId?: string;
+  /** the meditation opened / closed here (null) — App keeps the address /meditations/<id> in step */
+  onItemChange?: (id: string | null) => void;
   session?: Profile | null;
   onRequireLogin?: () => void;
   // «Почати практику» for a meditation already in the cabinet
@@ -53,7 +55,7 @@ const chip = (active: boolean) =>
   }`;
 const heading = "mb-2.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-white";
 
-export default function MeditationsCatalogPage({ meditations, initialCategories = [], initialSelectedId, session, onRequireLogin, onStart }: Props) {
+export default function MeditationsCatalogPage({ meditations, initialCategories = [], initialSelectedId, session, onRequireLogin, onStart, onItemChange }: Props) {
   const materialsVersion = useMaterialsVersion();
   const catalog = useMemo<Meditation[]>(() => (import.meta.env.DEV && DEMO_CONTENT ? [...meditations, ...demoMeditations] : [...meditations]), [meditations, materialsVersion]);
   const [search, setSearch] = useState("");
@@ -70,15 +72,27 @@ export default function MeditationsCatalogPage({ meditations, initialCategories 
   const drawerCloseRef = useRef<HTMLButtonElement>(null);
 
   // Arriving from a search result: show the meditation's page and mark its card.
+  // a direct visit to /meditations/<id> waits for the database read (materialsVersion); Back to /meditations closes it
   useEffect(() => {
-    if (!initialSelectedId) return;
+    if (!initialSelectedId) {
+      if (onItemChange) setSelected(null);
+      return;
+    }
     const found = meditations.find((m) => m.id === initialSelectedId);
     if (!found) return;
     setSelected(found);
     setHighlightedId(found.id);
     const t = setTimeout(() => setHighlightedId(null), 2200);
     return () => clearTimeout(t);
-  }, [initialSelectedId, meditations]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialSelectedId, meditations, materialsVersion]);
+  useEffect(() => {
+    if (selected) setItemHead(selected.title, selected.description);
+  }, [selected]);
+  const openItem = (m: Meditation | null) => {
+    setSelected(m);
+    onItemChange?.(m ? m.id : null);
+  };
 
   // Filter drawer (below lg): Escape closes, the page behind does not scroll, focus goes in and back.
   useEffect(() => {
@@ -317,7 +331,7 @@ export default function MeditationsCatalogPage({ meditations, initialCategories 
                   <CatalogMeditationCard
                     key={m.id}
                     meditation={m}
-                    onOpen={() => setSelected(m)}
+                    onOpen={() => openItem(m)}
                     highlighted={m.id === highlightedId}
                     saved={canBookmark && !isDemo(m) ? saved.has(m.id) : undefined}
                     onToggleSaved={canBookmark && !isDemo(m) ? () => void toggleSaved(m) : undefined}
@@ -370,7 +384,7 @@ export default function MeditationsCatalogPage({ meditations, initialCategories 
       {selected && (
         <MeditationDetailModal
           meditation={selected}
-          onClose={() => setSelected(null)}
+          onClose={() => openItem(null)}
           userId={userId}
           isParticipant={role === "participant"}
           onStart={onStart}
@@ -379,4 +393,12 @@ export default function MeditationsCatalogPage({ meditations, initialCategories 
       )}
     </section>
   );
+}
+
+// the open material's own tab title and description (the address is /guides/<id>, /meditations/<id>)
+function setItemHead(title: string, description: string) {
+  document.title = `${title} — Sensoria`;
+  const text = description.replace(/\s+/g, " ").trim();
+  const desc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+  if (desc && text) desc.content = text.length > 155 ? `${text.slice(0, 154)}…` : text;
 }

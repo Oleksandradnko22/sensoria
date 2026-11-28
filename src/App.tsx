@@ -15,7 +15,8 @@ import ProgramsSection from "./components/ProgramsSection";
 import TestPopup from "./components/TestPopup";
 import Footer from "./components/Footer";
 import ParallaxBackground from "./components/ParallaxBackground";
-import FAQSection from "./components/FAQSection";
+// the FAQ sits at the bottom of the home page and brings framer-motion with it: loaded on its own, not with every page
+const FAQSection = lazy(() => import("./components/FAQSection"));
 import {
   checkAndMarkTabOpen,
   touchSession,
@@ -47,8 +48,9 @@ import { guides } from "./data/guides";
 import { track } from "./services/analytics";
 import { getStateProfile } from "./utils/getStateProfile";
 import { SHOW_DEMO } from "./utils/demoMode";
-import { isKnownPath, pageForPath, pathForPage, type Page } from "./utils/routes";
+import { isKnownPath, itemIdForPath, pageForPath, pathForPage, type Page } from "./utils/routes";
 import { PAGES as SEO_PAGES, SITE, seoPageFor } from "./seo/pages";
+import { visibleArticles } from "./content/articles";
 import { captureReferralFromUrl, claimStoredReferral } from "./lib/referral";
 
 function ProgramPagePlaceholder({
@@ -115,6 +117,9 @@ const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 const RefundsPage = lazy(() => import("./pages/RefundsPage"));
 const AuthorAgreementPage = lazy(() => import("./pages/AuthorAgreementPage"));
 const ParticipantAgreementPage = lazy(() => import("./pages/ParticipantAgreementPage"));
+const ArticlesPage = lazy(() => import("./pages/ArticlesPage"));
+const ArticlePage = lazy(() => import("./pages/ArticlesPage").then((m) => ({ default: m.ArticlePage })));
+const ArticleNotFound = lazy(() => import("./pages/ArticlesPage").then((m) => ({ default: m.ArticleNotFound })));
 const CrisisHelpPage = lazy(() => import("./pages/CrisisHelpPage"));
 const PaymentResultPage = lazy(() => import("./pages/PaymentResultPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
@@ -166,18 +171,34 @@ function AppInner() {
 
   // Program detail page (/programs/:id): the id lives in the URL.
   const [programDetailId, setProgramDetailId] = useState<string | null>(initialRoute.programId);
+  // A guide / meditation open in its catalog (/guides/:id, /meditations/:id) and an article (/articles/:slug).
+  const bootItemId = typeof window !== "undefined" ? itemIdForPath(window.location.pathname) : null;
+  const [guideInitialId, setGuideInitialId] = useState<string | undefined>(
+    initialRoute.page === "guides" ? bootItemId ?? undefined : undefined
+  );
+  const [meditationInitialId, setMeditationInitialId] = useState<string | undefined>(
+    initialRoute.page === "meditations" ? bootItemId ?? undefined : undefined
+  );
+  const [articleSlug, setArticleSlug] = useState<string | null>(initialRoute.page === "article" ? bootItemId : null);
+  const pageEntity = (p: Page): string | null =>
+    p === "program-detail" ? programDetailId
+      : p === "guides" ? guideInitialId ?? null
+      : p === "meditations" ? meditationInitialId ?? null
+      : p === "article" ? articleSlug
+      : authorProfileId;
 
   // page -> URL (push only when it actually changes the address)
   useEffect(() => {
-    const target = pathForPage(page, page === "program-detail" ? programDetailId : authorProfileId);
+    const target = pathForPage(page, pageEntity(page));
     if (window.location.pathname !== target) window.history.pushState(null, "", target);
-  }, [page, authorProfileId, programDetailId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, authorProfileId, programDetailId, guideInitialId, meditationInitialId, articleSlug]);
 
   // Tab title, description and canonical per page — the same as the page's own HTML from the build (src/seo/pages.ts).
   // A layout effect runs before the pages' own effects, so pages with their own title (program, author, legal,
   // contacts, crisis help) still set it on top of this.
   useLayoutEffect(() => {
-    const path = pathForPage(page, page === "program-detail" ? programDetailId : authorProfileId);
+    const path = pathForPage(page, pageEntity(page));
     const seo = SEO_HEAD_PAGES.has(page) ? seoPageFor(path) : undefined;
     const t = PAGE_TITLES[page];
     if (seo) document.title = seo.title;
@@ -186,7 +207,7 @@ function AppInner() {
     if (desc) desc.content = seo?.description ?? DEFAULT_DESCRIPTION;
     // canonical: the address without ?ref=… and without a trailing slash; only for pages meant for search
     let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (seo || page === "program-detail" || page === "author-profile") {
+    if (seo || page === "program-detail" || page === "author-profile" || page === "article" || ((page === "guides" || page === "meditations") && pageEntity(page))) {
       if (!link) {
         link = document.createElement("link");
         link.rel = "canonical";
@@ -194,7 +215,8 @@ function AppInner() {
       }
       link.href = `${SITE}${path === "/" ? "/" : path}`;
     } else link?.remove();
-  }, [page, programDetailId, authorProfileId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, programDetailId, authorProfileId, guideInitialId, meditationInitialId, articleSlug]);
 
   // `?ref=<authorId>` from an author's referral link is remembered (30 days, last click wins)
   useEffect(() => {
@@ -215,6 +237,10 @@ function AppInner() {
       setPage(r.page);
       setAuthorProfileId(r.authorId);
       setProgramDetailId(r.programId);
+      const item = itemIdForPath(window.location.pathname);
+      if (r.page === "guides") setGuideInitialId(item ?? undefined);
+      if (r.page === "meditations") setMeditationInitialId(item ?? undefined);
+      if (r.page === "article") setArticleSlug(item);
       window.scrollTo(0, 0);
     };
     window.addEventListener("popstate", onPop);
@@ -445,12 +471,7 @@ function AppInner() {
   // instead of a filter. Guides/Meditations don't have their own
   // top-level "selected" state the way Programs already does
   // (openProgram, below), so these fill that gap.
-  const [guideInitialId, setGuideInitialId] = useState<string | undefined>(
-    undefined
-  );
-  const [meditationInitialId, setMeditationInitialId] = useState<
-    string | undefined
-  >(undefined);
+  // (guideInitialId / meditationInitialId are declared next to programDetailId: the address mirrors them)
 
   const openTest = () => {
   setPage("state-selection");
@@ -565,6 +586,22 @@ function AppInner() {
     setMeditationInitialId(id);
     setMeditationsInitialCategories([]);
     setPage("meditations");
+    window.scrollTo(0, 0);
+  };
+
+  // A link inside an article («/programs», «/articles/<slug>», «/crisis-help»…) opens that page without a reload.
+  const navigateTo = (path: string) => {
+    const pathname = path.split(/[?#]/)[0] || "/";
+    const r = pageForPath(pathname);
+    const item = itemIdForPath(pathname);
+    setAuthorProfileId(r.authorId);
+    setProgramDetailId(r.programId);
+    setGuideInitialId(r.page === "guides" ? item ?? undefined : undefined);
+    setGuidesInitialCategories([]);
+    setMeditationInitialId(r.page === "meditations" ? item ?? undefined : undefined);
+    setMeditationsInitialCategories([]);
+    setArticleSlug(r.page === "article" ? item : null);
+    setPage(r.page);
     window.scrollTo(0, 0);
   };
 
@@ -937,7 +974,7 @@ if (page === "guides") {
   programs={allPrograms}
   session={session}
 />
-        <GuidesCatalogPage initialGuideId={guideInitialId} initialCategories={guidesInitialCategories} session={session ?? null} onRequireLogin={openParticipantDashboard} />
+        <GuidesCatalogPage initialGuideId={guideInitialId} initialCategories={guidesInitialCategories} session={session ?? null} onRequireLogin={openParticipantDashboard} onItemChange={(id) => setGuideInitialId(id ?? undefined)} />
       </div>
     </div>
   );
@@ -1178,6 +1215,46 @@ if (page === "crisis-help") {
   );
 }
 
+if (page === "articles" || page === "article") {
+  const article = page === "article" ? visibleArticles(import.meta.env.DEV).find((a) => a.slug === articleSlug) : undefined;
+  return (
+    <div key={page} className="page-transition">
+      <div className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-[#1e3a8a] via-[#2563eb] to-[#8b5cf6] text-white">
+        <Header
+          onGoHome={goHome}
+          onOpenTest={openTest}
+          onOpenCatalog={openCatalog}
+          onOpenGuides={openGuides}
+          onOpenMeditations={openMeditations}
+          onSelectProgram={selectProgramById}
+          onSelectGuide={selectGuideById}
+          onSelectMeditation={selectMeditationById}
+          onOpenAuthorDashboard={openAuthorDashboard}
+          onOpenParticipantDashboard={openParticipantDashboard}
+          programs={allPrograms}
+          session={session}
+        />
+        {page === "articles" ? (
+          <ArticlesPage onNavigate={navigateTo} />
+        ) : article ? (
+          <ArticlePage key={article.slug} article={article} onNavigate={navigateTo} />
+        ) : (
+          <ArticleNotFound onNavigate={navigateTo} />
+        )}
+        <Footer
+          onOpenTest={openTest}
+          onGoHome={goHome}
+          onOpenCatalog={openCatalog}
+          onOpenGuides={openGuides}
+          onOpenMeditations={openMeditations}
+          onOpenContacts={openContacts} onOpenTerms={openTerms} onOpenPrivacy={openPrivacy} onOpenRefunds={openRefunds}
+          compact
+        />
+      </div>
+    </div>
+  );
+}
+
 if (page === "for-authors") {
   return (
     <div key={page} className="page-transition">
@@ -1281,6 +1358,7 @@ if (page === "meditations") {
           meditations={meditations}
           initialCategories={meditationsInitialCategories}
           initialSelectedId={meditationInitialId}
+          onItemChange={(id) => setMeditationInitialId(id ?? undefined)}
           session={session}
           onRequireLogin={openParticipantDashboard}
           onStart={openParticipantDashboard}
@@ -1782,7 +1860,9 @@ if (page === "admin-dashboard") {
       />
 
       {/* FAQ */}
-      <FAQSection onOpenTest={openTest} />
+      <Suspense fallback={null}>
+        <FAQSection onOpenTest={openTest} />
+      </Suspense>
       </main>
 
       {/* TEST POPUP */}
@@ -1799,7 +1879,7 @@ const DEFAULT_DESCRIPTION = SEO_PAGES[0].description;
 // pages whose title / description come from src/seo/pages.ts (the funnel shares /start, but only its first step is the test page)
 const SEO_HEAD_PAGES = new Set<Page>([
   "home", "catalog", "guides", "meditations", "state-selection", "contacts", "crisis-help", "for-authors", "author-apply",
-  "terms", "privacy", "refunds", "participant-agreement", "author-agreement",
+  "terms", "privacy", "refunds", "participant-agreement", "author-agreement", "articles",
 ]);
 const PAGE_TITLES: Partial<Record<Page, string>> = {
   "for-authors": "Для авторів",

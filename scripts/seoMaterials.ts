@@ -78,6 +78,8 @@ export async function loadMaterialPages(url: string | undefined, key: string | u
     }
   }
 
+  pages.push(...(await loadGuideAndMeditationPages(url, key)));
+
   // an author gets a page of their own once they have a published program; only the public name goes into it
   for (const [id, a] of authors) {
     const path = `/authors/${encodeURIComponent(id)}`;
@@ -95,4 +97,70 @@ export async function loadMaterialPages(url: string | undefined, key: string | u
     });
   }
   return pages;
+}
+
+type ItemRow = {
+  kind: "guide" | "meditation";
+  slug: string;
+  title: string;
+  description: string | null;
+  price: number | string;
+  duration_minutes: number | null;
+  updated_at: string | null;
+  author: { name: string | null } | null;
+};
+
+// Guides and meditations open in their catalog at /guides/<slug> and /meditations/<slug> (the app's id is the slug).
+// The audio / file address never goes into the page: paid files stay private.
+async function loadGuideAndMeditationPages(url: string, key: string): Promise<SeoPage[]> {
+  let rows: ItemRow[];
+  try {
+    const res = await fetch(
+      `${url}/rest/v1/content?select=kind,slug,title,description,price,duration_minutes,updated_at,author:profiles(name)&kind=in.(guide,meditation)&status=eq.published&slug=not.is.null`,
+      { headers: { apikey: key, Authorization: `Bearer ${key}` } },
+    );
+    if (!res.ok) {
+      console.warn(`seo: published guides / meditations not loaded (${res.status})`);
+      return [];
+    }
+    rows = (await res.json()) as ItemRow[];
+  } catch (e) {
+    console.warn("seo: published guides / meditations not loaded", e);
+    return [];
+  }
+  return rows.map((r) => {
+    const isGuide = r.kind === "guide";
+    const base = isGuide ? "/guides" : "/meditations";
+    const path = `${base}/${encodeURIComponent(r.slug)}`;
+    const title = oneLine(r.title);
+    const desc = clip(oneLine(r.description ?? ""), 155);
+    const authorName = r.author?.name ? oneLine(r.author.name) : null;
+    const price = Number(r.price) || 0;
+    const fallback = isGuide ? `Практичний гайд «${clip(title, 80)}» на Sensoria.` : `Аудіомедитація «${clip(title, 80)}» українською на Sensoria.`;
+    return {
+      path,
+      title: clip(`${title} — Sensoria`, 60),
+      description: desc || fallback,
+      h1: title,
+      body: `${desc ? `<p>${esc(desc)}</p>` : ""}${authorName ? `<p>Автор: ${esc(authorName)}</p>` : ""}<p><a href="${base}">${isGuide ? "Усі гайди" : "Усі медитації"}</a></p>`,
+      lastmod: r.updated_at?.slice(0, 10),
+      jsonLd: [
+        {
+          "@context": "https://schema.org",
+          "@type": isGuide ? "CreativeWork" : "AudioObject",
+          name: title,
+          description: desc || title,
+          url: `${SITE}${path}`,
+          inLanguage: "uk",
+          ...(isGuide ? { learningResourceType: "гайд" } : {}),
+          ...(!isGuide && r.duration_minutes ? { duration: `PT${Math.round(r.duration_minutes)}M` } : {}),
+          ...(authorName ? { creator: { "@type": "Person", name: authorName } } : {}),
+          publisher: { "@type": "Organization", name: "Sensoria", url: `${SITE}/` },
+          isAccessibleForFree: price <= 0,
+          ...(price > 0 ? { offers: { "@type": "Offer", price: price.toFixed(2), priceCurrency: "UAH" } } : {}),
+        },
+        breadcrumbs([["Головна", "/"], [isGuide ? "Гайди" : "Медитації", base], [title, path]]),
+      ],
+    } satisfies SeoPage;
+  });
 }

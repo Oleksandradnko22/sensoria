@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { DEFAULT_IMAGE, PAGES, SITE, type SeoPage } from './src/seo/pages'
 import { loadMaterialPages } from './scripts/seoMaterials'
+import { articlePages } from './src/seo/articlePages'
 
 // Search engines, Bing and link previews (Instagram, Telegram, Viber…) read only the HTML, never run the app. Every
 // public page gets its own copy of index.html (the hosting serves /programs from programs.html): its own title,
@@ -64,7 +65,7 @@ function seoPages(env: Record<string, string>): Plugin {
       const html = readFileSync('dist/index.html', 'utf8')
       // before the launch the catalogue is closed to visitors, so no program / author pages yet
       const materials = Date.now() >= LAUNCH_AT ? await loadMaterialPages(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY) : []
-      const all = [...PAGES, ...materials]
+      const all = [...PAGES, ...articlePages(), ...materials]
       for (const p of all) {
         const file = p.path ? `dist${p.path}.html` : 'dist/index.html'
         mkdirSync(dirname(file), { recursive: true })

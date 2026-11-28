@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isKnownPath, pageForPath, pathForPage } from "./routes.ts";
+import { isKnownPath, itemIdForPath, pageForPath, pathForPage } from "./routes.ts";
 
 test("page -> path", () => {
   assert.equal(pathForPage("home"), "/");
@@ -37,4 +37,21 @@ test("unknown addresses are not indexed as the home page", () => {
     assert.equal(isKnownPath(p), true, p);
   }
   for (const p of ["/nope", "/programs/x/y", "/authors/%E0%A4%A", "/index.php"]) assert.equal(isKnownPath(p), false, p);
+});
+
+test("guides, meditations and articles have addresses of their own", () => {
+  assert.equal(pathForPage("guides", "anxiety-basics"), "/guides/anxiety-basics");
+  assert.equal(pathForPage("guides"), "/guides");
+  assert.equal(pathForPage("meditations", "a b"), "/meditations/a%20b");
+  assert.equal(pathForPage("article", "yak-zasnuty"), "/articles/yak-zasnuty");
+  assert.equal(pathForPage("articles"), "/articles");
+  assert.deepEqual(pageForPath("/guides/x"), { page: "guides", authorId: null, programId: null });
+  assert.deepEqual(pageForPath("/meditations/x/"), { page: "meditations", authorId: null, programId: null });
+  assert.deepEqual(pageForPath("/articles/x"), { page: "article", authorId: null, programId: null });
+  assert.deepEqual(pageForPath("/articles"), { page: "articles", authorId: null, programId: null });
+  assert.equal(itemIdForPath("/meditations/a%20b"), "a b");
+  assert.equal(itemIdForPath("/guides/%E0%A4%A"), null);
+  assert.equal(itemIdForPath("/programs/x"), null);
+  assert.equal(isKnownPath("/guides/%E0%A4%A"), false);
+  assert.equal(isKnownPath("/articles/x"), true);
 });

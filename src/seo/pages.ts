@@ -43,7 +43,7 @@ const orgAndSite = [
     "@id": ORG_ID,
     name: "Sensoria",
     url: `${SITE}/`,
-    logo: `${SITE}/favicon.png`,
+    logo: `${SITE}/logo.png`,
     description: "Онлайн-платформа психологічних матеріалів: програми, практичні гайди й аудіомедитації українською.",
     // sameAs: add the official social profiles here once they exist
   },
@@ -60,7 +60,7 @@ const orgAndSite = [
 
 const nav =
   '<p><a href="/programs">Програми</a> · <a href="/guides">Гайди</a> · <a href="/meditations">Медитації</a> · ' +
-  '<a href="/start">Тест самопочуття</a> · <a href="/for-authors">Для авторів</a> · <a href="/crisis-help">Допомога в кризі</a></p>';
+  '<a href="/start">Тест самопочуття</a> · <a href="/articles">Статті</a> · <a href="/for-authors">Для авторів</a> · <a href="/crisis-help">Допомога в кризі</a></p>';
 const notMedical = "<p>Sensoria — освітня платформа. Матеріали не є медичною послугою й не замінюють консультацію фахівця.</p>";
 const crumbs = (name: string, path: string) => [breadcrumbs([["Головна", "/"], [name, path]])];
 
@@ -120,6 +120,16 @@ export const PAGES: SeoPage[] = [
     h1: "Короткий тест самопочуття",
     body: `<p>Кілька питань про стрес, втому, сон і настрій — і добірка програм, гайдів і медитацій під ваші відповіді. Безкоштовно. Тест не є діагнозом і не замінює консультацію фахівця.</p>${nav}`,
     jsonLd: crumbs("Тест самопочуття", "/start"),
+    lastmod: LAUNCH_DAY,
+  },
+  {
+    path: "/articles",
+    title: "Статті про тривогу, стрес, сон і вигорання — Sensoria",
+    description: "Прості пояснення й вправи для самодопомоги від авторів Sensoria: тривога, стрес, сон, вигорання, самооцінка, дихальні практики.",
+    ogTitle: "Статті Sensoria",
+    h1: "Статті",
+    body: `<p>Прості пояснення й вправи для самодопомоги від авторів Sensoria: тривога, стрес, сон, вигорання, самооцінка.</p>${nav}`,
+    jsonLd: crumbs("Статті", "/articles"),
     lastmod: LAUNCH_DAY,
   },
   {

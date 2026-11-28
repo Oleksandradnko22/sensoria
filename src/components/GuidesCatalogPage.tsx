@@ -46,6 +46,8 @@ type Props = {
   // Set when arriving from a Header search-result click — opens that exact guide's preview modal
   // immediately instead of just landing on the catalog.
   initialGuideId?: string;
+  /** the guide opened / closed here (null) — App keeps the address /guides/<id> in step */
+  onItemChange?: (id: string | null) => void;
   // Seeds the emotional-state filter from outside (e.g. the Emotional Profile page's "Переглянути всі").
   // Still just the starting point — fully changeable once here.
   initialCategories?: string[];
@@ -59,7 +61,7 @@ const chip = (active: boolean) =>
   }`;
 const heading = "mb-2.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-white";
 
-export default function GuidesCatalogPage({ initialGuideId, initialCategories = [], session, onRequireLogin }: Props) {
+export default function GuidesCatalogPage({ initialGuideId, initialCategories = [], session, onRequireLogin, onItemChange }: Props) {
   const [search, setSearch] = useState("");
   const [selectedSort, setSelectedSort] = useState<SortId>("default");
   const [selectedPrice, setSelectedPrice] = useState(DEFAULT_GUIDE_FILTERS.price);
@@ -74,11 +76,6 @@ export default function GuidesCatalogPage({ initialGuideId, initialCategories = 
   const gridRef = useRef<HTMLDivElement>(null);
   const drawerCloseRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (!initialGuideId) return;
-    const found = guides.find((g) => g.id === initialGuideId);
-    if (found) setSelectedGuide(found);
-  }, [initialGuideId]);
 
   // Filter drawer (below lg): Escape closes, the page behind does not scroll, focus goes in and back.
   useEffect(() => {
@@ -101,6 +98,25 @@ export default function GuidesCatalogPage({ initialGuideId, initialCategories = 
   }
 
   const materialsVersion = useMaterialsVersion();
+
+  // /guides/<id>: open that guide once the list has it (a direct visit waits for the database read). Back to /guides
+  // (no id any more) closes it.
+  useEffect(() => {
+    if (!initialGuideId) {
+      if (onItemChange) setSelectedGuide(null);
+      return;
+    }
+    const found = guides.find((g) => g.id === initialGuideId);
+    if (found) setSelectedGuide(found);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialGuideId, materialsVersion]);
+  useEffect(() => {
+    if (selectedGuide) setItemHead(selectedGuide.title, selectedGuide.description);
+  }, [selectedGuide]);
+  const openGuide = (g: Guide | null) => {
+    setSelectedGuide(g);
+    onItemChange?.(g ? g.id : null);
+  };
   const filteredGuides = useMemo(
     () => filterAndSortGuides(withDemo(guides), { search, price: selectedPrice, format: selectedCategory, states: selectedStateTags, sort: selectedSort }),
     [search, selectedSort, selectedPrice, selectedCategory, selectedStateTags, materialsVersion],
@@ -342,7 +358,7 @@ export default function GuidesCatalogPage({ initialGuideId, initialCategories = 
                   <CatalogGuideCard
                     key={guide.id}
                     guide={guide}
-                    onOpen={() => setSelectedGuide(guide)}
+                    onOpen={() => openGuide(guide)}
                     saved={canBookmark && !isDemo(guide) ? saved.has(guide.id) : undefined}
                     onToggleSaved={canBookmark && !isDemo(guide) ? () => void toggleSaved(guide) : undefined}
                   />
@@ -395,8 +411,16 @@ export default function GuidesCatalogPage({ initialGuideId, initialCategories = 
       {/* inside the section, so the gap above the footer is the page colour (not the dark app background) */}
       <Footer />
 
-      {selectedGuide && <GuidePreviewModal guide={selectedGuide} onClose={() => setSelectedGuide(null)} userId={userId} isParticipant={role === "participant"} />}
+      {selectedGuide && <GuidePreviewModal guide={selectedGuide} onClose={() => openGuide(null)} userId={userId} isParticipant={role === "participant"} />}
     </section>
     </>
   );
+}
+
+// the open material's own tab title and description (the address is /guides/<id>, /meditations/<id>)
+function setItemHead(title: string, description: string) {
+  document.title = `${title} — Sensoria`;
+  const text = description.replace(/\s+/g, " ").trim();
+  const desc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+  if (desc && text) desc.content = text.length > 155 ? `${text.slice(0, 154)}…` : text;
 }

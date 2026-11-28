@@ -34,7 +34,9 @@ export type Page =
   | "crisis-help"
   | "for-authors"
   | "author-apply"
-  | "payment-result";
+  | "payment-result"
+  | "articles"
+  | "article";
 
 const FUNNEL: Page[] = ["state-selection", "test", "result", "registration", "login", "preparing", "recommendation", "program"];
 const ACCOUNT: Page[] = ["author-dashboard", "participant-dashboard", "author-auth", "participant-auth", "admin-dashboard"];
@@ -46,8 +48,11 @@ export function pathForPage(page: Page, entityId?: string | null): string {
   if (page === "program-detail") return entityId ? `/programs/${encodeURIComponent(entityId)}` : "/programs";
   if (page === "catalog") return "/programs";
   if (page === "cart") return "/cart";
-  if (page === "guides") return "/guides";
-  if (page === "meditations") return "/meditations";
+  // a guide / meditation opened from its catalog has an address of its own (search engines index each one)
+  if (page === "guides") return entityId ? `/guides/${encodeURIComponent(entityId)}` : "/guides";
+  if (page === "meditations") return entityId ? `/meditations/${encodeURIComponent(entityId)}` : "/meditations";
+  if (page === "articles") return "/articles";
+  if (page === "article") return entityId ? `/articles/${encodeURIComponent(entityId)}` : "/articles";
   if (page === "contacts") return "/contacts";
   if (page === "terms") return "/terms";
   if (page === "privacy") return "/privacy";
@@ -71,6 +76,17 @@ export function pageForPath(pathname: string): { page: Page; authorId: string | 
   return { ...r, programId: r.page === "program-detail" ? r.authorId : null, authorId: r.page === "program-detail" ? null : r.authorId };
 }
 
+/** the guide / meditation / article id in «/guides/<id>», «/meditations/<id>», «/articles/<slug>» (else null) */
+export function itemIdForPath(pathname: string): string | null {
+  const m = /^\/(?:guides|meditations|articles)\/([^/]+)\/?$/.exec(pathname);
+  if (!m) return null;
+  try {
+    return decodeURIComponent(m[1]);
+  } catch {
+    return null;
+  }
+}
+
 /** false for an address the app does not know: it still opens the home page, but must not be indexed as one */
 export function isKnownPath(pathname: string): boolean {
   const path = pathname.replace(/\/+$/, "") || "/";
@@ -91,6 +107,11 @@ function pageForPathBase(pathname: string): { page: Page; authorId: string | nul
   if (path === "/cart") return { page: "cart", authorId: null };
   if (path === "/guides") return { page: "guides", authorId: null };
   if (path === "/meditations") return { page: "meditations", authorId: null };
+  if (path === "/articles") return { page: "articles", authorId: null };
+  // the item itself: itemIdForPath()
+  if (/^\/guides\/[^/]+$/.test(path) && itemIdForPath(path)) return { page: "guides", authorId: null };
+  if (/^\/meditations\/[^/]+$/.test(path) && itemIdForPath(path)) return { page: "meditations", authorId: null };
+  if (/^\/articles\/[^/]+$/.test(path) && itemIdForPath(path)) return { page: "article", authorId: null };
   if (path === "/contacts") return { page: "contacts", authorId: null };
   if (path === "/terms") return { page: "terms", authorId: null };
   if (path === "/privacy") return { page: "privacy", authorId: null };

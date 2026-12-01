@@ -1259,22 +1259,7 @@ if (page === "for-authors") {
   return (
     <div key={page} className="page-transition">
       <div className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-[#1e3a8a] via-[#2563eb] to-[#8b5cf6] text-white">
-        {Date.now() < LAUNCH_AT && !session ? <PrelaunchHeader /> : (
-          <Header
-          onGoHome={goHome}
-          onOpenTest={openTest}
-          onOpenCatalog={openCatalog}
-          onOpenGuides={openGuides}
-          onOpenMeditations={openMeditations}
-          onSelectProgram={selectProgramById}
-          onSelectGuide={selectGuideById}
-          onSelectMeditation={selectMeditationById}
-          onOpenAuthorDashboard={openAuthorDashboard}
-          onOpenParticipantDashboard={openParticipantDashboard}
-          programs={allPrograms}
-          session={session}
-        />
-        )}
+        <PrelaunchHeader />
         <ForAuthorsPage onApply={() => { setPage("author-apply"); window.scrollTo(0, 0); }} />
         <Footer
           onOpenTest={openTest}
@@ -1284,7 +1269,7 @@ if (page === "for-authors") {
           onOpenMeditations={openMeditations}
           onOpenContacts={openContacts} onOpenTerms={openTerms} onOpenPrivacy={openPrivacy} onOpenRefunds={openRefunds}
           compact
-          hidePlatform={Date.now() < LAUNCH_AT && !session}
+          hidePlatform
         />
       </div>
     </div>
@@ -1295,22 +1280,7 @@ if (page === "author-apply") {
   return (
     <div key={page} className="page-transition">
       <div className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-[#1e3a8a] via-[#2563eb] to-[#8b5cf6] text-white">
-        {Date.now() < LAUNCH_AT && !session ? <PrelaunchHeader /> : (
-          <Header
-          onGoHome={goHome}
-          onOpenTest={openTest}
-          onOpenCatalog={openCatalog}
-          onOpenGuides={openGuides}
-          onOpenMeditations={openMeditations}
-          onSelectProgram={selectProgramById}
-          onSelectGuide={selectGuideById}
-          onSelectMeditation={selectMeditationById}
-          onOpenAuthorDashboard={openAuthorDashboard}
-          onOpenParticipantDashboard={openParticipantDashboard}
-          programs={allPrograms}
-          session={session}
-        />
-        )}
+        <PrelaunchHeader />
         <AuthorApplyPage />
         <Footer
           onOpenTest={openTest}
@@ -1320,7 +1290,7 @@ if (page === "author-apply") {
           onOpenMeditations={openMeditations}
           onOpenContacts={openContacts} onOpenTerms={openTerms} onOpenPrivacy={openPrivacy} onOpenRefunds={openRefunds}
           compact
-          hidePlatform={Date.now() < LAUNCH_AT && !session}
+          hidePlatform
         />
       </div>
     </div>

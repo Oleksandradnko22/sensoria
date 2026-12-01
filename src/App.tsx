@@ -40,7 +40,7 @@ import { setRecommendationPrograms } from "./utils/relevantContent";
 import { saveAssessmentResult } from "./lib/assessment";
 import funnelStore from "./store/funnelStore";
 import { devFunnelPage } from "./utils/devFunnelPreview";
-import { LAUNCH_AT, prelaunchClosed } from "./data/launch";
+import { prelaunchClosed } from "./data/launch";
 import PrelaunchHeader from "./components/PrelaunchHeader";
 import { programs as demoPrograms, type Program } from "./data/programs";
 import { meditations } from "./data/meditations";

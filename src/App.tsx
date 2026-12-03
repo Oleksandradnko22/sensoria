@@ -1334,16 +1334,6 @@ if (page === "for-authors") {
       <div className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-[#1e3a8a] via-[#2563eb] to-[#8b5cf6] text-white">
         <PrelaunchHeader />
         <ForAuthorsPage onApply={() => { setPage("author-apply"); window.scrollTo(0, 0); }} />
-        <Footer
-          onOpenTest={openTest}
-          onGoHome={goHome}
-          onOpenCatalog={openCatalog}
-          onOpenGuides={openGuides}
-          onOpenMeditations={openMeditations}
-          onOpenContacts={openContacts} onOpenTerms={openTerms} onOpenPrivacy={openPrivacy} onOpenRefunds={openRefunds}
-          compact
-          hidePlatform
-        />
       </div>
     </div>
   );
@@ -1355,16 +1345,6 @@ if (page === "author-apply") {
       <div className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-[#1e3a8a] via-[#2563eb] to-[#8b5cf6] text-white">
         <PrelaunchHeader />
         <AuthorApplyPage />
-        <Footer
-          onOpenTest={openTest}
-          onGoHome={goHome}
-          onOpenCatalog={openCatalog}
-          onOpenGuides={openGuides}
-          onOpenMeditations={openMeditations}
-          onOpenContacts={openContacts} onOpenTerms={openTerms} onOpenPrivacy={openPrivacy} onOpenRefunds={openRefunds}
-          compact
-          hidePlatform
-        />
       </div>
     </div>
   );

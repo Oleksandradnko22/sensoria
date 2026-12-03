@@ -9,6 +9,10 @@ const PATHS: Record<string, ReactNode> = {
   selfEsteem: <path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20Z" />,
   relationships: <><circle cx="9" cy="12" r="5" /><circle cx="15" cy="12" r="5" /></>,
   motivation: <path d="M4 17l5.5-5.5 3.5 3.5L20 8M15 8h5v5" />,
+  // crescent moon
+  sleep: <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" />,
+  // a big and a small figure side by side
+  parenting: <><circle cx="8.5" cy="6.5" r="2.5" /><path d="M4.5 20v-5a4 4 0 0 1 8 0v5" /><circle cx="16.5" cy="10.5" r="2" /><path d="M13.5 20v-3a3 3 0 0 1 6 0v3" /></>,
   emotionalBalance: <><circle cx="12" cy="12" r="9" /><path d="M8.5 14c.9 1.5 2.1 2.2 3.5 2.2s2.6-.7 3.5-2.2" /><path d="M9 9.5h.01M15 9.5h.01" strokeWidth="2.4" /></>,
   // two arrows pressing on a point
   innerPressure: <path d="M12 3.5v6M9 7l3 3 3-3M12 20.5v-6M9 17l3-3 3 3M5 12h3m8 0h3" />,

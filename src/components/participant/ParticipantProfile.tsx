@@ -45,7 +45,7 @@ import { acceptLegal, saveNewContentTopics, withdrawConsent } from "../../lib/le
 import { PARTICIPANT_ITEMS } from "../../data/consentTexts";
 import MyLegalDocuments from "../legal/MyLegalDocuments";
 
-// the six themes of the catalog — picked by the person for the «Нові матеріали» email
+// the themes of the catalog — picked by the person for the «Нові матеріали» email
 const TOPICS: { id: string; label: string }[] = [
   { id: "stress", label: "Стрес" },
   { id: "anxiety", label: "Тривожність" },
@@ -53,6 +53,8 @@ const TOPICS: { id: string; label: string }[] = [
   { id: "relationships", label: "Стосунки" },
   { id: "motivation", label: "Мотивація" },
   { id: "selfEsteem", label: "Самооцінка" },
+  { id: "sleep", label: "Сон" },
+  { id: "parenting", label: "Батьківство" },
 ];
 
 type Toggle = { id: string; label: string; hint: string; icon: IconName; email: boolean };

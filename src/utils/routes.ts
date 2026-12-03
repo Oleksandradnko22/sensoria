@@ -100,7 +100,7 @@ export function isKnownPath(pathname: string): boolean {
 export const SHORT_LINKS: Record<string, { page: Page; state?: string }> = {
   "/test": { page: "state-selection" },
   "/trivoga": { page: "state-selection", state: "anxiety" },
-  "/son": { page: "meditations" },
+  "/son": { page: "state-selection", state: "sleep" },
   // for captions under videos about anxiety and sleep (lawyer, 03.12.2026)
   "/crisis": { page: "crisis-help" },
 };

@@ -80,7 +80,7 @@ export function LevelGauge({ intensity, color, reduce }: { intensity: Intensity;
 type MapRow = { id: PrimaryStateId; value: number; chosen: boolean; order: number };
 const freqWord = (v: number) => (v <= 0.25 ? "рідко" : v <= 0.5 ? "іноді" : v <= 0.75 ? "часто" : "майже постійно");
 
-/** The six states from the person's own answers: the chosen ones by their 4 questions, the others by one. */
+/** The states from the person's own answers: the chosen ones by their 4 questions, the others by one. */
 export function StateMap({ answers, reduce }: { answers: AssessmentAnswer[]; reduce: boolean }) {
   const rows: MapRow[] = STATE_ORDER.flatMap((s) => {
     const core = answers.filter((a) => a.kind === "core" && a.questionId.startsWith(`${s}-`));

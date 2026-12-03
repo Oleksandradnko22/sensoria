@@ -17,6 +17,8 @@ const HELP_BY_TOPIC: Record<string, Omit<HelpArea, "key">> = {
   healthyBalance: { title: "Знайти свій ритм", line: "Шукати спокійніший баланс між справами та відпочинком", icon: "leaf" },
   awareness: { title: "Бути уважнішим до себе", line: "Практикувати уважність у невеликих кроках", icon: "sun" },
   recovery: { title: "Відновлюватися у своєму темпі", line: "Повертати сили без поспіху", icon: "leaf" },
+  sleep: { title: "Спокійніші вечори", line: "Знаходити м’які вечірні ритуали перед сном", icon: "sun" },
+  parenting: { title: "Підтримувати себе в ролі батьків", line: "Помічати свою втому й знаходити час для себе", icon: "heart" },
 };
 
 // Derived only from the topics the author themselves chose.

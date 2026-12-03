@@ -33,6 +33,8 @@ const stateCategories = [
   { id: "selfEsteem", label: categoryLabels.selfEsteem },
   { id: "relationships", label: categoryLabels.relationships },
   { id: "motivation", label: categoryLabels.motivation },
+  { id: "sleep", label: categoryLabels.sleep },
+  { id: "parenting", label: categoryLabels.parenting },
 ];
 
 const PAGE_SIZE = 6;

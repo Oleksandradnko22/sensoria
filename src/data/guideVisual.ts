@@ -29,6 +29,8 @@ export const guideVisualByTag: Record<string, GuideVisualSpec> = {
   awareness: { pattern: "wave", c1: "#93d2ec", c2: "#bfe4fa" },
   recovery: { pattern: "spiral", c1: "#a9d3bb", c2: "#e4f1e8" },
   motivation: { pattern: "wave", c1: "#f2be8a", c2: "#f7d9a3" },
+  sleep: { pattern: "spiral", c1: "#9aa6ec", c2: "#d7dcf8" },
+  parenting: { pattern: "pair", c1: "#9fd8b8", c2: "#f3d3a8" },
 };
 
 // Deterministic fallback for any tag not in the map above (same idea as

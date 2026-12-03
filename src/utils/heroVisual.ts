@@ -79,6 +79,8 @@ export const HERO_ART_BY_TAG: Record<string, HeroArt> = {
   motivation: "momentum",
   emotionalBalance: "balance",
   healthyBalance: "balance",
+  sleep: "moon",
+  parenting: "connection",
 };
 
 export const FALLBACK_HERO_ART: HeroArt = "balance";

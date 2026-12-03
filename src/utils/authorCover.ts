@@ -97,6 +97,8 @@ const TOPIC_FAMILY: Record<string, CoverFamily> = {
   selfEsteem: "warm",
   relationships: "warm",
   motivation: "energy",
+  sleep: "calm",
+  parenting: "warm",
 };
 
 // Most common family among the topics; ties go to the earliest topic.

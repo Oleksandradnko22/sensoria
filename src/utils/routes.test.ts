@@ -59,7 +59,8 @@ test("guides, meditations and articles have addresses of their own", () => {
 test("short addresses for social media", () => {
   assert.equal(pageForPath("/test").page, "state-selection");
   assert.equal(pageForPath("/trivoga/").page, "state-selection");
-  assert.equal(pageForPath("/son").page, "meditations");
+  assert.equal(pageForPath("/son").page, "state-selection");
+  assert.equal(SHORT_LINKS["/son"].state, "sleep");
   assert.equal(SHORT_LINKS["/trivoga"].state, "anxiety");
   assert.equal(isKnownPath("/son"), true);
 });

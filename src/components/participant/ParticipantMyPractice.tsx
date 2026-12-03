@@ -46,6 +46,7 @@ const MEDITATION_TAG_ICON: Record<string, IconName> = {
   stress: "leaf",
   burnout: "moon",
   selfEsteem: "heart",
+  sleep: "moon",
 };
 
 function meditationIcon(tags: string[]): IconName {

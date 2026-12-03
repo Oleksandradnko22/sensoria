@@ -29,6 +29,8 @@ const PRIMARY_STATE_IDS: readonly PrimaryStateId[] = [
   "selfEsteem",
   "relationships",
   "motivation",
+  "sleep",
+  "parenting",
 ];
 
 const INTENSITIES: readonly Intensity[] = ["low", "moderate", "high", "critical"];

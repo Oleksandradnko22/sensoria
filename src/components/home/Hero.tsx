@@ -3,7 +3,6 @@
 // the right. Primary CTA opens the existing emotional-state flow, the
 // secondary one the existing author sign-in.
 import { useEffect, useState } from "react";
-import { ONE_TIME_ACCESS } from "../../data/accessCopy";
 import { Icon, type IconName } from "../ui/Icon";
 import ScrollHintArrow from "../ScrollHintArrow";
 import HeroTestimonial from "./HeroTestimonial";
@@ -76,7 +75,6 @@ export default function Hero({ onOpenTest, onBecomeAuthor }: { onOpenTest: () =>
               >
                 Пройти тест <span aria-hidden="true" className="cta-arrow">→</span>
               </button>
-              <p className="text-[14px] font-medium text-white/85">{ONE_TIME_ACCESS}</p>
             </div>
 
             <ul className="max-[374px]:hidden mt-6 lg:mt-8 flex flex-wrap items-center gap-2 lg:gap-x-8 lg:gap-y-3">

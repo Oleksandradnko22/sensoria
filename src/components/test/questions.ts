@@ -12,7 +12,7 @@ import type { PrimaryStateId } from "../../store/funnelStore.ts";
 
 export const ASSESSMENT_VERSION = 2;
 
-/** The six states plus «impact»; the two old signal categories stay only so that results of version 1 still read. */
+/** The eight states plus «impact»; the two old signal categories stay only so that results of version 1 still read. */
 export type Category = PrimaryStateId | "impact" | "emotionalBalance" | "innerPressure";
 
 export type QuestionKind = "core" | "screen" | "impact";
@@ -82,25 +82,48 @@ export const CORE: Record<PrimaryStateId, string[]> = {
     "Як часто було незрозуміло, заради чого старатися?",
     "Як часто справи відкладалися, хоча було зрозуміло, що вони важливі?",
   ],
+  sleep: [
+    "Як часто ввечері було важко заснути, навіть коли відчувалася втома?",
+    "Як часто сон уночі переривався, і потім довго не вдавалося знову заснути?",
+    "Як часто ранок починався без відчуття, що вдалося відпочити?",
+    "Як часто вдень бракувало бадьорості після неспокійної ночі?",
+  ],
+  // only about the person themself: nothing about the child (age, name, behaviour, state) — lawyer, 03.12.2026
+  parenting: [
+    "Як часто бракувало терпіння у спілкуванні з дитиною чи дітьми?",
+    "Як часто після складного моменту вдома довго не відпускало почуття провини?",
+    "Як часто з'являлася думка, що інші батьки справляються краще?",
+    "Як часто власні потреби відкладалися «на потім» через турботу про родину?",
+  ],
 };
 
 /** 1 screening question per state — the most telling sign. */
-export const SCREEN: Record<PrimaryStateId, string> = {
+export const SCREEN: Record<Exclude<PrimaryStateId, "parenting">, string> = {
   anxiety: "Як часто турбували тривожні думки чи неспокій?",
   stress: "Як часто навантаження здавалося більшим, ніж вдається витримати?",
   burnout: "Як часто втома не минала навіть після відпочинку?",
   selfEsteem: "Як часто з'являлося незадоволення собою?",
   relationships: "Як часто стосунки з близькими були джерелом напруги?",
   motivation: "Як часто бракувало бажання щось робити?",
+  sleep: "Як часто сон не давав відчуття відпочинку?",
 };
 
-export const IMPACT_QUESTION = "Наскільки ваш стан заважав сну, роботі, навчанню чи стосункам?";
+/**
+ * «Батьківство» has no screening question: asking people without children about it would be out of place, and nothing
+ * about having children is ever inferred from other answers (lawyer, 03.12.2026). It is measured only when chosen.
+ */
+export const SCREENED_STATES: PrimaryStateId[] = ["anxiety", "stress", "burnout", "selfEsteem", "relationships", "motivation", "sleep"];
 
-export const STATE_ORDER: PrimaryStateId[] = ["anxiety", "stress", "burnout", "selfEsteem", "relationships", "motivation"];
+export const IMPACT_QUESTION = "Наскільки ваш стан заважав сну, роботі, навчанню чи стосункам?";
+/** when «Сон» is chosen, «заважав сну» would read oddly (lawyer agreed this wording, 03.12.2026) */
+export const IMPACT_QUESTION_SLEEP = "Наскільки ваш стан заважав роботі, навчанню чи стосункам удень?";
+
+export const STATE_ORDER: PrimaryStateId[] = ["anxiety", "stress", "burnout", "selfEsteem", "relationships", "motivation", "sleep", "parenting"];
 
 /**
  * The questions for this person: core ones of the chosen state(s) first, then one screening question for each other
- * state, then the impact question. 10 questions for one chosen state, 13 for two.
+ * screened state, then the impact question: 11–12 questions for one chosen state, 14–15 for two («Батьківство» has no
+ * screening question, so choosing it adds one more screening question for the others).
  */
 export function buildQuestionnaire(primary: PrimaryStateId, secondary: PrimaryStateId | null = null): Question[] {
   const chosen = secondary && secondary !== primary ? [primary, secondary] : [primary];
@@ -108,9 +131,10 @@ export function buildQuestionnaire(primary: PrimaryStateId, secondary: PrimarySt
   for (const s of chosen) {
     CORE[s].forEach((q, i) => out.push({ id: `${s}-${i + 1}`, category: s, kind: "core", lead: LEAD, question: q, answers: answersFor(s, FREQUENCY) }));
   }
-  for (const s of STATE_ORDER.filter((x) => !chosen.includes(x))) {
-    out.push({ id: `${s}-screen`, category: s, kind: "screen", lead: LEAD, question: SCREEN[s], answers: answersFor(s, FREQUENCY) });
+  for (const s of SCREENED_STATES.filter((x) => !chosen.includes(x))) {
+    out.push({ id: `${s}-screen`, category: s, kind: "screen", lead: LEAD, question: SCREEN[s as keyof typeof SCREEN], answers: answersFor(s, FREQUENCY) });
   }
-  out.push({ id: "impact", category: "impact", kind: "impact", lead: LEAD, question: IMPACT_QUESTION, answers: answersFor("impact", IMPACT) });
+  const impact = chosen.includes("sleep") ? IMPACT_QUESTION_SLEEP : IMPACT_QUESTION;
+  out.push({ id: "impact", category: "impact", kind: "impact", lead: LEAD, question: impact, answers: answersFor("impact", IMPACT) });
   return out;
 }

@@ -25,7 +25,7 @@ type MicroInsight = {
   text: string;
 };
 
-// One honest pause half-way (the questionnaire is 10–13 questions now): no pretend «analysis» while the person answers.
+// One honest pause half-way (the questionnaire is 11–15 questions now): no pretend «analysis» while the person answers.
 const halfwayInsight = (total: number): MicroInsight => ({
   triggerAfterQuestion: Math.ceil(total / 2),
   icon: "sparkle",

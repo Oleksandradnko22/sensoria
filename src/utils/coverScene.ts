@@ -16,6 +16,8 @@ const SCENE_BY_TAG: Record<string, Scene> = {
   anxiety: "calm",
   burnout: "calm",
   recovery: "calm",
+  sleep: "calm",
+  parenting: "connection",
 };
 
 export function sceneForTags(tags?: string[]): Scene {

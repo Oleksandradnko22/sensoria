@@ -127,7 +127,7 @@ function GridIcon() {
 }
 
 const STEPS: { title: string; text: string; tint: string; icon: ReactNode }[] = [
-  { title: "Пройдіть тест", text: "10–13 запитань про те, як ви почуваєтеся останні 2 тижні.", tint: "bg-[#ece8ff] text-[#5b3fd1]", icon: <TestIcon /> },
+  { title: "Пройдіть тест", text: "11–15 запитань про те, як ви почуваєтеся останні 2 тижні.", tint: "bg-[#ece8ff] text-[#5b3fd1]", icon: <TestIcon /> },
   { title: "Отримайте рекомендації", text: "Програми, медитації й гайди, підібрані під ваш стан.", tint: "bg-[#e0eaff] text-[#2557d6]", icon: <SparkIcon /> },
   { title: "Оберіть свій формат", text: "Курс, коротка практика чи гайд — як вам зручніше.", tint: "bg-[#d9f2ea] text-[#0f766e]", icon: <GridIcon /> },
   { title: "Рухайтеся у своєму темпі", text: "Повертайтеся, коли потрібно: прогрес зберігається.", tint: "bg-[#ece8ff] text-[#5b3fd1]", icon: <Icon name="heart" size={20} /> },

@@ -45,7 +45,6 @@ import PrelaunchHeader from "./components/PrelaunchHeader";
 import { programs as demoPrograms, type Program } from "./data/programs";
 import { meditations } from "./data/meditations";
 import CollectionPage, { isCollectionState } from "./pages/CollectionPage";
-import CollectionsSection from "./components/home/CollectionsSection";
 import { guides } from "./data/guides";
 import { track } from "./services/analytics";
 import { getStateProfile } from "./utils/getStateProfile";
@@ -54,6 +53,7 @@ import { SHORT_LINKS, isKnownPath, itemIdForPath, pageForPath, pathForPage, type
 import { PAGES as SEO_PAGES, SITE, seoPageFor } from "./seo/pages";
 import { visibleArticles } from "./content/articles";
 import { captureReferralFromUrl, claimStoredReferral } from "./lib/referral";
+import { captureCampaign } from "./lib/campaign";
 
 function ProgramPagePlaceholder({
   title,
@@ -164,12 +164,16 @@ function AppInner() {
   // The page lives in state; the address bar mirrors it (see utils/routes.ts).
   const initialRoute = typeof window !== "undefined" ? pageForPath(window.location.pathname) : { page: "home" as Page, authorId: null, programId: null };
   // the short address the visit started from (/test, /trivoga, /son): counted, and «/trivoga» pre-picks the state
+  const shortLinkPathRef = useRef<string | null>(null);
+  // read before any redirect rewrites the address (a short link lands on /start without the query)
+  const initialSearchRef = useRef(typeof window !== "undefined" ? window.location.search : "");
   const [shortLinkState] = useState<string | undefined>(() => {
     if (typeof window === "undefined") return undefined;
     const path = window.location.pathname.replace(/\/+$/, "");
     const short = SHORT_LINKS[path];
     if (!short) return undefined;
     track("short_link", path);
+    shortLinkPathRef.current = path;
     return short.state;
   });
   const [page, setPage] = useState<Page>(() => devFunnelPage() ?? initialRoute.page);
@@ -235,6 +239,8 @@ function AppInner() {
   // `?ref=<authorId>` from an author's referral link is remembered (30 days, last click wins)
   useEffect(() => {
     captureReferralFromUrl();
+    // a visit from a tagged link (?utm_…) or a short address is counted, without anything that identifies the person
+    captureCampaign(initialSearchRef.current, shortLinkPathRef.current);
   }, []);
 
   // Back / Forward -> page («/account» = the signed-in person's cabinet)
@@ -1897,9 +1903,6 @@ if (page === "admin-dashboard") {
         onOpen={(program: Program) => openProgram(program.id)}
         onOpenCatalog={openCatalog}
       />
-
-      {/* COLLECTIONS BY STATE */}
-      <CollectionsSection programs={allPrograms} onOpen={openCollection} />
 
       {/* FAQ */}
       <Suspense fallback={null}>

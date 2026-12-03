@@ -29,6 +29,8 @@ export const CATEGORY_PALETTES: Record<string, readonly [string, string]> = {
   healthyBalance: ["#15803d", "#0e7490"],
   awareness: ["#0369a1", "#8b5cf6"],
   recovery: ["#047857", "#3b82f6"],
+  sleep: ["#3730a3", "#6d28d9"],
+  parenting: ["#047857", "#b45309"],
 };
 
 // Ready-made backgrounds for one click: a gradient and a decoration. Every colour is dark enough for the white title.

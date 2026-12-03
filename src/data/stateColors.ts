@@ -12,4 +12,8 @@ export const stateColors = {
 
   motivation: "#eab308",
 
+  sleep: "#6366f1",
+
+  parenting: "#10b981",
+
 };

@@ -7,6 +7,9 @@ import type { PrimaryStateId } from "../store/funnelStore";
 // the crisis link next to them. Switch off here if the documents change.
 export const SHOW_SENSORIA_PRACTICE = true;
 
+/** written in `after` as text; the result page turns it into a link to the crisis page (lawyer, 03.12.2026) */
+export const CRISIS_TEXT = "sensoria.courses/crisis";
+
 export type QuickPractice = { title: string; minutes: number; intro: string; steps: string[]; after: string };
 
 export const QUICK_PRACTICES: Record<PrimaryStateId, QuickPractice> = {
@@ -81,5 +84,31 @@ export const QUICK_PRACTICES: Record<PrimaryStateId, QuickPractice> = {
       "Коли таймер спрацює — зупиніться або продовжуйте, якщо хочеться. Обидва варіанти — нормально.",
     ],
     after: "Відзначте, що ви почали. Саме початок зазвичай найважчий.",
+  },
+  sleep: {
+    title: "Вечірнє розвантаження думок",
+    minutes: 5,
+    intro: "Допомагає перенести думки з голови на папір, щоб вони менше крутилися перед сном.",
+    steps: [
+      "За 30–60 хвилин до сну візьміть аркуш або нотатник.",
+      "Запишіть усе, що зараз крутиться в голові: справи, переживання, дрібниці.",
+      "Біля кожного пункту напишіть один маленький наступний крок або «не сьогодні».",
+      "Закрийте нотатник і зробіть 6 повільних видихів, довших за вдих.",
+      "Приглушіть світло й відкладіть телефон.",
+    ],
+    after: "Навіть якщо сон не прийде одразу, ви дали собі знак, що день завершено.",
+  },
+  parenting: {
+    title: "Пауза на три видихи",
+    minutes: 2,
+    intro: "Допомагає зупинитися на мить, перш ніж відреагувати, коли терпіння на межі.",
+    steps: [
+      "Помітьте, де в тілі напруга: щелепа, плечі, руки.",
+      "Скажіть собі подумки: «Мені зараз важко, і це нормально».",
+      "Зробіть три повільні видихи, кожен довший за вдих.",
+      "Опустіть плечі й розслабте руки.",
+      "Оберіть одне спокійне речення, яке скажете далі.",
+    ],
+    after: "Якщо стриматися вдається не завжди — це теж частина життя. Помітити свій стан — уже турбота про себе й про родину.",
   },
 };

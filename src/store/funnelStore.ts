@@ -21,7 +21,9 @@ export type PrimaryStateId =
   | "burnout"
   | "selfEsteem"
   | "relationships"
-  | "motivation";
+  | "motivation"
+  | "sleep"
+  | "parenting";
 
 export type Intensity =
   | "low"

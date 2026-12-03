@@ -33,6 +33,8 @@ export const CATEGORIES: { id: string; label: string }[] = [
   { id: "relationships", label: "Стосунки" },
   { id: "motivation", label: "Мотивація" },
   { id: "selfEsteem", label: "Самооцінка" },
+  { id: "sleep", label: "Сон" },
+  { id: "parenting", label: "Батьківство" },
   { id: "emotionalBalance", label: "Емоційний баланс" },
   { id: "other", label: "Інше" },
 ];
@@ -57,6 +59,8 @@ const TAG_LABELS: Record<string, string> = {
   relationships: "Стосунки",
   motivation: "Мотивація",
   selfEsteem: "Самооцінка",
+  sleep: "Сон",
+  parenting: "Батьківство",
   emotionalBalance: "Емоційний баланс",
   healthyBalance: "Емоційний баланс",
   awareness: "Усвідомленість",
@@ -78,6 +82,8 @@ const CATEGORY_TAGS: Record<string, string[]> = {
   relationships: ["relationships"],
   motivation: ["motivation"],
   selfEsteem: ["selfEsteem"],
+  sleep: ["sleep"],
+  parenting: ["parenting"],
   emotionalBalance: ["emotionalBalance", "healthyBalance"],
 };
 

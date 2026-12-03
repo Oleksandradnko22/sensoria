@@ -66,4 +66,18 @@ export const stateAccentColors: Record<PrimaryStateId, StateAccent> = {
     glow: "shadow-[0_0_28px_-6px_rgba(223,187,92,0.45)]",
     hex: "#dfbb5c",
   },
+  sleep: {
+    dot: "bg-[#7b86e0]",
+    border: "border-[#7b86e0]/25",
+    tint: "bg-[#7b86e0]/[0.06]",
+    glow: "shadow-[0_0_28px_-6px_rgba(123,134,224,0.45)]",
+    hex: "#7b86e0",
+  },
+  parenting: {
+    dot: "bg-[#6fc79b]",
+    border: "border-[#6fc79b]/25",
+    tint: "bg-[#6fc79b]/[0.06]",
+    glow: "shadow-[0_0_28px_-6px_rgba(111,199,155,0.45)]",
+    hex: "#6fc79b",
+  },
 };

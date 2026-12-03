@@ -1,7 +1,8 @@
 import { Icon, type IconName } from "../components/ui/Icon";
-import { QUICK_PRACTICES, SHOW_SENSORIA_PRACTICE } from "../data/quickPractices";
+import { CRISIS_TEXT, QUICK_PRACTICES, SHOW_SENSORIA_PRACTICE } from "../data/quickPractices";
 import { motion, useReducedMotion } from "framer-motion";
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
+import { logCampaignEvent } from "../lib/campaign";
 
 import funnelStore from "../store/funnelStore";
 import type { Intensity, PrimaryStateId } from "../store/funnelStore";
@@ -52,7 +53,20 @@ const PATTERN_NOTE: Record<PrimaryStateId, string> = {
   selfEsteem: "незадоволення собою",
   relationships: "напругу в стосунках з близькими",
   motivation: "брак бажання щось робити",
+  sleep: "сон, після якого не відчувається відпочинку",
+  parenting: "напругу й утому в ролі батьків", // never a screening topic, kept for type completeness
 };
+// with «Сон» chosen the impact question asks about the day only (questions.ts IMPACT_QUESTION_SLEEP)
+const IMPACT_TEXT_SLEEP = [
+  "Ви відзначили, що стан майже не заважає роботі, навчанню чи стосункам удень. Ресурс поки є, і його можна берегти.",
+  "Стан трохи позначається на роботі, навчанні чи стосунках удень. Так буває, коли напруга поступово накопичується.",
+  "Стан помітно заважає роботі, навчанню чи стосункам удень. Це сигнал приділити собі увагу, у зручному для вас темпі.",
+  "Стан дуже сильно впливає на щоденне життя. Ви не мусите справлятися з цим самостійно.",
+];
+// lines next to the «not a diagnosis» note, agreed with the lawyer on 03.12.2026
+const SLEEP_DOCTOR_LINE = "Якщо проблеми зі сном тривають понад кілька тижнів або заважають удень — зверніться до лікаря.";
+const POSTPARTUM_LINE = "Якщо після народження дитини пригнічений стан триває понад два тижні — зверніться до лікаря.";
+const PARENTING_CRISIS_LINE = "Якщо з’являються думки зашкодити собі чи комусь із близьких — зверніться по допомогу зараз.";
 const stateLabel = (id: string) => categoryLabels[id as keyof typeof categoryLabels] ?? id;
 
 // The four concentric "breathing" rings behind the progress component.
@@ -232,11 +246,19 @@ export default function ResultPage({ onContinue, onMissingData, onRetake }: Prop
 
   useEffect(() => {
     if (!insight) onMissingData();
+    else logCampaignEvent("test_done");
   }, [insight, onMissingData]);
 
   if (!insight) return null;
 
   const profile = getStateProfile(insight.primaryState, insight.intensity);
+  // «Сон» / «Батьківство» lines: only for a state the person chose themself (nothing is inferred about children)
+  const levelOf = (id: PrimaryStateId) =>
+    insight.primaryState === id ? insight.intensity : insight.secondaryState === id ? insight.secondaryIntensity ?? null : null;
+  const sleepChosen = levelOf("sleep") !== null;
+  const parentingLevel = levelOf("parenting");
+  const postpartumLine = parentingLevel === "high" || parentingLevel === "critical";
+  const parentingCrisis = parentingLevel === "critical";
   const accentObj = stateAccentColors[insight.primaryState];
   const secondaryAccentObj = insight.secondaryState ? stateAccentColors[insight.secondaryState] : null;
   const accent = accentObj.hex;
@@ -323,6 +345,7 @@ export default function ResultPage({ onContinue, onMissingData, onRetake }: Prop
                   <p className="mt-3 text-[17px] leading-relaxed text-slate-700">
                     Ваші відповіді показують, що зараз стан виражений сильно і помітно впливає на щоденне життя. Матеріали Sensoria можуть підтримати, але в такій ситуації варто звернутися до психолога, психотерапевта або лікаря. Почніть із коротких безоплатних практик, а не з великої програми.
                   </p>
+                  {parentingCrisis && <p className="mt-3 text-[17px] font-semibold leading-relaxed text-slate-900">{PARENTING_CRISIS_LINE}</p>}
                   <div className="mt-5 flex flex-wrap gap-3">
                     <a href="/crisis-help" className="inline-flex min-h-[44px] items-center rounded-full bg-gradient-to-r from-[#3b6df0] to-[#7c5cf0] px-5 font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3b6df0] focus-visible:ring-offset-2">
                       Де отримати допомогу
@@ -373,7 +396,7 @@ export default function ResultPage({ onContinue, onMissingData, onRetake }: Prop
                       content: (
                         <div className="flex flex-col gap-5">
                           <ImpactScale impact={insight.impact} color={accent} />
-                          <p className="text-[17px] leading-relaxed text-white/85">{IMPACT_TEXT[Math.max(0, Math.min(3, insight.impact))]}</p>
+                          <p className="text-[17px] leading-relaxed text-white/85">{(sleepChosen ? IMPACT_TEXT_SLEEP : IMPACT_TEXT)[Math.max(0, Math.min(3, insight.impact))]}</p>
                         </div>
                       ),
                     }]
@@ -434,7 +457,14 @@ export default function ResultPage({ onContinue, onMissingData, onRetake }: Prop
                   </li>
                 ))}
               </ol>
-              <p className="mt-4 leading-relaxed text-white/75">{practice.after}</p>
+              <p className="mt-4 leading-relaxed text-white/75">
+                {practice.after.split(CRISIS_TEXT).map((part, i) => (
+                  <Fragment key={i}>
+                    {i > 0 && <a href="/crisis-help" className="rounded underline underline-offset-2 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">{CRISIS_TEXT}</a>}
+                    {part}
+                  </Fragment>
+                ))}
+              </p>
             </div>
           </Step>}
 
@@ -459,6 +489,9 @@ export default function ResultPage({ onContinue, onMissingData, onRetake }: Prop
             <p>
               Це самоспостереження за вашими відповідями за останні 2 тижні, а не діагноз і не висновок фахівця. Результат розраховується автоматично й допомагає підібрати освітні матеріали, але не замінює консультацію психолога, психотерапевта чи лікаря.
             </p>
+            {sleepChosen && <p className="mt-2 font-medium text-white/75">{SLEEP_DOCTOR_LINE}</p>}
+            {postpartumLine && <p className="mt-2 font-medium text-white/75">{POSTPARTUM_LINE}</p>}
+            {parentingCrisis && !insight.safety && <p className="mt-2 font-medium text-white/75">{PARENTING_CRISIS_LINE}</p>}
             <p className="mt-2">
               Якщо вам зараз дуже важко або небезпечно —{" "}
               <a href="/crisis-help" className="rounded underline underline-offset-2 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">Допомога в кризі</a>{" "}

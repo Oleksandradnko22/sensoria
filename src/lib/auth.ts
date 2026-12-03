@@ -11,6 +11,7 @@ import { supabase, createIsolatedClient } from "./supabaseClient.ts";
 import { removeCurrentDeviceSession } from "./deviceSessions.ts";
 import type { UserRole } from "../utils/session.ts";
 import { uploadContentFile, deleteContentFile } from "./storage.ts";
+import { logCampaignEvent } from "./campaign.ts";
 
 export type Profile = {
   id: string;
@@ -73,6 +74,7 @@ export async function registerAccount(
     options: { data: { role, name } },
   });
   if (error) throw error;
+  logCampaignEvent("signup");
 }
 
 export async function loginAccount(email: string, password: string): Promise<void> {

@@ -14,15 +14,26 @@ function answer(primary: PrimaryStateId, secondary: PrimaryStateId | null, pick:
 const flat = (core: number, screen = 0, impact = 0) => (id: string) =>
   id === "impact" ? impact : id.endsWith("-screen") ? screen : core;
 
-test("questionnaire: 10 questions for one state, 13 for two, every one about the last 2 weeks", () => {
+test("questionnaire: 11–12 questions for one state, 14–15 for two, every one about the last 2 weeks", () => {
   const one = buildQuestionnaire("anxiety");
-  assert.equal(one.length, 10);
+  assert.equal(one.length, 11);
   assert.equal(one.filter((q) => q.kind === "core").length, 4);
-  assert.equal(one.filter((q) => q.kind === "screen").length, 5);
-  assert.equal(buildQuestionnaire("anxiety", "stress").length, 13);
-  assert.equal(buildQuestionnaire("anxiety", "anxiety").length, 10);
+  assert.equal(one.filter((q) => q.kind === "screen").length, 6);
+  assert.equal(buildQuestionnaire("anxiety", "stress").length, 14);
+  assert.equal(buildQuestionnaire("anxiety", "anxiety").length, 11);
+  assert.equal(buildQuestionnaire("parenting").length, 12);
+  assert.equal(buildQuestionnaire("parenting", "sleep").length, 15);
+  assert.equal(buildQuestionnaire("anxiety", "parenting").length, 15);
   assert.ok(one.every((q) => q.lead === "За останні 2 тижні" && q.answers.length === 4));
   assert.equal(new Set(one.map((q) => q.question)).size, one.length, "no duplicate questions");
+});
+
+test("«Батьківство» is never asked about unless chosen; «Сон» changes the impact question", () => {
+  assert.ok(!buildQuestionnaire("anxiety", "stress").some((q) => q.category === "parenting"));
+  assert.ok(buildQuestionnaire("sleep").some((q) => q.id === "sleep-1"));
+  assert.match(buildQuestionnaire("sleep").at(-1)!.question, /удень\?$/);
+  assert.match(buildQuestionnaire("anxiety", "sleep").at(-1)!.question, /удень\?$/);
+  assert.match(buildQuestionnaire("anxiety").at(-1)!.question, /сну/);
 });
 
 test("intensity bands", () => {
@@ -88,7 +99,7 @@ test("two chosen states: the second gets its own level and is not a supporting p
   assert.equal(scoreAssessment("anxiety", null, answer("anxiety", null, flat(1))).secondaryIntensity, null);
 });
 
-test("all 36 state choices × every core / screening / impact level (8 064 runs): invariants hold", async () => {
+test("all 64 state choices × every core / screening / impact level (14 848 runs): invariants hold", async () => {
   const { STATE_ORDER } = await import("../components/test/questions.ts");
   const { stateProfiles } = await import("../data/stateProfiles.ts");
   let runs = 0;
@@ -102,7 +113,10 @@ test("all 36 state choices × every core / screening / impact level (8 064 runs)
       assert.ok(r.supportingPatterns.length <= 2 && !r.supportingPatterns.some((x) => x.category === p || x.category === s));
       if (imp === 3) assert.equal(r.safety, true);
       if (s) assert.ok(r.secondaryIntensity);
+      if (p !== "parenting" && s !== "parenting") {
+        assert.ok(!r.supportingPatterns.some((x) => x.category === "parenting") && r.suggestedState !== "parenting", "nothing about children is inferred");
+      }
     }
   }
-  assert.equal(runs, 8064);
+  assert.equal(runs, 14848);
 });

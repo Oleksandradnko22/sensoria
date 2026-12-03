@@ -14,6 +14,7 @@ import {
 import { formatAbsoluteDate } from "../../utils/relativeTime";
 import { getInitials } from "../../lib/auth";
 import AdminSelect from "./AdminSelect";
+import AdminCampaigns from "./AdminCampaigns";
 
 export type AttentionItem = { key: string; label: string; count: number; onOpen: () => void };
 
@@ -168,6 +169,7 @@ export default function AdminAnalytics({ onOpenUsers, attention = [], onOpenMode
           <RecentParticipants data={data} onOpenUsers={onOpenUsers} />
           <RecentContent data={data} />
         </div>
+        <AdminCampaigns days={days} periodLabel={periodLabel} />
       </div>
     </div>
   );

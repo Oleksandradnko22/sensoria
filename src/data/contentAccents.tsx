@@ -203,6 +203,24 @@ const ACCENTS: Record<string, ContentAccent> = {
     glow: "shadow-[0_0_18px_-6px_rgba(245,158,11,0.4)]",
     hoverGlow: "group-hover:shadow-[0_0_26px_-4px_rgba(245,158,11,0.55)]",
   },
+
+  // Sleep — the same indigo moon as recovery.
+  sleep: {
+    Icon: SleepIcon,
+    bg: "bg-indigo-100/70",
+    iconColor: "text-indigo-700",
+    glow: "shadow-[0_0_18px_-6px_rgba(99,102,241,0.45)]",
+    hoverGlow: "group-hover:shadow-[0_0_26px_-4px_rgba(99,102,241,0.6)]",
+  },
+
+  // Parenting — soft green, warm and calm.
+  parenting: {
+    Icon: RelationshipsIcon,
+    bg: "bg-emerald-100/70",
+    iconColor: "text-emerald-700",
+    glow: "shadow-[0_0_18px_-6px_rgba(52,211,153,0.45)]",
+    hoverGlow: "group-hover:shadow-[0_0_26px_-4px_rgba(52,211,153,0.6)]",
+  },
 };
 
 // Fallback for content with no tags, or a tag we don't have a mapping

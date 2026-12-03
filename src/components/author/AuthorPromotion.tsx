@@ -9,6 +9,7 @@ import { fetchAuthorContent } from "../../lib/authorPublic";
 import { supabase } from "../../lib/supabaseClient";
 import type { AuthorContentItem } from "../../utils/authorProfileView";
 import AuthorPromoCodes from "./AuthorPromoCodes";
+import AuthorPostTemplates from "./AuthorPostTemplates";
 
 const KIND: Record<string, string> = { program: "Програма", guide: "Гайд", meditation: "Медитація" };
 
@@ -60,7 +61,7 @@ export default function AuthorPromotion() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-[32px] font-bold leading-tight text-[#12172b]">Просування</h1>
-        <p className="mt-1 text-[15px] text-black/55">Ваше посилання, поширення в соцмережах і посилання на кожен матеріал.</p>
+        <p className="mt-1 text-[15px] text-black/55">Ваше посилання, поширення в соцмережах, посилання на кожен матеріал і шаблони постів.</p>
       </div>
 
       {/* the link */}
@@ -103,7 +104,7 @@ export default function AuthorPromotion() {
         <p className="mt-1 text-[14px] text-black/55">З вашою позначкою: покупка за ним теж приносить 85%. Програма відкривається одразу, гайди й медитації — на вашій сторінці.</p>
         {/* lawyer, 22.11.2026 (2.4): an author's own post is their advertising */}
         <p className="mt-3 rounded-2xl bg-amber-50 px-4 py-3 text-[13px] leading-relaxed text-amber-900">
-          Ви відповідаєте за свої пости: не обіцяйте результату, не пишіть «лікує», «терапія», не посилайтеся на наукові шкали (правила для описів).
+          Ви відповідаєте за свої пости: не обіцяйте результату, не пишіть «лікує», «терапія», не посилайтеся на наукові шкали (правила для описів). Не називайте себе психологом чи психотерапевтом, якщо не маєте відповідної освіти, і не пишіть від імені Sensoria.
         </p>
         {materials.length === 0 ? (
           <p className="mt-4 rounded-2xl bg-[#faf9ff] px-4 py-6 text-center text-[14px] text-black/55">Тут з’являться ваші опубліковані програми, гайди й медитації.</p>
@@ -129,6 +130,8 @@ export default function AuthorPromotion() {
           </ul>
         )}
       </section>
+
+      {me && <AuthorPostTemplates link={link} />}
 
       {me && <AuthorPromoCodes authorId={me.id} />}
 

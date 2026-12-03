@@ -1,4 +1,6 @@
 import { DEMO_CONTENT } from "../data/demoSwitch";
+import CatalogComingSoon from "./catalog/CatalogComingSoon";
+import { ONE_TIME_ACCESS } from "../data/accessCopy";
 import { useEffect, useMemo, useRef, useState } from "react";
 import GuidePreviewModal from "./GuidesPreviewModal";
 import CatalogGuideCard from "./catalog/CatalogGuideCard";
@@ -16,7 +18,7 @@ import {
   filterAndSortGuides,
   type GuideSortId as SortId,
 } from "../utils/guideCatalogFilters";
-import { useMaterialsVersion } from "../lib/materialsStore";
+import { materialsReady, useMaterialsVersion } from "../lib/materialsStore";
 import { addSavedGuide, fetchAllSavedGuides, removeSavedGuide } from "../lib/guideSaves";
 import type { Profile } from "../lib/auth";
 
@@ -43,6 +45,7 @@ const isDemo = (guide: Guide) => guide.id.startsWith(DEMO_GUIDE_PREFIX);
 const MAX_SHOWN_CHIPS = 2;
 
 type Props = {
+  onOpenTest?: () => void;
   // Set when arriving from a Header search-result click — opens that exact guide's preview modal
   // immediately instead of just landing on the catalog.
   initialGuideId?: string;
@@ -61,7 +64,7 @@ const chip = (active: boolean) =>
   }`;
 const heading = "mb-2.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-white";
 
-export default function GuidesCatalogPage({ initialGuideId, initialCategories = [], session, onRequireLogin, onItemChange }: Props) {
+export default function GuidesCatalogPage({ initialGuideId, initialCategories = [], session, onRequireLogin, onItemChange, onOpenTest }: Props) {
   const [search, setSearch] = useState("");
   const [selectedSort, setSelectedSort] = useState<SortId>("default");
   const [selectedPrice, setSelectedPrice] = useState(DEFAULT_GUIDE_FILTERS.price);
@@ -280,6 +283,7 @@ export default function GuidesCatalogPage({ initialGuideId, initialCategories = 
         <div className="mb-6 sm:mb-8">
           <h1 className="mb-2 text-[32px] font-bold leading-tight sm:text-[40px]">Каталог гайдів</h1>
           <p className="text-[16px] text-white">Практичні матеріали, чеклисти та короткі інструкції для підтримки вашого ментального стану.</p>
+          <p className="mt-2 text-[14px] font-medium text-white/85">{ONE_TIME_ACCESS}</p>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[280px_1fr] lg:items-start lg:gap-8">
@@ -343,7 +347,9 @@ export default function GuidesCatalogPage({ initialGuideId, initialCategories = 
             )}
 
             {/* GRID */}
-            {filteredGuides.length === 0 ? (
+            {withDemo(guides).length === 0 ? (
+              materialsReady() ? <CatalogComingSoon what="гайди" onOpenTest={onOpenTest} accent="#047857" /> : null
+            ) : filteredGuides.length === 0 ? (
               <div className="rounded-3xl border border-white/20 bg-white/10 p-8 text-center backdrop-blur-xl">
                 <p className="mb-4 text-[16px]">За цими фільтрами гайдів немає.</p>
                 {filtersActive && (

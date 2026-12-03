@@ -1,4 +1,5 @@
 import { Icon, type IconName } from "../components/ui/Icon";
+import { QUICK_PRACTICES, SHOW_SENSORIA_PRACTICE } from "../data/quickPractices";
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect } from "react";
 
@@ -251,6 +252,7 @@ export default function ResultPage({ onContinue, onMissingData, onRetake }: Prop
   const sectionTransition = (delay: number, duration: number) => (reduce ? { duration: 0 } : { delay, duration });
   const patterns = insight.supportingPatterns.map((p) => p.category).filter((c): c is PrimaryStateId => c in PATTERN_NOTE);
   const chosenName = stateLabel(insight.primaryState).toLowerCase();
+  const practice = QUICK_PRACTICES[insight.primaryState];
 
   // which format to start with: gentle first when the state is strong
   const formats: { icon: IconName; title: string; text: string; tag: string; start: boolean }[] = [
@@ -413,6 +415,28 @@ export default function ResultPage({ onContinue, onMissingData, onRetake }: Prop
               ))}
             </ol>
           </Step>
+
+          {/* A FREE PRACTICE RIGHT NOW — no account needed (hidden until the lawyer allows Sensoria's own material) */}
+          {SHOW_SENSORIA_PRACTICE && <Step n={next()} title="Практика просто зараз" delay={0.05} reduce={reduce}>
+            <div className="rounded-2xl border border-white/15 bg-white/[0.06] p-5 sm:p-6">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-white px-2.5 py-1 text-[12px] font-semibold text-[#1e3a8a]">Безкоштовно, без реєстрації</span>
+                <span className="rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-semibold text-white/85">{practice.minutes} хв</span>
+                <span className="rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-semibold text-white/85">Автор: Sensoria</span>
+              </div>
+              <h3 className="mt-3 text-xl font-semibold">{practice.title}</h3>
+              <p className="mt-2 leading-relaxed text-white/80">{practice.intro}</p>
+              <ol className="mt-4 grid gap-2.5">
+                {practice.steps.map((step, i) => (
+                  <li key={step} className="flex gap-3 leading-relaxed text-white/90">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-bold text-white" style={{ background: accent }}>{i + 1}</span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-4 leading-relaxed text-white/75">{practice.after}</p>
+            </div>
+          </Step>}
 
           {/* 6. WHAT FITS */}
           <Step n={next()} title="Що вам може підійти" delay={0.05} reduce={reduce}>

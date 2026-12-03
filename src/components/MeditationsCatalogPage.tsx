@@ -1,4 +1,6 @@
 import { DEMO_CONTENT } from "../data/demoSwitch";
+import CatalogComingSoon from "./catalog/CatalogComingSoon";
+import { ONE_TIME_ACCESS } from "../data/accessCopy";
 import { useEffect, useMemo, useRef, useState } from "react";
 import MeditationDetailModal from "./MeditationDetailModal";
 import CatalogMeditationCard from "./catalog/CatalogMeditationCard";
@@ -7,7 +9,7 @@ import { useFirstRowHeight } from "./catalog/useFirstRowHeight";
 import Footer from "./Footer";
 import { categoryLabels } from "../data/categoryLabels";
 import type { Meditation } from "../data/meditations";
-import { useMaterialsVersion } from "../lib/materialsStore";
+import { materialsReady, useMaterialsVersion } from "../lib/materialsStore";
 import { DEMO_MEDITATION_PREFIX, demoMeditations } from "../data/meditationsDemo";
 import {
   DEFAULT_MEDITATION_FILTERS as DEFAULTS,
@@ -36,6 +38,7 @@ const MAX_SHOWN_CHIPS = 2; // the toolbar shows at most this many applied filter
 const isDemo = (m: Meditation) => m.id.startsWith(DEMO_MEDITATION_PREFIX);
 
 type Props = {
+  onOpenTest?: () => void;
   meditations: Meditation[];
   // Seeds the emotional-state filter from outside (e.g. the Emotional Profile page's "Переглянути всі").
   initialCategories?: string[];
@@ -55,7 +58,7 @@ const chip = (active: boolean) =>
   }`;
 const heading = "mb-2.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-white";
 
-export default function MeditationsCatalogPage({ meditations, initialCategories = [], initialSelectedId, session, onRequireLogin, onStart, onItemChange }: Props) {
+export default function MeditationsCatalogPage({ meditations, initialCategories = [], initialSelectedId, session, onRequireLogin, onStart, onItemChange, onOpenTest }: Props) {
   const materialsVersion = useMaterialsVersion();
   const catalog = useMemo<Meditation[]>(() => (import.meta.env.DEV && DEMO_CONTENT ? [...meditations, ...demoMeditations] : [...meditations]), [meditations, materialsVersion]);
   const [search, setSearch] = useState("");
@@ -259,6 +262,7 @@ export default function MeditationsCatalogPage({ meditations, initialCategories 
         <div className="mb-6 sm:mb-8">
           <h1 className="mb-2 text-[32px] font-bold leading-tight sm:text-[40px]">Каталог медитацій</h1>
           <p className="text-[16px] text-white">Короткі аудіопрактики, щоб швидко заспокоїтись і повернути відчуття опори.</p>
+          <p className="mt-2 text-[14px] font-medium text-white/85">{ONE_TIME_ACCESS}</p>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[280px_1fr] lg:items-start lg:gap-8">
@@ -316,7 +320,9 @@ export default function MeditationsCatalogPage({ meditations, initialCategories 
             )}
 
             {/* GRID */}
-            {filtered.length === 0 ? (
+            {catalog.length === 0 ? (
+              materialsReady() ? <CatalogComingSoon what="медитації" onOpenTest={onOpenTest} accent="#4227d5" /> : null
+            ) : filtered.length === 0 ? (
               <div className="rounded-3xl border border-white/30 bg-white/15 p-8 text-center backdrop-blur-xl">
                 <p className="mb-4 text-[16px]">За цими фільтрами медитацій немає.</p>
                 {filtersActive && (

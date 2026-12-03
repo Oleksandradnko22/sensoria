@@ -36,6 +36,7 @@ export type Page =
   | "author-apply"
   | "payment-result"
   | "articles"
+  | "collection"
   | "article";
 
 const FUNNEL: Page[] = ["state-selection", "test", "result", "registration", "login", "preparing", "recommendation", "program"];
@@ -52,6 +53,7 @@ export function pathForPage(page: Page, entityId?: string | null): string {
   if (page === "guides") return entityId ? `/guides/${encodeURIComponent(entityId)}` : "/guides";
   if (page === "meditations") return entityId ? `/meditations/${encodeURIComponent(entityId)}` : "/meditations";
   if (page === "articles") return "/articles";
+  if (page === "collection") return entityId ? `/collections/${encodeURIComponent(entityId)}` : "/";
   if (page === "article") return entityId ? `/articles/${encodeURIComponent(entityId)}` : "/articles";
   if (page === "contacts") return "/contacts";
   if (page === "terms") return "/terms";
@@ -93,6 +95,16 @@ export function isKnownPath(pathname: string): boolean {
   return path === "/" || path === "/account" || pageForPathBase(path).page !== "home";
 }
 
+// Short addresses for social media videos. «/trivoga» opens the test with «Тривога» already picked; «/son» opens the
+// meditations (there is no «сон» state in the test). The address bar then shows the page's usual address.
+export const SHORT_LINKS: Record<string, { page: Page; state?: string }> = {
+  "/test": { page: "state-selection" },
+  "/trivoga": { page: "state-selection", state: "anxiety" },
+  "/son": { page: "meditations" },
+  // for captions under videos about anxiety and sleep (lawyer, 03.12.2026)
+  "/crisis": { page: "crisis-help" },
+};
+
 function pageForPathBase(pathname: string): { page: Page; authorId: string | null } {
   const path = pathname.replace(/\/+$/, "") || "/";
   const pm = /^\/programs\/([^/]+)$/.exec(path);
@@ -108,6 +120,9 @@ function pageForPathBase(pathname: string): { page: Page; authorId: string | nul
   if (path === "/guides") return { page: "guides", authorId: null };
   if (path === "/meditations") return { page: "meditations", authorId: null };
   if (path === "/articles") return { page: "articles", authorId: null };
+  // a collection by state: the state id travels in authorId, like the author id of «author-profile»
+  const cm = /^\/collections\/([A-Za-z]+)$/.exec(path);
+  if (cm) return { page: "collection", authorId: cm[1] };
   // the item itself: itemIdForPath()
   if (/^\/guides\/[^/]+$/.test(path) && itemIdForPath(path)) return { page: "guides", authorId: null };
   if (/^\/meditations\/[^/]+$/.test(path) && itemIdForPath(path)) return { page: "meditations", authorId: null };
@@ -128,6 +143,9 @@ function pageForPathBase(pathname: string): { page: Page; authorId: string | nul
   if (path === "/payment-result") return { page: "payment-result", authorId: null };
   if (path === "/admin") return { page: "admin-dashboard", authorId: null };
   if (path === "/start") return { page: "state-selection", authorId: null };
+  // short addresses for social media (easy to read off a video): see SHORT_LINKS
+  const short = SHORT_LINKS[path];
+  if (short) return { page: short.page, authorId: null };
   const m = /^\/authors\/([^/]+)$/.exec(path);
   if (m) {
     try {

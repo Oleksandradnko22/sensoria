@@ -3,6 +3,7 @@
 // the right. Primary CTA opens the existing emotional-state flow, the
 // secondary one the existing author sign-in.
 import { useEffect, useState } from "react";
+import { ONE_TIME_ACCESS } from "../../data/accessCopy";
 import { Icon, type IconName } from "../ui/Icon";
 import ScrollHintArrow from "../ScrollHintArrow";
 import HeroTestimonial from "./HeroTestimonial";
@@ -67,21 +68,15 @@ export default function Hero({ onOpenTest, onBecomeAuthor }: { onOpenTest: () =>
               Проходьте психологічні програми, відкривайте практичні інструменти та рухайтесь до внутрішнього балансу у власному темпі.
             </p>
 
-            <div className="mt-8 lg:mt-12 flex max-sm:flex-nowrap flex-wrap items-center gap-x-2 sm:gap-x-4 gap-y-2">
+            <div className="mt-8 lg:mt-12 flex flex-col items-start gap-3">
               {/* the one dominant action on the page */}
               <button
                 onClick={onOpenTest}
-                className="cta-primary max-sm:flex-1 justify-center whitespace-nowrap inline-flex items-center gap-2.5 min-h-[56px] px-5 sm:px-9 rounded-2xl bg-white text-[#1e2a78] text-[16px] sm:text-[17px] font-bold shadow-[0_14px_40px_rgba(10,20,90,0.35)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#2563eb]"
+                className="cta-primary max-sm:w-full justify-center whitespace-nowrap inline-flex items-center gap-2.5 min-h-[56px] px-5 sm:px-9 rounded-2xl bg-white text-[#1e2a78] text-[16px] sm:text-[17px] font-bold shadow-[0_14px_40px_rgba(10,20,90,0.35)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#2563eb]"
               >
                 Пройти тест <span aria-hidden="true" className="cta-arrow">→</span>
               </button>
-              {/* clearly secondary: no fill, no border; the underline draws in on hover */}
-              <button
-                onClick={onBecomeAuthor}
-                className="cta-ghost shrink-0 whitespace-nowrap min-h-[48px] px-2 sm:px-4 rounded-xl text-white/90 text-[15px] sm:text-[16px] font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              >
-                Стати автором <span aria-hidden="true" className="cta-arrow">→</span>
-              </button>
+              <p className="text-[14px] font-medium text-white/85">{ONE_TIME_ACCESS}</p>
             </div>
 
             <ul className="max-[374px]:hidden mt-6 lg:mt-8 flex flex-wrap items-center gap-2 lg:gap-x-8 lg:gap-y-3">
@@ -94,6 +89,18 @@ export default function Hero({ onOpenTest, onBecomeAuthor }: { onOpenTest: () =>
                 </li>
               ))}
             </ul>
+
+            {/* for specialists: a quiet text link, the test stays the main action */}
+            <p className="mt-6 lg:mt-8 text-[14px] text-white/75">
+              Ви психолог чи коуч?{" "}
+              <button
+                type="button"
+                onClick={onBecomeAuthor}
+                className="cta-ghost inline rounded font-semibold text-white/90 underline underline-offset-4 decoration-white/40 hover:decoration-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                Станьте автором
+              </button>
+            </p>
           </div>
 
           {/* RIGHT */}

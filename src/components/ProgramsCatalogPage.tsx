@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ONE_TIME_ACCESS } from "../data/accessCopy";
 import CatalogProgramCard from "./catalog/CatalogProgramCard";
+import CatalogComingSoon from "./catalog/CatalogComingSoon";
 import CatalogFiltersPanel from "./catalog/CatalogFilters";
 import CatalogSort from "./catalog/CatalogSort";
 import Footer from "./Footer";
@@ -16,6 +18,9 @@ import type { Profile } from "../lib/auth";
 import type { Program } from "../data/programs";
 
 type Props = {
+  /** the database list has been read (until then an empty list is not «nothing published») */
+  loaded?: boolean;
+  onOpenTest?: () => void;
   programs: Program[];
   onOpen: (program: Program) => void;
   // Seeds the category filter from outside (e.g. the Library home page
@@ -49,7 +54,7 @@ function readReturnState(): ReturnState | null {
   }
 }
 
-export default function ProgramsCatalogPage({ programs, onOpen, initialCategories = [], session, onRequireLogin }: Props) {
+export default function ProgramsCatalogPage({ programs, onOpen, initialCategories = [], session, onRequireLogin, loaded = true, onOpenTest }: Props) {
   // Multi-select categories: an empty array means "all". Seeded once on mount —
   // this component remounts each time the page is opened, so a deep link seeds correctly.
   // A deep link (initialCategories) wins over a remembered state.
@@ -189,6 +194,7 @@ export default function ProgramsCatalogPage({ programs, onOpen, initialCategorie
           <div className="mb-6 sm:mb-8">
             <h1 className="mb-2 text-[32px] font-bold leading-tight sm:text-[40px]">Каталог програм</h1>
             <p className="text-[16px] text-white/70">Покрокові програми з модулями та вправами для підтримки вашого ментального стану.</p>
+            <p className="mt-2 text-[14px] font-medium text-white/85">{ONE_TIME_ACCESS}</p>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-[280px_1fr] lg:items-start lg:gap-8">
@@ -252,7 +258,9 @@ export default function ProgramsCatalogPage({ programs, onOpen, initialCategorie
               )}
 
               {/* GRID */}
-              {filtered.length === 0 ? (
+              {programs.length === 0 ? (
+                loaded ? <CatalogComingSoon what="програми" onOpenTest={onOpenTest} accent="#1e3a8a" /> : null
+              ) : filtered.length === 0 ? (
                 <div className="rounded-3xl border border-white/15 bg-white/10 p-8 text-center backdrop-blur-xl">
                   <p className="mb-4 text-[16px]">За цими фільтрами програм немає.</p>
                   {filtersActive && (

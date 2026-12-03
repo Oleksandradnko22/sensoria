@@ -44,11 +44,13 @@ import { prelaunchClosed } from "./data/launch";
 import PrelaunchHeader from "./components/PrelaunchHeader";
 import { programs as demoPrograms, type Program } from "./data/programs";
 import { meditations } from "./data/meditations";
+import CollectionPage, { isCollectionState } from "./pages/CollectionPage";
+import CollectionsSection from "./components/home/CollectionsSection";
 import { guides } from "./data/guides";
 import { track } from "./services/analytics";
 import { getStateProfile } from "./utils/getStateProfile";
 import { SHOW_DEMO } from "./utils/demoMode";
-import { isKnownPath, itemIdForPath, pageForPath, pathForPage, type Page } from "./utils/routes";
+import { SHORT_LINKS, isKnownPath, itemIdForPath, pageForPath, pathForPage, type Page } from "./utils/routes";
 import { PAGES as SEO_PAGES, SITE, seoPageFor } from "./seo/pages";
 import { visibleArticles } from "./content/articles";
 import { captureReferralFromUrl, claimStoredReferral } from "./lib/referral";
@@ -161,6 +163,15 @@ function AppInner() {
 
   // The page lives in state; the address bar mirrors it (see utils/routes.ts).
   const initialRoute = typeof window !== "undefined" ? pageForPath(window.location.pathname) : { page: "home" as Page, authorId: null, programId: null };
+  // the short address the visit started from (/test, /trivoga, /son): counted, and «/trivoga» pre-picks the state
+  const [shortLinkState] = useState<string | undefined>(() => {
+    if (typeof window === "undefined") return undefined;
+    const path = window.location.pathname.replace(/\/+$/, "");
+    const short = SHORT_LINKS[path];
+    if (!short) return undefined;
+    track("short_link", path);
+    return short.state;
+  });
   const [page, setPage] = useState<Page>(() => devFunnelPage() ?? initialRoute.page);
 
   // Public author profile ("Переглянути профіль"): requested from many
@@ -180,11 +191,14 @@ function AppInner() {
     initialRoute.page === "meditations" ? bootItemId ?? undefined : undefined
   );
   const [articleSlug, setArticleSlug] = useState<string | null>(initialRoute.page === "article" ? bootItemId : null);
+  // «Добірка за станом» (/collections/<state>)
+  const [collectionId, setCollectionId] = useState<string | null>(initialRoute.page === "collection" ? initialRoute.authorId : null);
   const pageEntity = (p: Page): string | null =>
     p === "program-detail" ? programDetailId
       : p === "guides" ? guideInitialId ?? null
       : p === "meditations" ? meditationInitialId ?? null
       : p === "article" ? articleSlug
+      : p === "collection" ? collectionId
       : authorProfileId;
 
   // page -> URL (push only when it actually changes the address)
@@ -192,7 +206,7 @@ function AppInner() {
     const target = pathForPage(page, pageEntity(page));
     if (window.location.pathname !== target) window.history.pushState(null, "", target);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, authorProfileId, programDetailId, guideInitialId, meditationInitialId, articleSlug]);
+  }, [page, authorProfileId, programDetailId, guideInitialId, meditationInitialId, articleSlug, collectionId]);
 
   // Tab title, description and canonical per page — the same as the page's own HTML from the build (src/seo/pages.ts).
   // A layout effect runs before the pages' own effects, so pages with their own title (program, author, legal,
@@ -241,6 +255,7 @@ function AppInner() {
       if (r.page === "guides") setGuideInitialId(item ?? undefined);
       if (r.page === "meditations") setMeditationInitialId(item ?? undefined);
       if (r.page === "article") setArticleSlug(item);
+      if (r.page === "collection") setCollectionId(r.authorId);
       window.scrollTo(0, 0);
     };
     window.addEventListener("popstate", onPop);
@@ -472,6 +487,12 @@ function AppInner() {
   // top-level "selected" state the way Programs already does
   // (openProgram, below), so these fill that gap.
   // (guideInitialId / meditationInitialId are declared next to programDetailId: the address mirrors them)
+
+  const openCollection = (id: string) => {
+    setCollectionId(id);
+    setPage("collection");
+    window.scrollTo(0, 0);
+  };
 
   const openTest = () => {
   setPage("state-selection");
@@ -749,6 +770,8 @@ if (page === "catalog") {
 
         <ProgramsCatalogPage
           programs={allPrograms}
+          loaded={realProgramsLoaded}
+          onOpenTest={openTest}
           initialCategories={catalogInitialCategories}
           session={session ?? null}
           onRequireLogin={openParticipantDashboard}
@@ -974,7 +997,7 @@ if (page === "guides") {
   programs={allPrograms}
   session={session}
 />
-        <GuidesCatalogPage initialGuideId={guideInitialId} initialCategories={guidesInitialCategories} session={session ?? null} onRequireLogin={openParticipantDashboard} onItemChange={(id) => setGuideInitialId(id ?? undefined)} />
+        <GuidesCatalogPage onOpenTest={openTest} initialGuideId={guideInitialId} initialCategories={guidesInitialCategories} session={session ?? null} onRequireLogin={openParticipantDashboard} onItemChange={(id) => setGuideInitialId(id ?? undefined)} />
       </div>
     </div>
   );
@@ -1215,6 +1238,50 @@ if (page === "crisis-help") {
   );
 }
 
+// an unknown state in the address falls through to the home page
+if (page === "collection" && isCollectionState(collectionId)) {
+  return (
+    <div key={page} className="page-transition">
+      <div className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-[#1e3a8a] via-[#2563eb] to-[#8b5cf6] text-white">
+        <Header
+          onGoHome={goHome}
+          onOpenTest={openTest}
+          onOpenCatalog={openCatalog}
+          onOpenGuides={openGuides}
+          onOpenMeditations={openMeditations}
+          onSelectProgram={selectProgramById}
+          onSelectGuide={selectGuideById}
+          onSelectMeditation={selectMeditationById}
+          onOpenAuthorDashboard={openAuthorDashboard}
+          onOpenParticipantDashboard={openParticipantDashboard}
+          programs={allPrograms}
+          session={session}
+        />
+        <CollectionPage
+          key={collectionId}
+          stateId={collectionId}
+          programs={allPrograms}
+          programsLoaded={realProgramsLoaded}
+          onOpenProgram={(id) => openProgram(id)}
+          onOpenGuide={selectGuideById}
+          onOpenMeditation={selectMeditationById}
+          onOpenTest={openTest}
+          onOpenCollection={openCollection}
+        />
+        <Footer
+          onOpenTest={openTest}
+          onGoHome={goHome}
+          onOpenCatalog={openCatalog}
+          onOpenGuides={openGuides}
+          onOpenMeditations={openMeditations}
+          onOpenContacts={openContacts} onOpenTerms={openTerms} onOpenPrivacy={openPrivacy} onOpenRefunds={openRefunds}
+          compact
+        />
+      </div>
+    </div>
+  );
+}
+
 if (page === "articles" || page === "article") {
   const article = page === "article" ? visibleArticles(import.meta.env.DEV).find((a) => a.slug === articleSlug) : undefined;
   return (
@@ -1327,6 +1394,7 @@ if (page === "meditations") {
         <MeditationsCatalogPage
           meditations={meditations}
           initialCategories={meditationsInitialCategories}
+          onOpenTest={openTest}
           initialSelectedId={meditationInitialId}
           onItemChange={(id) => setMeditationInitialId(id ?? undefined)}
           session={session}
@@ -1347,6 +1415,7 @@ if (page === "state-selection") {
       to-[#8b5cf6]
     ">
      <StateSelectionPage
+        initialState={shortLinkState}
         onContinue={() => {
           setPage("test");
         }}
@@ -1815,7 +1884,7 @@ if (page === "admin-dashboard") {
 
       <main>
       {/* HERO */}
-      <Hero onOpenTest={openTest} onBecomeAuthor={openAuthorDashboard} />
+      <Hero onOpenTest={openTest} onBecomeAuthor={() => { if (session?.role === "author") openAuthorDashboard(); else { setPage("for-authors"); window.scrollTo(0, 0); } }} />
 
       {/* ABOUT */}
       <div id="about">
@@ -1828,6 +1897,9 @@ if (page === "admin-dashboard") {
         onOpen={(program: Program) => openProgram(program.id)}
         onOpenCatalog={openCatalog}
       />
+
+      {/* COLLECTIONS BY STATE */}
+      <CollectionsSection programs={allPrograms} onOpen={openCollection} />
 
       {/* FAQ */}
       <Suspense fallback={null}>
@@ -1874,6 +1946,7 @@ const PAGE_TITLES: Partial<Record<Page, string>> = {
   "admin-dashboard": "Вхід",
   "author-profile": "Автор",
   "payment-result": "Результат оплати",
+  collection: "Добірка за станом",
 };
 
 export default function App() {

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ONE_TIME_ACCESS } from "../data/accessCopy";
 import HomeProgramCard from "./home/HomeProgramCard";
 import type { Program } from "../data/programs";
 
@@ -304,6 +305,7 @@ export default function ProgramsSection({
         <div className="min-w-0">
           <h2 className="fluid-h2 font-bold">Популярні програми</h2>
           <p className="text-white/80 fluid-lead mt-2">Покрокові курси від авторів — оберіть ту, що відгукується вашому стану.</p>
+          <p className="mt-2 text-[14px] font-medium text-white/85">{ONE_TIME_ACCESS}</p>
         </div>
         {programs.length > CARDS_PER_VIEW && (
           <div className="hidden sm:flex items-center gap-2.5 shrink-0">

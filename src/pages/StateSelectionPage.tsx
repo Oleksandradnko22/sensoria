@@ -11,14 +11,18 @@ type Props = {
   onContinue: () => void;
   /** The logo: back to the home page (the funnel has no header of its own). */
   onExit?: () => void;
+  /** a state already picked (the short address «/trivoga») */
+  initialState?: string;
 };
 
 const MAX_PICKS = 2;
 
 // The first step of the test: one or two states. Phones get compact rows (all six fit on one screen) and the
 // «Продовжити» button stays pinned at the bottom; from 768 px — the grid of larger cards with the button below.
-export default function StateSelectionPage({ onContinue, onExit }: Props) {
-  const [selectedStates, setSelectedStates] = useState<string[]>([]);
+export default function StateSelectionPage({ onContinue, onExit, initialState }: Props) {
+  const [selectedStates, setSelectedStates] = useState<string[]>(() =>
+    initialState && emotionalStates.some((s) => s.id === initialState) ? [initialState] : [],
+  );
   const count = selectedStates.length;
 
   const toggle = (id: string) =>

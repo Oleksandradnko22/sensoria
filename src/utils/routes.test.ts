@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isKnownPath, itemIdForPath, pageForPath, pathForPage } from "./routes.ts";
+import { SHORT_LINKS, isKnownPath, itemIdForPath, pageForPath, pathForPage } from "./routes.ts";
 
 test("page -> path", () => {
   assert.equal(pathForPage("home"), "/");
@@ -54,4 +54,12 @@ test("guides, meditations and articles have addresses of their own", () => {
   assert.equal(itemIdForPath("/programs/x"), null);
   assert.equal(isKnownPath("/guides/%E0%A4%A"), false);
   assert.equal(isKnownPath("/articles/x"), true);
+});
+
+test("short addresses for social media", () => {
+  assert.equal(pageForPath("/test").page, "state-selection");
+  assert.equal(pageForPath("/trivoga/").page, "state-selection");
+  assert.equal(pageForPath("/son").page, "meditations");
+  assert.equal(SHORT_LINKS["/trivoga"].state, "anxiety");
+  assert.equal(isKnownPath("/son"), true);
 });

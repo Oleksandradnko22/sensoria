@@ -31,6 +31,8 @@ export type LegalKey = keyof typeof LEGAL;
  * agreement 1.4, terms 1.4), collections are not an approval (terms 1.4), Cloudflare Web Analytics (privacy 1.5); the offer 1.5 — the catalog
  * includes thematic collections, post templates are examples (no real authors yet). In the
  * users' favour — in force from publication, no repeated consent (legal_documents.requires_reconsent = false).
+ * Privacy 1.6 (03.12.2026, lawyer): inviting specialists who published their work contacts to become authors (data,
+ * legal ground, retention). Concerns only the specialists Sensoria writes to — no repeated consent from users.
  * A new edition here = new hashes in legal_documents.
  */
 export const DOC_EDITIONS = {
@@ -38,5 +40,5 @@ export const DOC_EDITIONS = {
   terms: { edition: "1.4", effectiveDate: "03.12.2026" },
   author_agreement: { edition: "1.5", effectiveDate: "03.12.2026" },
   refunds: { edition: "1.3", effectiveDate: "25.11.2026" },
-  privacy: { edition: "1.5", effectiveDate: "03.12.2026" },
+  privacy: { edition: "1.6", effectiveDate: "03.12.2026" },
 } as const;

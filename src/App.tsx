@@ -1921,7 +1921,7 @@ const DEFAULT_DESCRIPTION = SEO_PAGES[0].description;
 // pages whose title / description come from src/seo/pages.ts (the funnel shares /start, but only its first step is the test page)
 const SEO_HEAD_PAGES = new Set<Page>([
   "home", "catalog", "guides", "meditations", "state-selection", "contacts", "crisis-help", "for-authors", "author-apply",
-  "terms", "privacy", "refunds", "participant-agreement", "author-agreement", "articles",
+  "terms", "privacy", "refunds", "participant-agreement", "author-agreement", "articles", "collection",
 ]);
 const PAGE_TITLES: Partial<Record<Page, string>> = {
   "for-authors": "Для авторів",

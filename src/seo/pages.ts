@@ -66,6 +66,28 @@ const crumbs = (name: string, path: string) => [breadcrumbs([["Головна", 
 
 const LAUNCH_DAY = "2026-12-01";
 
+// «Добірки за станом» (/collections/<state>): materials of different authors gathered by the tag the author chose.
+// Lawyer (03.12.2026): automatic, no «найкраще» / «рекомендовано Sensoria», Sensoria does not evaluate the content.
+const COLLECTIONS: [id: string, title: string, about: string, line: string][] = [
+  ["anxiety", "Тривога", "тривоги", "Внутрішня напруга та складність відчути спокій."],
+  ["stress", "Стрес", "стресу", "Високе навантаження та відчуття перевантаження."],
+  ["burnout", "Вигорання", "вигорання", "Емоційна та фізична втома після тривалого навантаження."],
+  ["selfEsteem", "Самооцінка", "самооцінки", "Невпевненість у собі та залежність від оцінки інших."],
+  ["relationships", "Стосунки", "стосунків", "Складнощі у близькості чи взаєморозумінні."],
+  ["motivation", "Мотивація", "мотивації", "Втрата енергії, бажання діяти або рухатись вперед."],
+];
+const collectionPages: SeoPage[] = COLLECTIONS.map(([id, title, about, line]) => ({
+  path: `/collections/${id}`,
+  title: `${title}: програми, гайди й медитації — Sensoria`,
+  description: `Добірка матеріалів різних авторів на тему ${about}: програми, практичні гайди й аудіомедитації українською. У власному темпі.`,
+  ogTitle: `Добірка за станом: ${title.toLowerCase()}`,
+  ogDescription: `Програми, гайди й медитації різних авторів на тему ${about}.`,
+  h1: title,
+  body: `<p>${line} Програми, гайди й медитації різних авторів на цю тему — в одному місці. Матеріал потрапляє в добірку автоматично за темою, яку вказав автор.</p>${notMedical}${nav}`,
+  jsonLd: [breadcrumbs([["Головна", "/"], [`Добірка: ${title}`, `/collections/${id}`]])],
+  lastmod: "2026-12-03",
+}));
+
 export const PAGES: SeoPage[] = [
   {
     path: "",
@@ -215,6 +237,7 @@ export const PAGES: SeoPage[] = [
     body: nav,
     lastmod: "2026-11-28",
   },
+  ...collectionPages,
 ];
 
 /** the page entry for a URL path ("/programs/" and "/programs" are the same page) */

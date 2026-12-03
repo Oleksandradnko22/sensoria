@@ -33,6 +33,8 @@ export type LegalKey = keyof typeof LEGAL;
  * users' favour — in force from publication, no repeated consent (legal_documents.requires_reconsent = false).
  * Privacy 1.6 (03.12.2026, lawyer): inviting specialists who published their work contacts to become authors (data,
  * legal ground, retention). Concerns only the specialists Sensoria writes to — no repeated consent from users.
+ * Privacy 1.7 (03.12.2026, lawyer): the invitation also records the topic of the post we refer to and whether the
+ * specialist has own educational materials. Same audience — no repeated consent.
  * A new edition here = new hashes in legal_documents.
  */
 export const DOC_EDITIONS = {
@@ -40,5 +42,5 @@ export const DOC_EDITIONS = {
   terms: { edition: "1.4", effectiveDate: "03.12.2026" },
   author_agreement: { edition: "1.5", effectiveDate: "03.12.2026" },
   refunds: { edition: "1.3", effectiveDate: "25.11.2026" },
-  privacy: { edition: "1.6", effectiveDate: "03.12.2026" },
+  privacy: { edition: "1.7", effectiveDate: "03.12.2026" },
 } as const;

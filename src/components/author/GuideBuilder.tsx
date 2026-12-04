@@ -12,6 +12,7 @@ import { useGuideAnswers } from "../participant/useGuideAnswers";
 import { MEDIA_MAX_RATIO, MEDIA_MAX_ZOOM, MEDIA_MIN_RATIO, clampWidth, mediaImageStyle } from "../participant/GuideMedia";
 import type { GuideBlockType, GuideBlockV2, GuideContent, MediaCaptionPosition } from "../../data/guideContent";
 import { isPaidFileRef, signPaidFileRefs, uploadContentFile, uploadPaidFile } from "../../lib/storage";
+import PdfImportDialog from "./PdfImportDialog";
 import {
   BUILDER_BLOCKS,
   GUIDE_BUILDER_MAX_BLOCKS,
@@ -624,6 +625,7 @@ export default function GuideBuilder({ title, blocks, onChange, onClose, onDisca
   const [openId, setOpenId] = useState<string | null>(blocks[0]?.id ?? null);
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
   const [showHints, setShowHints] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const scrollTo = useRef<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
@@ -710,6 +712,21 @@ export default function GuideBuilder({ title, blocks, onChange, onClose, onDisca
     setOpenId(block.id);
     scrollTo.current = block.id;
   };
+  // «Імпорт з PDF»: pictures cut from the pages are stored like pictures added by hand (paid guide → private)
+  const uploadImported = async (file: File, blockId: string) => {
+    const name = `guide-${blockId}-${Date.now()}`;
+    const url = price > 0 ? await uploadPaidFile(authorId, contentId, file, name) : await uploadContentFile(authorId, file, `${contentId}/${name}`);
+    onImageUploaded(url);
+    return url;
+  };
+  const addImported = (added: GuideContent) => {
+    setImportOpen(false);
+    if (!added.length) return;
+    onChange([...blocks, ...added]);
+    setActiveSec(blocks.length === 0 ? 0 : secs.length);
+    setOpenId(null);
+    setShowHints(true);
+  };
   const patch = (index: number, p: Record<string, unknown>) => onChange(blocks.map((b, i) => (i === index ? ({ ...b, ...p } as GuideBlockV2) : b)));
 
   const panel = (
@@ -750,6 +767,11 @@ export default function GuideBuilder({ title, blocks, onChange, onClose, onDisca
             </div>
           );
         })}
+      </div>
+      <div className="mt-3 border-t border-[#efeafc] pt-4">
+        <div className="text-[15px] font-semibold text-[#1f1b4d]">Є готовий PDF?</div>
+        <p className="mt-1 text-[13px] leading-snug text-black/60">Конструктор розбере його на розділи, текст і зображення, а вправи можна зробити інтерактивними.</p>
+        <button type="button" disabled={full} onClick={() => setImportOpen(true)} className={`${SMALL_BTN} mt-3 w-full`}>Імпорт з PDF</button>
       </div>
     </section>
   );
@@ -878,6 +900,7 @@ export default function GuideBuilder({ title, blocks, onChange, onClose, onDisca
 
   return (
     <div ref={rootRef} role="dialog" aria-modal="true" aria-label="Конструктор гайду" tabIndex={-1} className="fixed inset-0 z-[998] overflow-y-auto bg-[#f4f0ff] outline-none">
+      {importOpen && <PdfImportDialog room={GUIDE_BUILDER_MAX_BLOCKS - blocks.length} hasContent={blocks.length > 0} upload={uploadImported} onDone={addImported} onClose={() => setImportOpen(false)} />}
       {exitAsk && (
         <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#1f1b4d]/40 p-4" onKeyDown={(e) => { if (e.key === "Escape") setExitAsk(null); }}>
           <div role="alertdialog" aria-modal="true" aria-labelledby="gb-exit-title" aria-describedby="gb-exit-text" className="w-full max-w-[480px] rounded-[24px] border border-[#e4def9] bg-white p-6 shadow-[0_24px_60px_-24px_rgba(70,40,170,0.6)]">
@@ -939,7 +962,7 @@ export default function GuideBuilder({ title, blocks, onChange, onClose, onDisca
             <GuidePreview title={title.trim() || untitledLabel} blocks={blocks.map((b) => (b.type === "media" ? { ...b, url: shownUrl(b.url) } : b))} guideId={`preview-${contentId}`} allowDownload={allowDownload} />
           ) : (
             <>
-              {blocks.length === 0 && <div className="mb-4 rounded-[22px] border border-dashed border-[#cfc6f5] bg-white/60 p-8 text-center text-[15px] text-black/60">Гайд поки порожній. Додайте перший розділ кнопкою «+ Розділ» зверху.</div>}
+              {blocks.length === 0 && <div className="mb-4 rounded-[22px] border border-dashed border-[#cfc6f5] bg-white/60 p-8 text-center text-[15px] text-black/60">Гайд поки порожній. Додайте перший розділ кнопкою «+ Розділ» зверху або перенесіть готовий матеріал кнопкою «Імпорт з PDF» у панелі «Додати блок».</div>}
               <ol className="flex flex-col gap-3">
                 {blocks.map((block, i) => ({ block, i })).filter(({ i }) => i >= range.start && i < range.end).map(({ block, i }) => {
                   const info = blockInfo(block.type);

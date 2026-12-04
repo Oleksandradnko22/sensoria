@@ -9,14 +9,21 @@
 // if it is not, this rejects and callers fall back or refuse (see
 // protectedDownload.ts).
 
-type PdfJsPage = {
-  getViewport(opts: { scale: number }): { width: number; height: number };
+export type PdfJsViewport = { width: number; height: number; convertToViewportPoint(x: number, y: number): [number, number] };
+export type PdfJsTextItem = { str?: string; transform?: number[]; width?: number; fontName?: string };
+export type PdfJsPage = {
+  getViewport(opts: { scale: number }): PdfJsViewport;
   render(opts: { canvasContext: CanvasRenderingContext2D; viewport: unknown }): { promise: Promise<void> };
+  getTextContent(): Promise<{ items: PdfJsTextItem[] }>;
+  getOperatorList(): Promise<{ fnArray: number[]; argsArray: unknown[][] }>;
+  commonObjs: { get(id: string): unknown };
 };
-type PdfJsDoc = { numPages: number; getPage(n: number): Promise<PdfJsPage>; destroy(): Promise<void> };
-type PdfJsLib = {
+export type PdfJsDoc = { numPages: number; getPage(n: number): Promise<PdfJsPage>; destroy(): Promise<void> };
+export type PdfJsLib = {
   GlobalWorkerOptions: { workerSrc: string };
   getDocument(src: { data: ArrayBuffer }): { promise: Promise<PdfJsDoc> };
+  OPS: Record<string, number>;
+  Util: { transform(m1: number[], m2: number[]): number[]; applyTransform(p: number[], m: number[]): number[] };
 };
 
 declare global {
@@ -30,7 +37,7 @@ const BASE = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${VERSION}`;
 
 let loading: Promise<PdfJsLib> | null = null;
 
-function loadPdfJs(): Promise<PdfJsLib> {
+export function loadPdfJs(): Promise<PdfJsLib> {
   if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
   if (loading) return loading;
   loading = new Promise<PdfJsLib>((resolve, reject) => {

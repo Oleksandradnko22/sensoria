@@ -102,3 +102,13 @@ test("lone step numbers are not paragraphs", () => {
   const r = parsePdfPages([page([line(80, "Кроки", { size: 20 }), line(120, "1"), line(160, "Оберіть основу."), line(200, "1 2 3")])]);
   assert.deepEqual(r.blocks.map((b) => (b as { text?: string }).text), ["Кроки", "Оберіть основу."]);
 });
+
+test("a short line followed by a capital letter starts a new paragraph", () => {
+  const r = parsePdfPages([page([
+    line(80, "Тема", { size: 20 }),
+    line(110, "Коротка практика для вечора"),
+    line(130, "Ця вправа допомагає сповільнитися, коли думки біжать по колу, і займає лише дві хвилини, її можна"),
+    line(144, "робити будь-де."),
+  ])]);
+  assert.equal((r.blocks[1] as { text: string }).text, "Коротка практика для вечора\n\nЦя вправа допомагає сповільнитися, коли думки біжать по колу, і займає лише дві хвилини, її можна робити будь-де.");
+});

@@ -47,7 +47,8 @@ type Props = {
   fragments?: {
     isSaved: (blockId: string) => boolean;
     toggle: (blockId: string, text: string) => void;
-  };
+  };  // the author's «Перегляд» in the builder: notes can be written there too (they are kept only on screen)
+  previewNotes?: boolean;
 };
 
 export default function GuideInteractiveRenderer({
@@ -61,6 +62,7 @@ export default function GuideInteractiveRenderer({
   page,
   onPageChange,
   fragments,
+  previewNotes = false,
 }: Props) {
   const allSections = groupIntoSections(content);
   const pages = paginateSections(allSections, SECTIONS_PER_PAGE);
@@ -138,7 +140,7 @@ export default function GuideInteractiveRenderer({
           <ReflectionField
             block={block}
             history={guide.reflectionHistory[block.id] ?? []}
-            canSave={Boolean(userId)}
+            canSave={Boolean(userId) || previewNotes}
             onSave={(text) => guide.saveReflection(block, text)}
             draftKey={userId ? `sensoria:guide-draft:${userId}:${reflectionItemId(guideId, block.id)}` : undefined}
           />

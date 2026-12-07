@@ -417,8 +417,9 @@ export default function MeditationStudio({ title, transcript, maxChars, maxMinut
       <header className="shrink-0 border-b border-[#e4def9] bg-white/90 backdrop-blur">
         <div className="mx-auto flex w-full max-w-[1560px] flex-wrap items-center gap-3 px-4 py-2.5 sm:px-6">
           <button type="button" onClick={() => { if (recording) void finishRec(false); onClose(); }} className={SECONDARY}><span aria-hidden="true">←</span> {backLabel}</button>
-          <div className="min-w-0 flex-1">
-            <div className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#4a2fd0]">Студія запису</div>
+          {/* on a phone the title keeps a readable width; the counters move to the next row instead of squeezing it */}
+          <div className="min-w-[8.5rem] flex-1">
+            <div className="whitespace-nowrap text-[12px] font-semibold uppercase tracking-[0.12em] text-[#4a2fd0]">Студія запису</div>
             <div className="truncate text-[15px] font-semibold text-[#1f1b4d]">{title.trim() || untitledLabel}</div>
           </div>
           {fragments.length > 0 && !editingText && (

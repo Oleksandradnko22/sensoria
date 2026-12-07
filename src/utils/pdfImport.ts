@@ -176,7 +176,7 @@ export function parsePdfPages(pages: PdfPageData[]): PdfImportResult {
         l.y - prev.y > lineH * 1.45 ||
         Math.abs(l.size - p.size) > 0.6 ||
         (l.x - colLeft > body * 1.2 && !p.list) || // first-line indent
-        (/[.!?…:»"]$/.test(prev.text) && prev.right < colRight - body * 4 && !p.list) || // the previous line ended short
+        ((/[.!?…:»"]$/.test(prev.text) || /^[A-ZА-ЯІЇЄҐ«"]/.test(l.text)) && prev.right < colRight - body * 4 && !p.list) || // the previous line ended short
         DIGITS_ROW.test(l.text) || (prev && DIGITS_ROW.test(prev.text));
       if (startsNew) {
         flush();

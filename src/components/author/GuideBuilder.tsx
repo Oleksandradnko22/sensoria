@@ -8,7 +8,8 @@ import { Icon, type IconName } from "../ui/Icon";
 import GuideInteractiveRenderer from "../participant/GuideInteractiveRenderer";
 import { renderGuidePreviewPages } from "../../lib/guidePdfExport";
 import { toStaticBlocks } from "../../data/guideStatic";
-import { useGuideAnswers } from "../participant/useGuideAnswers";
+import { useGuideAnswers, type GuideAnswersApi } from "../participant/useGuideAnswers";
+import type { Reflection } from "../../lib/reflections";
 import { MEDIA_MAX_RATIO, MEDIA_MAX_ZOOM, MEDIA_MIN_RATIO, clampWidth, mediaImageStyle } from "../participant/GuideMedia";
 import type { GuideBlockType, GuideBlockV2, GuideContent, MediaCaptionPosition } from "../../data/guideContent";
 import { isPaidFileRef, signPaidFileRefs, uploadContentFile, uploadPaidFile } from "../../lib/storage";
@@ -55,6 +56,8 @@ type Props = {
   /** where «←» leads and what an unnamed guide is called (a program lesson's PDF says «До уроку» / «Урок без назви») */
   backLabel?: string;
   untitledLabel?: string;
+  /** only for the local preview page (pdf-import.html): keeps imported pictures in the browser instead of storage */
+  uploadImageOverride?: (file: File) => Promise<string>;
 };
 
 const ICONS: Record<GuideBlockType, IconName> = {
@@ -531,7 +534,20 @@ function GuidePreview({ title, blocks, guideId, allowDownload }: { title: string
   const [skipped, setSkipped] = useState(0);
   const shown = useMemo(() => blocks.filter((b) => blockProblems(b).length === 0), [blocks]);
   const hidden = blocks.length - shown.length;
-  const guide = useGuideAnswers({ guideId, guideTitle: title, content: shown, userId: null });
+  const answersApi = useGuideAnswers({ guideId, guideTitle: title, content: shown, userId: null });
+  // notes written in «Перегляд» stay on screen only (nothing is saved): the author sees what the reader gets
+  const [notes, setNotes] = useState<Record<string, Reflection[]>>({});
+  const guide: GuideAnswersApi = {
+    ...answersApi,
+    reflectionHistory: notes,
+    saveReflection: async (block, note) => {
+      const text = note.trim();
+      if (!text) return false;
+      const item: Reflection = { id: `preview-${Date.now()}`, contentItemId: block.id, programId: null, programTitle: title, itemTitle: "Ваше спостереження", note: text, createdAt: new Date().toISOString() };
+      setNotes((h) => ({ ...h, [block.id]: [item, ...(h[block.id] ?? [])] }));
+      return true;
+    },
+  };
   const [page, setPage] = useState(0);
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -603,7 +619,7 @@ function GuidePreview({ title, blocks, guideId, allowDownload }: { title: string
         {shown.length === 0 ? (
           <p className="text-center text-[15px] text-black/60">Поки що нічого показувати. Заповніть хоча б один розділ.</p>
         ) : (
-          <GuideInteractiveRenderer guideId={guideId} guide={guide} content={shown} userId={null} related={[]} onOpenRelated={() => {}} page={page} onPageChange={goTo} />
+          <GuideInteractiveRenderer guideId={guideId} guide={guide} content={shown} userId={null} previewNotes related={[]} onOpenRelated={() => {}} page={page} onPageChange={goTo} />
         )}
       </div>
       )}
@@ -611,7 +627,7 @@ function GuidePreview({ title, blocks, guideId, allowDownload }: { title: string
   );
 }
 
-export default function GuideBuilder({ title, blocks, onChange, onClose, onDiscard, authorId, contentId, giftOptions, onSave, livePublished = false, price, onImageUploaded, allowDownload = true, backLabel = "До гайду", untitledLabel = "Гайд без назви" }: Props) {
+export default function GuideBuilder({ title, blocks, onChange, onClose, onDiscard, authorId, contentId, giftOptions, onSave, livePublished = false, price, onImageUploaded, allowDownload = true, backLabel = "До гайду", untitledLabel = "Гайд без назви", uploadImageOverride }: Props) {
   const [mode, setMode] = useState<"edit" | "preview">("edit");
   const [activeSec, setActiveSec] = useState(0);
   // index of the section waiting for "yes, delete" (null = none)
@@ -714,6 +730,7 @@ export default function GuideBuilder({ title, blocks, onChange, onClose, onDisca
   };
   // «Імпорт з PDF»: pictures cut from the pages are stored like pictures added by hand (paid guide → private)
   const uploadImported = async (file: File, blockId: string) => {
+    if (uploadImageOverride) return uploadImageOverride(file);
     const name = `guide-${blockId}-${Date.now()}`;
     const url = price > 0 ? await uploadPaidFile(authorId, contentId, file, name) : await uploadContentFile(authorId, file, `${contentId}/${name}`);
     onImageUploaded(url);
@@ -940,9 +957,9 @@ export default function GuideBuilder({ title, blocks, onChange, onClose, onDisca
             <span className="hidden sm:inline">Відеоінструкція</span>
           </a>
           <div className="flex w-full items-center gap-3 sm:w-auto">
-            <div role="group" aria-label="Режим" className="flex flex-1 rounded-xl bg-[#ece9fe] p-1 sm:flex-none">
+            <div role="group" aria-label="Режим" className="flex shrink-0 rounded-xl bg-[#ece9fe] p-1">
               {([["edit", "Редагувати"], ["preview", "Перегляд"]] as const).map(([id, label]) => (
-                <button key={id} type="button" aria-pressed={mode === id} onClick={() => setMode(id)} className={`min-h-[44px] flex-1 rounded-lg px-4 text-[14px] font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5b3df5]/50 sm:flex-none ${mode === id ? "bg-white text-[#4a2fd0] shadow-sm" : "text-[#4a2fd0]/80 hover:text-[#4a2fd0]"}`}>
+                <button key={id} type="button" aria-pressed={mode === id} onClick={() => setMode(id)} className={`min-h-[44px] whitespace-nowrap rounded-lg px-3 text-[14px] font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5b3df5]/50 sm:px-4 ${mode === id ? "bg-white text-[#4a2fd0] shadow-sm" : "text-[#4a2fd0]/80 hover:text-[#4a2fd0]"}`}>
                   {label}
                 </button>
               ))}

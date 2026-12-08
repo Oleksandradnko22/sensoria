@@ -38,6 +38,8 @@ export default function AuthorApplyPage() {
   const [showPass, setShowPass] = useState(false);
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
+  // the account is created first; if only the application then fails to save, a retry saves just the application
+  const [accountEmail, setAccountEmail] = useState<string | null>(null);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
   const toggle = (list: string[], v: string, put: (x: string[]) => void) => put(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
@@ -72,18 +74,25 @@ export default function AuthorApplyPage() {
     setError(null);
     setState("sending");
     const email = f.email.trim().toLowerCase();
-    try {
-      await registerAccount("author", f.name.trim().replace(/\s+/g, " "), email, f.password);
-    } catch (err) {
-      setState("idle");
-      return setError(err instanceof Error ? translateAuthError(err.message) : "Не вдалося створити акаунт.");
+    if (accountEmail !== email) {
+      try {
+        await registerAccount("author", f.name.trim().replace(/\s+/g, " "), email, f.password);
+      } catch (err) {
+        setState("idle");
+        return setError(err instanceof Error ? translateAuthError(err.message) : "Не вдалося створити акаунт.");
+      }
+      setAccountEmail(email);
     }
-    // the application itself (a repeated e-mail keeps the first application)
-    await supabase.from("author_applications").insert({
+    // the application itself (a repeated e-mail keeps the first application: that is not an error)
+    const { error: saveError } = await supabase.from("author_applications").insert({
       name: f.name.trim().slice(0, 120), email: email.slice(0, 160), phone: f.phone.trim().slice(0, 30) || null,
       profession: f.profession.trim().slice(0, 300), education: f.education.trim().slice(0, 1000), experience: f.experience,
       formats, topics, plan: f.plan.trim().slice(0, 2000), ready: f.ready, links: f.links.trim().slice(0, 500) || null, with_account: true,
     });
+    if (saveError && saveError.code !== "23505") {
+      setState("idle");
+      return setError("Акаунт створено, але анкету не вдалося зберегти. Перевірте інтернет і натисніть «Надіслати анкету» ще раз. Якщо не вийде, напишіть нам зі сторінки «Контакти».");
+    }
     setState("sent");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };

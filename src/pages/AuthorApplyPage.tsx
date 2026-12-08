@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { registerAccount, translateAuthError } from "../lib/auth";
+import { logCampaignEvent } from "../lib/campaign";
 import { Icon } from "../components/ui/Icon";
 import { isValidEmail } from "../utils/emailFormat";
 import { isPasswordValid, PASSWORD_HINT } from "../utils/passwordRules";
@@ -40,6 +41,10 @@ export default function AuthorApplyPage() {
   const [error, setError] = useState<string | null>(null);
   // the account is created first; if only the application then fails to save, a retry saves just the application
   const [accountEmail, setAccountEmail] = useState<string | null>(null);
+  // a visit from a tagged link (ad, link in bio) counts how far the form got: no data about the person, once per tab
+  useEffect(() => {
+    logCampaignEvent(step === 0 ? "apply_open" : step === 1 ? "apply_step2" : "apply_step3");
+  }, [step]);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
   const toggle = (list: string[], v: string, put: (x: string[]) => void) => put(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
@@ -93,6 +98,7 @@ export default function AuthorApplyPage() {
       setState("idle");
       return setError("Акаунт створено, але анкету не вдалося зберегти. Перевірте інтернет і натисніть «Надіслати анкету» ще раз. Якщо не вийде, напишіть нам зі сторінки «Контакти».");
     }
+    logCampaignEvent("apply_sent");
     setState("sent");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };

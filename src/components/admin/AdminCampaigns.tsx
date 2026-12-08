@@ -1,9 +1,13 @@
-// «Переходи за мітками»: visits from tagged links (UTM) and short addresses, and how many of them took the test and
-// created an account. Counts only — no person behind a row (see supabase/campaign-events.sql).
+// «Переходи за мітками»: visits from tagged links (UTM) and short addresses, and how many of them took the test,
+// created an account and how far they got in the author application (opened → step 2 → step 3 → sent). Counts only — no person behind a row (see supabase/campaign-events.sql).
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 
-type Row = { source: string; medium: string; campaign: string; content: string; visits: number; tests: number; signups: number };
+type Row = {
+  source: string; medium: string; campaign: string; content: string; visits: number; tests: number; signups: number;
+  apply_open: number; apply_step2: number; apply_step3: number; apply_sent: number;
+};
+const NUMS = ["visits", "tests", "signups", "apply_open", "apply_step2", "apply_step3", "apply_sent"] as const;
 
 const SOURCE_LABEL: Record<string, string> = { short: "Коротка адреса" };
 
@@ -23,7 +27,8 @@ export default function AdminCampaigns({ days, periodLabel }: { days: number; pe
           setError(/admin_campaign_stats|function/i.test(e.message) ? "Виконайте SQL supabase/campaign-events.sql, щоб увімкнути лічильник." : e.message);
           return;
         }
-        setRows(((data ?? []) as Row[]).map((r) => ({ ...r, visits: Number(r.visits), tests: Number(r.tests), signups: Number(r.signups) })));
+        // before supabase/campaign-events-apply-steps-2026-12-08.sql the application columns are missing → 0
+        setRows(((data ?? []) as Row[]).map((r) => ({ ...r, ...Object.fromEntries(NUMS.map((k) => [k, Number(r[k] ?? 0)])) }) as Row));
       });
     return () => {
       alive = false;
@@ -31,12 +36,15 @@ export default function AdminCampaigns({ days, periodLabel }: { days: number; pe
   }, [days]);
 
   const pct = (a: number, b: number) => (b > 0 ? ` (${Math.round((a / b) * 100)}%)` : "");
+  // the application columns appear once anyone from a tagged link has opened the author application
+  const hasApply = (rows ?? []).some((r) => r.apply_open > 0);
 
   return (
     <section aria-label="Переходи за мітками" className="rounded-2xl bg-white border border-black/5 p-4 sm:p-5">
       <h2 className="text-[16px] font-semibold">Переходи за мітками</h2>
       <p className="text-[13px] text-black/60 mt-1 mb-3">
         Лише переходи з посилань з UTM-мітками й коротких адрес ({periodLabel}). Без cookie й без даних про людей: один перехід — одна вкладка браузера.
+        {hasApply && " «Анкета» — скільки відкрили анкету автора, далі — скільки дійшли до кроку 2 і 3 і скільки заявок збережено."}
       </p>
       {error ? (
         <p className="text-[14px] text-red-700">{error}</p>
@@ -54,7 +62,15 @@ export default function AdminCampaigns({ days, periodLabel }: { days: number; pe
                 <th className="py-2 pr-3 font-medium">Пост</th>
                 <th className="py-2 pr-3 font-medium text-right">Переходи</th>
                 <th className="py-2 pr-3 font-medium text-right">Пройшли тест</th>
-                <th className="py-2 font-medium text-right">Акаунти</th>
+                <th className={`py-2 font-medium text-right ${hasApply ? "pr-3" : ""}`}>Акаунти</th>
+                {hasApply && (
+                  <>
+                    <th className="py-2 pr-3 font-medium text-right">Анкета</th>
+                    <th className="py-2 pr-3 font-medium text-right">Крок 2</th>
+                    <th className="py-2 pr-3 font-medium text-right">Крок 3</th>
+                    <th className="py-2 font-medium text-right">Заявки</th>
+                  </>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -68,7 +84,15 @@ export default function AdminCampaigns({ days, periodLabel }: { days: number; pe
                   <td className="py-2 pr-3">{r.content || "—"}</td>
                   <td className="py-2 pr-3 text-right tabular-nums">{r.visits}</td>
                   <td className="py-2 pr-3 text-right tabular-nums">{r.tests}{pct(r.tests, r.visits)}</td>
-                  <td className="py-2 text-right tabular-nums">{r.signups}{pct(r.signups, r.visits)}</td>
+                  <td className={`py-2 text-right tabular-nums ${hasApply ? "pr-3" : ""}`}>{r.signups}{pct(r.signups, r.visits)}</td>
+                  {hasApply && (
+                    <>
+                      <td className="py-2 pr-3 text-right tabular-nums">{r.apply_open}{pct(r.apply_open, r.visits)}</td>
+                      <td className="py-2 pr-3 text-right tabular-nums">{r.apply_step2}</td>
+                      <td className="py-2 pr-3 text-right tabular-nums">{r.apply_step3}</td>
+                      <td className="py-2 text-right tabular-nums">{r.apply_sent}{pct(r.apply_sent, r.visits)}</td>
+                    </>
+                  )}
                 </tr>
               ))}
             </tbody>

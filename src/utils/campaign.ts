@@ -3,8 +3,9 @@
 // no cookie — the server keeps only the tag and the step (visit → test → account).
 
 export type Campaign = { source: string; medium: string; campaign: string; content: string };
-export type CampaignEvent = "visit" | "test_done" | "signup";
-export const CAMPAIGN_EVENTS: readonly CampaignEvent[] = ["visit", "test_done", "signup"];
+// the author application (/author-signup) adds its own steps: opened → step 2 → step 3 → application saved
+export type CampaignEvent = "visit" | "test_done" | "signup" | "apply_open" | "apply_step2" | "apply_step3" | "apply_sent";
+export const CAMPAIGN_EVENTS: readonly CampaignEvent[] = ["visit", "test_done", "signup", "apply_open", "apply_step2", "apply_step3", "apply_sent"];
 
 const MAX = 60;
 

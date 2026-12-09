@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Офіс агентів Sensoria</title>
-<meta name="claude:search" content="Офіс агентів Sensoria: ізометрична кімната, де за столом працює помічник сайту. Нижче картка з його чотирма завданнями: анкети авторів, перевірка матеріалів, сторож розкладу, нагадування авторам; режими й посилання на журнал. Схоже на дошку стану чи пульт.">
+<meta name="claude:search" content="Офіс агентів Sensoria: ізометрична кімната, де за столом працює помічник сайту. Нижче три завдання зі значками стану: зелений — усе працює, оранжевий — чекає рішення, червоний — зламалось; опис розгортається. Схоже на дошку стану чи пульт.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -40,6 +40,27 @@ button:focus-visible{outline:3px solid #a8e8ff;outline-offset:2px}
 .count b{font-size:44px;line-height:1}
 .note{font-size:13px;color:var(--mute)}
 a{color:var(--acc)}
+.ahead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
+.ahead h3{font-size:22px}
+.upd{font-size:13px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.st{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font:800 13px/1 Manrope,system-ui,sans-serif;font-style:normal;color:#fff;flex:none}
+.st.ok{background:#e3f7ea}.st.ok::after{content:"";width:8px;height:8px;border-radius:50%;background:#16a34a}
+.st.wait{background:#ea8a0c}.st.bad{background:#dc2626}
+.tasks{display:grid;gap:10px}
+.task{border:1px solid var(--line);border-radius:16px;background:light-dark(#faf9ff,#1d2342);overflow:hidden}
+.task summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 16px;min-height:60px}
+.task summary::-webkit-details-marker{display:none}
+.task summary:focus-visible{outline:3px solid #a8e8ff;outline-offset:-3px;border-radius:16px}
+.tname{font-weight:700;font-size:16px;color:var(--ink)}
+.tstate{font-size:14px;color:var(--mute)}
+.chev{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:light-dark(#efecff,#2a3157);color:var(--acc);transition:transform .2s}
+.task[open] .chev{transform:rotate(180deg)}
+.task .more{padding:0 16px 16px 52px;color:var(--mute);font-size:15px}
+.task .more p{margin:0 0 8px}
+.task.wait{border-color:#f4c27a}.task.bad{border-color:#f19999}
+@media(max-width:600px){.task .more{padding:0 12px 14px 12px}.task summary{gap:10px;padding:12px}.card{padding:14px}.chev{width:24px;height:24px}}
 @media(max-width:600px){.server{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.typing{animation:none!important}}
 @keyframes type{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
@@ -49,29 +70,23 @@ a{color:var(--acc)}
 <body>
 <div class="band">
   <h1>Офіс агентів Sensoria</h1>
-  <p class="lead">Тут видно агентів, які вже працюють на сайті. Поки один — помічник сайту із сімома завданнями. Він працює на сервері сам, щогодини, навіть коли ваш комп'ютер вимкнений.</p>
+  <p class="lead">Тут видно агентів, які вже працюють на сайті. Поки один — помічник сайту. Працює на сервері сам, щогодини, навіть коли ваш комп'ютер вимкнений. Натисніть на завдання, щоб прочитати, що він робить.</p>
   <div class="room"><svg id="room" viewBox="0 0 800 500" role="img" aria-label="Ізометрична кімната з одним робочим місцем: помічник сайту за столом"></svg></div>
 </div>
 
 <div class="band" style="padding-top:0">
   <div class="card sel" id="agent">
-    <h3><span class="dot on"></span>Помічник сайту</h3>
-    <p>Працює на сервері щогодини о :15, за правилами, без ШІ. Якщо за годину щось сталося, надсилає вам один лист, а о 20:00 — звіт дня. Наступний запуск: <b id="next" style="color:var(--ink)">—</b></p>
-    <div class="grid" style="gap:10px">
-      <div class="cmd"><b>1. Анкети авторів.</b> Автор підписав оферту — перевіряє анкету: фах (психолог, психотерапевт, психіатр, психоаналітик), досвід від 1 року, освіта й план описані, без слів «ліки», «діагноз», «гарантую». Інакше — лист вам із причиною. Нікого не відхиляє.<br><span class="note">Режим: перевірка, нікого не схвалює. Увімкнути: AUTHOR_AUTO_APPROVE = on.</span></div>
-      <div class="cmd"><b>2. Матеріали на модерації.</b> Шукає в тексті обіцянки результату, ліки й діагнози, «замість психолога», GAD-7 і PSS, кризові теми, емодзі. Надсилає вам, де саме знайшов. Рішення ваше.<br><span class="note">Працює завжди, людям нічого не надсилає.</span></div>
-      <div class="cmd"><b>3. Сторож.</b> Перевіряє, чи пройшли автоматичні задачі сайту: розсилка, видалення акаунтів, каси, сам помічник. Помилка — лист вам.<br><span class="note">Працює завжди.</span></div>
-      <div class="cmd"><b>4. Нагадування авторам.</b> Не підписав договір за 3 дні — один лист. Немає матеріалу через 14 днів після схвалення — один лист.<br><span class="note">Увімкнено 09.12.2026, тексти погоджено юристом. Кому надіслано — пише вам. Вимкнути: AUTHOR_REMINDERS = off.</span></div>
-      <div class="cmd"><b>5. Сайт відкривається.</b> Щогодини відкриває головну, «Для авторів», анкету автора, тест і /crisis та перевіряє, що вантажиться скрипт сайту. Не відкривається дві перевірки поспіль — лист вам; знову працює — теж лист.<br><span class="note">Працює завжди.</span></div>
-      <div class="cmd"><b>6. Що чекає вашого рішення.</b> Анкета, яку він передав вам, або матеріал, який він перевірив, лежать без рішення понад добу — одне нагадування.<br><span class="note">Працює завжди.</span></div>
-      <div class="cmd"><b>7. Звіт дня о 20:00.</b> Лише про його справи, цифрами без імен: анкети, схвалення, що чекає вас, перевірені матеріали, нагадування авторам, сайт і помилки задач.<br><span class="note">Щовечора, навіть коли день тихий.</span></div>
+    <div class="ahead">
+      <h3>Помічник сайту</h3>
+      <span class="upd">Стан на <b>09.12.2026, 03:00</b> · оновлюється, коли попросите Claude</span>
     </div>
-    <p class="note">Режими вмикаються в Supabase → Edge Functions → Secrets.</p>
-    <div class="row">
-      <a href="https://supabase.com/dashboard/project/gvetalfctsojvwucxmeo/functions">Журнал функції в Supabase</a>
-      <span class="note" style="align-self:center">·</span>
-      <a href="https://supabase.com/dashboard/project/gvetalfctsojvwucxmeo/integrations/cron/jobs">Розклад запусків</a>
+    <div class="legend" aria-label="Значення значків">
+      <span><i class="st ok"></i>усе працює</span>
+      <span><i class="st wait">!</i>чекає вашого рішення</span>
+      <span><i class="st bad">!</i>щось зламалось</span>
     </div>
+    <div class="tasks" id="tasks"></div>
+    <p class="note">Звіт за добу — щоранку о 8:00 в адмінці, на «Головній». На пошту приходить лише те, що чекає вашого рішення або зламалось.</p>
   </div>
 </div>
 
@@ -111,9 +126,24 @@ svg.innerHTML=`
   <text x="9" y="-68" text-anchor="middle" font-size="13" font-weight="700" fill="#12172b" font-family="Manrope,system-ui">${R.name}</text>
  </g>
  </g>`;
-const next=()=>{const d=new Date(),n=new Date(d);n.setMinutes(15,0,0);if(n<=d)n.setHours(n.getHours()+1);
-  document.getElementById("next").textContent=n.toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"})};
-next();setInterval(next,30000);
+
+const TASKS=[
+  {name:"Анкети авторів",st:"ok",state:"Нічого не чекає вашого рішення",
+   more:["Коли автор підписав договір, помічник перевіряє анкету: фах (психолог, психотерапевт, психіатр, психоаналітик), досвід від 1 року, описані освіта й план, без слів «ліки», «діагноз», «гарантую». Нікого не відхиляє.",
+         "Зараз режим перевірки: сам не схвалює, а пише вам, кого схвалив би. Якщо анкета чекає вас понад добу — нагадає один раз."]},
+  {name:"Матеріали на модерації",st:"ok",state:"На модерації нічого немає",
+   more:["Шукає в тексті обіцянки результату, ліки й діагнози, «замість психолога», GAD-7 і PSS, кризові теми, емодзі. Якщо знайшов — пише вам, де саме. Рішення ваше.",
+         "Матеріал лежить на модерації понад добу — нагадає один раз."]},
+  {name:"Сайт і автоматичні задачі",st:"ok",state:"Сайт відкривається, задачі проходять",
+   more:["Щогодини відкриває головну, «Для авторів», анкету автора, тест і /crisis і перевіряє, що вантажиться скрипт сайту. Не відкривається дві години поспіль — лист вам.",
+         "Також стежить за автоматичними задачами: розсилка, видалення акаунтів, каси. Помилка — лист вам."]},
+];
+const ICON={ok:'<i class="st ok" aria-label="усе працює"></i>',wait:'<i class="st wait" aria-label="чекає вашого рішення">!</i>',bad:'<i class="st bad" aria-label="щось зламалось">!</i>'};
+document.getElementById("tasks").innerHTML=TASKS.map(t=>`
+  <details class="task ${t.st}">
+    <summary>${ICON[t.st]}<span><span class="tname">${t.name}</span><br><span class="tstate">${t.state}</span></span><span class="chev" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></summary>
+    <div class="more">${t.more.map(x=>`<p>${x}</p>`).join("")}</div>
+  </details>`).join("");
 }
 </script>
 </body>

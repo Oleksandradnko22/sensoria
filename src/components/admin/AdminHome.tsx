@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchAuthorApplications, fetchPendingAuthors } from "../../lib/admin";
 import AdminNotes from "./AdminNotes";
+import AdminRobotReports from "./AdminRobotReports";
 
 // «Головна» of the admin panel: what needs the owner today, in plain words, each with one button — and a short map
 // «якщо треба…» so she always knows where to go. Counts come from the dashboard (already loaded) and the author lists.
@@ -45,6 +46,8 @@ export default function AdminHome({ name, counts, onGo }: Props) {
         <h1 className="text-[26px] font-bold text-[#12172b] sm:text-[30px]">Вітаємо, {name.split(/\s+/)[0]}!</h1>
         <p className="mt-1 text-[15px] text-[#5a6080]">Тут зібрано все, що потребує вашої уваги сьогодні. Почніть згори — найважливіше першим.</p>
       </header>
+
+      <AdminRobotReports />
 
       <section aria-labelledby="home-todo">
         <h2 id="home-todo" className="text-[18px] font-semibold text-[#12172b]">Що зробити сьогодні</h2>

@@ -1,6 +1,7 @@
 // Sensoria — author-review Edge Function: the site's helper, run every hour by pg_cron (supabase/author-auto-review.sql,
 // supabase/robot-tasks-2026-12-09.sql, supabase/robot-report-2026-12-09.sql). Plain rules, no AI. One letter to the
-// owner per run (only if something happened), plus the daily report at 20:00 Kyiv (task 7). Tasks:
+// owner per run, only with what is important (needs her decision or is broken), plus the morning report — a PDF in the
+// admin panel at 08:00 Kyiv (task 7). Tasks:
 //
 // 1. Анкети авторів (_shared/authorReviewRules.ts). Authors who signed the offer and wait for approval:
 //    passes every rule → the same as the «Схвалити» button; anything else → the owner decides. Nobody is declined.
@@ -15,7 +16,8 @@
 //
 // 5. Сайт: the main pages and the site script open (_shared/siteCheckRules.ts); a letter after 2 failed runs in a row.
 // 6. Що чекає: authors and materials the helper handed to the owner, undecided after 24 h — one reminder each.
-// 7. Звіт дня о 20:00 за Києвом: counts of the helper's own work only, no names.
+// 7. Ранковий звіт о 08:00 за Києвом: a PDF in storage (robot-reports) + a row in robot_reports; the owner opens it on
+//    «Головна» in the admin panel and «Переглянуто» deletes it. Counts of the helper's own work only, no names.
 //
 // Deploy: npx --yes supabase functions deploy author-review --no-verify-jwt
 // Secrets (already set): CRON_SECRET, RESEND_API_KEY, RESEND_FROM, SITE_URL.
@@ -27,13 +29,17 @@ import { checkMaterial, textsOf, type MaterialPart } from "../_shared/materialCh
 import { watchdogProblems, type FailedRunRow, type HttpResponseRow } from "../_shared/watchdogRules.ts";
 import { firstMaterialReminderEmail, isReminderHour, signReminderEmail } from "../_shared/authorReminderEmails.ts";
 import { looksLikeSitePage, SITE_PAGES, siteVerdict, type PageResult } from "../_shared/siteCheckRules.ts";
+import { buildReportPdf, type ReportRow } from "../_shared/robotReportPdf.ts";
+import * as pdfLib from "npm:pdf-lib@1.17.1";
+import fontkit from "npm:@pdf-lib/fontkit@1.1.1";
 
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { "Content-Type": "application/json" } });
 
 type Line = { label: string; value: string };
 type Mail = { subject: string; html: string; text: string };
 /** a part of the owner's letter; `done` records the work once the letter has gone out */
-type Section = { title: string; text: string; rows: Line[]; done?: () => PromiseLike<unknown> };
+/** important = goes to the owner by e-mail at once; the rest only into the morning report */
+type Section = { title: string; text: string; rows: Line[]; important?: boolean; done?: () => PromiseLike<unknown> };
 type Ctx = { admin: SupabaseClient; site: string; send: (to: string | string[], mail: Mail) => Promise<Response | null> };
 
 const DAY = 86_400_000;
@@ -92,9 +98,9 @@ async function reviewAuthors({ admin, site, send }: Ctx): Promise<Section[]> {
   }
   const save = () => record.length ? admin.from("author_auto_review").upsert(record.map((x) => ({ ...x, reviewed_at: new Date().toISOString() }))) : Promise.resolve();
   const out: Section[] = [];
-  if (ask.length) out.push({ title: "Анкети: потрібне ваше рішення", text: `${ask.length}. Схваліть або відхиліть в адмін-панелі: «Заявки авторів → Чекають схвалення».`, rows: ask });
+  if (ask.length) out.push({ important: true, title: "Анкети: потрібне ваше рішення", text: `${ask.length}. Схваліть або відхиліть в адмін-панелі: «Заявки авторів → Чекають схвалення».`, rows: ask });
   if (approved.length) out.push({ title: "Анкети: схвалено автоматично", text: `${approved.length}. Кабінет відкрито, лист автору надіслано.`, rows: approved });
-  if (would.length) out.push({ title: "Анкети: пройшли б правила", text: `${would.length}. Автосхвалення вимкнене, тож ніхто не схвалений — схваліть самі, якщо згодні.`, rows: would });
+  if (would.length) out.push({ important: true, title: "Анкети: пройшли б правила", text: `${would.length}. Автосхвалення вимкнене, тож ніхто не схвалений — схваліть самі, якщо згодні.`, rows: would });
   if (out.length) out[0].done = save;
   else if (record.length) await save();
   return out;
@@ -108,7 +114,7 @@ async function checkMaterials({ admin }: Ctx): Promise<Section[]> {
   const { data: checked } = await admin.from("material_checks").select("content_id, checked_version").in("content_id", items.map((i) => i.id));
   const versionOf = new Map((checked ?? []).map((c) => [c.content_id as string, c.checked_version as string]));
   const kindName: Record<string, string> = { program: "програма", guide: "гайд", meditation: "медитація" };
-  const rows: Line[] = [];
+  const rows: Line[] = [], clean: Line[] = [];
   const record: { content_id: string; checked_version: string; hits: number }[] = [];
   for (const it of items) {
     const version = String(it.updated_at ?? "");
@@ -129,16 +135,19 @@ async function checkMaterials({ admin }: Ctx): Promise<Section[]> {
     }
     const hits = checkMaterial(parts);
     const name = `«${it.title}» (${kindName[it.kind as string] ?? it.kind})`;
-    if (!hits.length) rows.push({ label: name, value: "нічого з переліку не знайдено" });
+    if (!hits.length) clean.push({ label: name, value: "нічого з переліку не знайдено" });
     for (const h of hits) rows.push({ label: `${name} · ${h.where}`, value: `${h.label}: ${h.snippet}` });
     record.push({ content_id: it.id, checked_version: version, hits: hits.length });
   }
   if (!record.length) return [];
+  const save = () => admin.from("material_checks").upsert(record.map((x) => ({ ...x, checked_at: new Date().toISOString() })));
+  if (!rows.length) return [{ title: "Матеріали: перевірено, нічого не знайдено", text: "", rows: clean, done: save }];
   return [{
+    important: true,
     title: "Матеріали на модерації: що перевірити",
     text: "Знайдено за переліком слів, без ШІ. Це лише підказка: читайте в контексті, рішення ухвалюєте ви в «Модерації».",
-    rows,
-    done: () => admin.from("material_checks").upsert(record.map((x) => ({ ...x, checked_at: new Date().toISOString() }))),
+    rows: [...rows, ...clean],
+    done: save,
   }];
 }
 
@@ -154,7 +163,7 @@ async function watchdog({ admin }: Ctx): Promise<Section[]> {
   const save = () => admin.from("robot_state").upsert({ key: "watchdog_checked_at", value: now });
   if (!lines.length) { await save(); return []; }
   await log(admin, "сторож", lines.length);
-  return [{ title: "Сторож: автоматичні задачі з помилками", text: "Помилки з минулої перевірки. Якщо повторюються — напишіть у чат Claude Code, що прийшов такий лист.", rows: lines.map((l, i) => ({ label: `${i + 1}`, value: l })), done: save }];
+  return [{ important: true, title: "Сторож: автоматичні задачі з помилками", text: "Помилки з минулої перевірки. Якщо повторюються — напишіть у чат Claude Code, що прийшов такий лист.", rows: lines.map((l, i) => ({ label: `${i + 1}`, value: l })), done: save }];
 }
 
 // ── 4. нагадування авторам ──
@@ -241,7 +250,8 @@ async function checkSite({ admin, site }: Ctx): Promise<Section[]> {
   if (failedNow) await log(admin, "сайт: сторінок з помилкою", failedNow);
   const nameOf = (path: string) => SITE_PAGES.find((x) => x.path === path)?.name ?? path;
   const out: Section[] = [];
-  if (v.down.length) out.push({ title: "Сайт: сторінки не відкриваються", text: "Дві перевірки поспіль (2 години). Перевірте сайт і Cloudflare.", rows: v.down.map((r) => ({ label: `${nameOf(r.path)} (${site}${r.path})`, value: r.detail })) });
+  if (v.down.length) out.push({ important: true, title: "Сайт: сторінки не відкриваються", text: "Дві перевірки поспіль (2 години). Перевірте сайт і Cloudflare.", rows: v.down.map((r) => ({ label: `${nameOf(r.path)} (${site}${r.path})`, value: r.detail })) });
+  if (v.recovered.length) await log(admin, "сайт: відновлено", v.recovered.length);
   if (v.recovered.length) out.push({ title: "Сайт: знову відкривається", text: "Сторінки, що не відкривались, знову працюють.", rows: v.recovered.map((p) => ({ label: nameOf(p), value: `${site}${p}` })) });
   return out;
 }
@@ -279,62 +289,78 @@ async function remindOwner({ admin }: Ctx): Promise<Section[]> {
     marks.push(() => admin.from("material_checks").update({ owner_reminded_at: new Date().toISOString() }).in("content_id", ids));
   }
   if (!rows.length) { for (const m of marks) await m(); return []; }
-  return [{ title: "Чекає вашого рішення понад добу", text: "Нагадую один раз. Деталі — в адмін-панелі: «Заявки авторів» і «Модерація».", rows, done: async () => { for (const m of marks) await m(); } }];
+  return [{ important: true, title: "Чекає вашого рішення понад добу", text: "Нагадую один раз. Деталі — в адмін-панелі: «Заявки авторів» і «Модерація».", rows, done: async () => { for (const m of marks) await m(); } }];
 }
 
-// ── 7. звіт дня о 20:00 за Києвом (лише справи помічника) ──
-async function dailyReport({ admin, site, send }: Ctx, owners: string[]): Promise<boolean> {
+// ── 7. ранковий звіт о 08:00 за Києвом: PDF в адмінці («Головна»), не на пошту. Лише справи помічника, цифрами ──
+const FONT = "https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSans/hinted/ttf/NotoSans-";
+// force (a manual check after a deploy): builds today's report now and does not move the schedule — the 08:00 run
+// still replaces it with the full day
+async function morningReport({ admin }: Ctx, force = false): Promise<boolean> {
   const now = new Date();
-  if (kyivHour(now) < 20 || (await getState(admin, "daily_report_date")) === kyivDate(now)) return false;
+  if (!force && (kyivHour(now) < 8 || (await getState(admin, "daily_report_date")) === kyivDate(now))) return false;
   const since = (await getState(admin, "daily_report_at")) ?? ago(DAY);
   const count = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
   const head = { count: "exact" as const, head: true };
-  const [apps, regs, signed, autoOk, ownerOk, toOwner, would, waitingNow, checked, inReview, remSign, remFirst] = await Promise.all([
+  const [apps, regs, signed, autoOk, ownerOk, toOwner, waitingNow, checked, flagged, inReview, remSign, remFirst] = await Promise.all([
     count(admin.from("author_applications").select("id", head).gt("created_at", since)),
     count(admin.from("profiles").select("id", head).eq("role", "author").gt("member_since", since)),
     count(admin.from("legal_consents").select("id", head).eq("document", "author_agreement").gt("accepted_at", since)),
     count(admin.from("admin_actions").select("id", head).eq("action", "author_approved").is("actor_id", null).gt("created_at", since)),
     count(admin.from("admin_actions").select("id", head).eq("action", "author_approved").not("actor_id", "is", null).gt("created_at", since)),
-    count(admin.from("author_auto_review").select("profile_id", head).eq("outcome", "owner").gt("reviewed_at", since)),
-    count(admin.from("author_auto_review").select("profile_id", head).eq("outcome", "would_approve").gt("reviewed_at", since)),
+    count(admin.from("author_auto_review").select("profile_id", head).in("outcome", ["owner", "would_approve"]).gt("reviewed_at", since)),
     count(admin.from("profiles").select("id", head).eq("role", "author").is("author_approved_at", null)),
     count(admin.from("material_checks").select("content_id", head).gt("checked_at", since)),
+    count(admin.from("material_checks").select("content_id", head).gt("checked_at", since).gt("hits", 0)),
     count(admin.from("content").select("id", head).eq("status", "review")),
     count(admin.from("author_reminders").select("profile_id", head).eq("kind", "sign").eq("mode", "sent").gt("at", since)),
     count(admin.from("author_reminders").select("profile_id", head).eq("kind", "first_material").eq("mode", "sent").gt("at", since)),
   ]);
   const { data: logs } = await admin.from("robot_log").select("task, n").gt("at", since);
   const sum = (task: string) => (logs ?? []).filter((l) => l.task === task).reduce((a, l) => a + (l.n as number), 0);
-  const siteRuns = sum("сайт: перевірок"), siteFails = sum("сайт: сторінок з помилкою"), jobErrors = sum("сторож");
-  const blocks: EmailBlock[] = [
-    { type: "details", title: "Анкети авторів", rows: [
-      { label: "Нових анкет", value: String(apps) },
-      { label: "Зареєструвалось авторів", value: String(regs) },
-      { label: "Підписали договір", value: String(signed) },
-      { label: "Схвалено автоматично", value: String(autoOk) },
-      { label: "Схвалено вами", value: String(ownerOk) },
-      { label: "Передано вам на рішення", value: String(toOwner + would) },
-      { label: "Зараз чекають схвалення", value: String(waitingNow) },
-    ] },
-    { type: "details", title: "Матеріали", rows: [
-      { label: "Перевірено помічником", value: String(checked) },
-      { label: "Зараз на модерації", value: String(inReview) },
-    ] },
-    { type: "details", title: "Нагадування авторам", rows: [
-      { label: "Підписати договір", value: String(remSign) },
-      { label: "Перший матеріал", value: String(remFirst) },
-    ] },
-    { type: "details", title: "Сайт і автоматичні задачі", rows: [
-      { label: "Перевірок сайту", value: `${siteRuns}${siteFails ? `, сторінок з помилкою: ${siteFails}` : ", усе відкривалось"}` },
-      { label: "Помилок автоматичних задач", value: jobErrors ? String(jobErrors) : "немає" },
-    ] },
-    { type: "button", label: "Відкрити адмін-панель", url: site },
-    { type: "note", text: "Лише цифри, без імен. Звіт охоплює час з попереднього звіту." },
-  ];
+  const siteRuns = sum("сайт: перевірок"), siteFails = sum("сайт: сторінок з помилкою"), jobErrors = sum("сторож"), taskErrors = sum("помилка завдання");
+  const n = (x: number, wait = false): ReportRow["mark"] => (x > 0 ? (wait ? "wait" : "bad") : "ok");
+  const fmt = (d: Date) => new Intl.DateTimeFormat("uk-UA", { timeZone: "Europe/Kyiv", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(d);
   const day = new Intl.DateTimeFormat("uk-UA", { timeZone: "Europe/Kyiv", day: "numeric", month: "long" }).format(now);
-  const res = await send(owners, { subject: `Sensoria: звіт помічника за ${day}`, ...renderBrandEmail({ preheader: `Анкет: ${apps}, схвалено: ${autoOk + ownerOk}, чекають: ${waitingNow}`, heading: `Звіт помічника за ${day}`, blocks, reason: "Ви отримали цей лист як адміністратор Sensoria." }) });
-  if (!res?.ok) return false; // next hour again
-  await setState(admin, "daily_report_date", kyivDate(now));
+  const [regular, bold] = await Promise.all(["Regular", "Bold"].map(async (w) => new Uint8Array(await (await fetch(`${FONT}${w}.ttf`)).arrayBuffer())));
+  const pdf = await buildReportPdf(pdfLib, fontkit, { regular, bold }, {
+    heading: `Звіт помічника за ${day}`,
+    period: `З ${fmt(new Date(since))} до ${fmt(now)} (Київ)`,
+    sections: [
+      { title: "Анкети авторів", rows: [
+        { label: "Нових анкет", value: String(apps) },
+        { label: "Зареєструвалось авторів", value: String(regs) },
+        { label: "Підписали договір", value: String(signed) },
+        { label: "Схвалено автоматично", value: String(autoOk) },
+        { label: "Схвалено вами", value: String(ownerOk) },
+        { label: "Передано вам на рішення", value: String(toOwner) },
+        { label: "Зараз чекають схвалення", value: String(waitingNow), mark: n(waitingNow, true) },
+      ] },
+      { title: "Матеріали", rows: [
+        { label: "Перевірено помічником", value: String(checked) },
+        { label: "З них є що перевірити", value: String(flagged), mark: n(flagged, true) },
+        { label: "Зараз на модерації", value: String(inReview), mark: n(inReview, true) },
+      ] },
+      { title: "Нагадування авторам", rows: [
+        { label: "Підписати договір", value: String(remSign) },
+        { label: "Перший матеріал", value: String(remFirst) },
+      ] },
+      { title: "Сайт і автоматичні задачі", rows: [
+        { label: "Перевірок сайту", value: siteFails ? `${siteRuns}, сторінок з помилкою: ${siteFails}` : `${siteRuns}, усе відкривалось`, mark: n(siteFails) },
+        { label: "Помилок автоматичних задач", value: jobErrors ? String(jobErrors) : "немає", mark: n(jobErrors) },
+        { label: "Збоїв самого помічника", value: taskErrors ? String(taskErrors) : "немає", mark: n(taskErrors) },
+      ] },
+    ],
+    note: "Лише цифри, без імен. Важливе (що чекає вашого рішення, поломки) помічник надсилає на пошту одразу. Після перегляду натисніть «Переглянуто» в адмінці — звіт видалиться.",
+  });
+  const date = kyivDate(now);
+  const path = `${date}.pdf`;
+  const up = await admin.storage.from("robot-reports").upload(path, pdf, { contentType: "application/pdf", upsert: true });
+  if (up.error) throw new Error(`звіт: ${up.error.message}`);
+  const { error } = await admin.from("robot_reports").upsert({ day: date, path, created_at: now.toISOString() }, { onConflict: "day" });
+  if (error) throw new Error(`звіт: ${error.message}`);
+  if (force) return true;
+  await setState(admin, "daily_report_date", date);
   await setState(admin, "daily_report_at", now.toISOString());
   await admin.from("robot_log").delete().lt("at", ago(14 * DAY));
   return true;
@@ -363,7 +389,8 @@ Deno.serve(async (req) => {
     for (const [name, task] of [["анкети", reviewAuthors], ["матеріали", checkMaterials], ["сторож", watchdog], ["нагадування", remindAuthors], ["сайт", checkSite], ["що чекає", remindOwner]] as const) {
       try { sections.push(...await task(ctx)); } catch (e) { errors.push({ label: name, value: e instanceof Error ? e.message : String(e) }); }
     }
-    if (errors.length) sections.push({ title: "Помічник: завдання з помилкою", text: "Ці завдання цього разу не виконались. Наступна спроба — за годину.", rows: errors });
+    if (errors.length) await log(admin, "помилка завдання", errors.length);
+    if (errors.length) sections.push({ important: true, title: "Помічник: завдання з помилкою", text: "Ці завдання цього разу не виконались. Наступна спроба — за годину.", rows: errors });
 
     // who receives: every admin with the owner role (support helpers get no mail)
     const { data: admins } = await admin.from("profiles").select("id, admin_role").eq("is_admin", true);
@@ -375,20 +402,24 @@ Deno.serve(async (req) => {
     }
     if (!to.size) return json({ error: "no admin e-mail" }, 500);
 
+    // only the important goes by e-mail; the rest is recorded at once and shows in the morning report
+    const important = sections.filter((x) => x.important);
+    for (const x of sections.filter((y) => !y.important)) if (x.done) await x.done();
     let sent = false;
-    if (sections.length) {
-      const heading = sections.length === 1 ? sections[0].title : `Помічник Sensoria: ${sections.length} новини`;
-      const blocks: EmailBlock[] = sections.flatMap((s) => [
-        { type: "text" as const, text: `${s.title}. ${s.text}` },
-        { type: "details" as const, rows: s.rows },
+    if (important.length) {
+      const heading = important.length === 1 ? important[0].title : `Помічник Sensoria: ${important.length} важливі новини`;
+      const blocks: EmailBlock[] = important.flatMap((x) => [
+        { type: "text" as const, text: `${x.title}. ${x.text}` },
+        { type: "details" as const, rows: x.rows },
       ]);
       blocks.push({ type: "button", label: "Відкрити адмін-панель", url: site });
-      const res = await send([...to], { subject: `Sensoria: ${heading}`, ...renderBrandEmail({ preheader: sections.map((s) => s.title).join(" · ").slice(0, 140), heading, blocks, reason: "Ви отримали цей лист як адміністратор Sensoria." }) });
+      const res = await send([...to], { subject: `Sensoria: ${heading}`, ...renderBrandEmail({ preheader: important.map((x) => x.title).join(" · ").slice(0, 140), heading, blocks, reason: "Ви отримали цей лист як адміністратор Sensoria." }) });
       // what the owner was told is recorded only now: a failed letter is repeated next hour
-      if (res?.ok) { sent = true; for (const s of sections) if (s.done) await s.done(); }
+      if (res?.ok) { sent = true; for (const x of important) if (x.done) await x.done(); }
     }
     let report = false;
-    try { report = await dailyReport(ctx, [...to]); } catch { /* next hour again */ }
+    const body = await req.json().catch(() => ({})) as { report?: string };
+    try { report = await morningReport(ctx, body.report === "now"); } catch (e) { await log(admin, "помилка завдання"); console.error(e); }
     return json({ sent, sections: sections.map((s) => s.title), report });
   } catch (e) {
     return json({ error: e instanceof Error ? e.message : "error" }, 500);

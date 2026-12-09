@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Офіс агентів Sensoria</title>
+<meta name="claude:search" content="Офіс агентів Sensoria: ізометрична кімната, де за столом працює агент перевірки анкет авторів. Нижче картка агента: режим, час наступного запуску, правила автосхвалення й посилання на журнал. Схоже на дошку стану чи пульт.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тихий, теплий робочий пульт власниці.
+   IDEA: макет офісу з дерев'яних фігурок на столі — видно, хто сидить, а хто ходить.
+   PICTURE: ізометрична кімната Sensoria з одним зайнятим столом.
+   COLOUR and TYPE: бренд сайту — темний #12172b, синьо-фіолетовий #3b6df0/#7c5cf0, світлий #e4ddff; Manrope.
+   LAYOUT: кімната на всю ширину, під нею картки ролей і серверний агент. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f1fb,#0d1124);--panel:light-dark(#ffffff,#181d36);--ink:light-dark(#12172b,#eef0ff);--mute:light-dark(#5b6280,#a4aacb);--line:light-dark(#e2def5,#2a3157);--acc:#5b4ef0;--room:light-dark(#12172b,#070a18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+h2{font-size:20px;margin:0 0 12px}
+.lead{color:var(--mute);margin:0;max-width:62ch}
+.room{background:var(--room);border-radius:28px;padding:clamp(8px,2vw,20px);margin-top:20px}
+.room svg{display:block;width:100%;height:auto}
+.fig-btn{cursor:pointer}.fig-btn:focus{outline:none}.fig-btn:focus-visible .tag rect{stroke:#a8e8ff;stroke-width:3}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:#9aa1c0;flex:none}.dot.on{background:#22c55e}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.cmd{background:light-dark(#f1eeff,#232a4d);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+button{font:600 14px Manrope,system-ui,sans-serif;min-height:44px;border-radius:12px;padding:0 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:linear-gradient(90deg,#3b6df0,#7c5cf0);color:#fff;border:0}
+button:focus-visible{outline:3px solid #a8e8ff;outline-offset:2px}
+.card.sel{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent)}
+.server{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+.count{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.count b{font-size:44px;line-height:1}
+.note{font-size:13px;color:var(--mute)}
+a{color:var(--acc)}
+@media(max-width:600px){.server{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.typing{animation:none!important}}
+@keyframes type{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.typing{animation:type .35s infinite}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Офіс агентів Sensoria</h1>
+  <p class="lead">Тут видно агентів, які вже працюють на сайті. Поки один: перевірка анкет авторів. Він працює на сервері сам, щогодини, навіть коли ваш комп'ютер вимкнений.</p>
+  <div class="room"><svg id="room" viewBox="0 0 800 500" role="img" aria-label="Ізометрична кімната з одним робочим місцем: агент перевірки анкет за столом"></svg></div>
+</div>
+
+<div class="band" style="padding-top:0">
+  <div class="card sel" id="agent">
+    <h3><span class="dot on"></span>Перевірка анкет авторів</h3>
+    <p>Щогодини о :15 дивиться на авторів, які підписали оферту й чекають схвалення. Перевіряє анкету за правилами, без ШІ. Нікого не відхиляє.</p>
+    <div class="grid" style="gap:10px">
+      <div class="cmd"><b>Режим:</b> перевірка. Нікого не схвалює, лише пише вам, кого схвалила б і кого треба розглянути.</div>
+      <div class="cmd"><b>Наступний запуск:</b> <span id="next">—</span></div>
+    </div>
+    <p><b style="color:var(--ink)">Схвалює сам, якщо все так:</b> є анкета; фах містить «психолог», «психотерапевт», «психіатр» або «психоаналітик»; досвід від 1 року; освіту й план описано; немає слів на зразок «ліки», «діагноз», «гарантую», «вилікує».</p>
+    <p><b style="color:var(--ink)">Інакше</b> — лист вам із причиною. Рішення ухвалюєте ви в адмінці: «Заявки авторів → Чекають схвалення».</p>
+    <p class="note">Щоб він схвалював сам: Supabase → Edge Functions → Secrets → AUTHOR_AUTO_APPROVE = on.</p>
+    <div class="row">
+      <a href="https://supabase.com/dashboard/project/gvetalfctsojvwucxmeo/functions">Журнал функції в Supabase</a>
+      <span class="note" style="align-self:center">·</span>
+      <a href="https://supabase.com/dashboard/project/gvetalfctsojvwucxmeo/integrations/cron/jobs">Розклад запусків</a>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const R={id:"ar",name:"Перевірка анкет",col:"#3b6df0",x:400,y:250};
+const svg=document.getElementById("room");
+const iso=(cx,cy,w,h)=>`${cx},${cy-h} ${cx+w},${cy} ${cx},${cy+h} ${cx-w},${cy}`;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const w=Math.round(34+R.name.length*8.2);
+svg.innerHTML=`
+ <polygon points="60,290 400,100 400,30 60,220" fill="#e4ddff"/>
+ <polygon points="400,100 740,290 740,220 400,30" fill="#cfc6fb"/>
+ <polygon points="${iso(400,290,340,190)}" fill="#4a3fc9"/>
+ <polygon points="${iso(400,290,250,140)}" fill="#5b4ef0" opacity=".55"/>
+ <polygon points="120,212 190,173 190,123 120,162" fill="#a8e8ff" opacity=".8"/>
+ <polygon points="610,173 680,212 680,162 610,123" fill="#a8e8ff" opacity=".8"/>
+ <g transform="translate(400,270) scale(1.7) translate(-400,-270)">
+ <g>
+  <polygon points="${iso(R.x,R.y,54,27)}" fill="#c9b79c"/>
+  <polygon points="${R.x-54},${R.y} ${R.x},${R.y+27} ${R.x},${R.y+45} ${R.x-54},${R.y+18}" fill="#a8916f"/>
+  <polygon points="${R.x+54},${R.y} ${R.x},${R.y+27} ${R.x},${R.y+45} ${R.x+54},${R.y+18}" fill="#8c7756"/>
+  <polygon points="${R.x-20},${R.y-6} ${R.x+12},${R.y-22} ${R.x+12},${R.y-50} ${R.x-20},${R.y-34}" fill="#1e2a78"/>
+  <polygon points="${R.x-17},${R.y-10} ${R.x+9},${R.y-23} ${R.x+9},${R.y-47} ${R.x-17},${R.y-34}" fill="${R.col}"/>
+  <polygon points="${R.x+20},${R.y+2} ${R.x+38},${R.y-7} ${R.x+46},${R.y-3} ${R.x+28},${R.y+6}" fill="#fff"/>
+ </g>
+ <g transform="translate(${R.x+70},${R.y+40})">
+  <g class="${reduce?'':'typing'}">
+   <ellipse cx="0" cy="2" rx="14" ry="6" fill="#000" opacity=".25"/>
+   <rect x="-11" y="-34" width="22" height="34" rx="10" fill="${R.col}"/>
+   <rect x="-11" y="-34" width="8" height="34" rx="4" fill="#fff" opacity=".18"/>
+   <circle cx="0" cy="-45" r="10" fill="#f2d3b8"/>
+   <path d="M-10,-47 a10,10 0 0 1 20,0 q-10,-6 -20,0z" fill="#3a2a22"/>
+  </g>
+  <rect x="${-w/2}" y="-86" width="${w}" height="26" rx="13" fill="#ffffff"/>
+  <circle cx="${-w/2+14}" cy="-73" r="5" fill="#22c55e"/>
+  <text x="9" y="-68" text-anchor="middle" font-size="13" font-weight="700" fill="#12172b" font-family="Manrope,system-ui">${R.name}</text>
+ </g>
+ </g>`;
+const next=()=>{const d=new Date(),n=new Date(d);n.setMinutes(15,0,0);if(n<=d)n.setHours(n.getHours()+1);
+  document.getElementById("next").textContent=n.toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"})};
+next();setInterval(next,30000);
+}
+</script>
+</body>
+</html>

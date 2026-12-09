@@ -1,4 +1,4 @@
-// The helper's daily report as a PDF (author-review, 08:00 Kyiv). A4, Sensoria colours, numbers only.
+// The helper's daily report as a PDF (author-review, 20:00 Kyiv). A4, Sensoria colours, numbers only.
 // pdf-lib and fontkit are passed in, so the same code runs in the edge function (npm: imports) and in node tests.
 
 export type ReportRow = { label: string; value: string; mark?: "ok" | "wait" | "bad" };

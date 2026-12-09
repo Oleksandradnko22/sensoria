@@ -1,7 +1,7 @@
 // Sensoria — author-review Edge Function: the site's helper, run every hour by pg_cron (supabase/author-auto-review.sql,
 // supabase/robot-tasks-2026-12-09.sql, supabase/robot-report-2026-12-09.sql). Plain rules, no AI. One letter to the
-// owner per run, only with what is important (needs her decision or is broken), plus the morning report — a PDF in the
-// admin panel at 08:00 Kyiv (task 7). Tasks:
+// owner per run, only with what is important (needs her decision or is broken), plus the evening report — a PDF in the
+// admin panel at 20:00 Kyiv (task 7). Tasks:
 //
 // 1. Анкети авторів (_shared/authorReviewRules.ts). Authors who signed the offer and wait for approval:
 //    passes every rule → the same as the «Схвалити» button; anything else → the owner decides. Nobody is declined.
@@ -16,7 +16,7 @@
 //
 // 5. Сайт: the main pages and the site script open (_shared/siteCheckRules.ts); a letter after 2 failed runs in a row.
 // 6. Що чекає: authors and materials the helper handed to the owner, undecided after 24 h — one reminder each.
-// 7. Ранковий звіт о 08:00 за Києвом: a PDF in storage (robot-reports) + a row in robot_reports; the owner opens it on
+// 7. Вечірній звіт о 20:00 за Києвом: a PDF in storage (robot-reports) + a row in robot_reports; the owner opens it on
 //    «Головна» in the admin panel and «Переглянуто» deletes it. Counts of the helper's own work only, no names.
 //
 // Deploy: npx --yes supabase functions deploy author-review --no-verify-jwt
@@ -38,7 +38,7 @@ const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { sta
 type Line = { label: string; value: string };
 type Mail = { subject: string; html: string; text: string };
 /** a part of the owner's letter; `done` records the work once the letter has gone out */
-/** important = goes to the owner by e-mail at once; the rest only into the morning report */
+/** important = goes to the owner by e-mail at once; the rest only into the evening report */
 type Section = { title: string; text: string; rows: Line[]; important?: boolean; done?: () => PromiseLike<unknown> };
 type Ctx = { admin: SupabaseClient; site: string; send: (to: string | string[], mail: Mail) => Promise<Response | null> };
 
@@ -292,13 +292,13 @@ async function remindOwner({ admin }: Ctx): Promise<Section[]> {
   return [{ important: true, title: "Чекає вашого рішення понад добу", text: "Нагадую один раз. Деталі — в адмін-панелі: «Заявки авторів» і «Модерація».", rows, done: async () => { for (const m of marks) await m(); } }];
 }
 
-// ── 7. ранковий звіт о 08:00 за Києвом: PDF в адмінці («Головна»), не на пошту. Лише справи помічника, цифрами ──
+// ── 7. вечірній звіт о 20:00 за Києвом: PDF в адмінці («Головна»), не на пошту. Лише справи помічника, цифрами ──
 const FONT = "https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSans/hinted/ttf/NotoSans-";
-// force (a manual check after a deploy): builds today's report now and does not move the schedule — the 08:00 run
-// still replaces it with the full day
-async function morningReport({ admin }: Ctx, force = false): Promise<boolean> {
+// force (a manual check after a deploy): builds today's report now and does not move the schedule — the 20:00 run
+// still replaces it with the full day (20:00)
+async function eveningReport({ admin }: Ctx, force = false): Promise<boolean> {
   const now = new Date();
-  if (!force && (kyivHour(now) < 8 || (await getState(admin, "daily_report_date")) === kyivDate(now))) return false;
+  if (!force && (kyivHour(now) < 20 || (await getState(admin, "daily_report_date")) === kyivDate(now))) return false;
   const since = (await getState(admin, "daily_report_at")) ?? ago(DAY);
   const count = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
   const head = { count: "exact" as const, head: true };
@@ -402,7 +402,7 @@ Deno.serve(async (req) => {
     }
     if (!to.size) return json({ error: "no admin e-mail" }, 500);
 
-    // only the important goes by e-mail; the rest is recorded at once and shows in the morning report
+    // only the important goes by e-mail; the rest is recorded at once and shows in the evening report
     const important = sections.filter((x) => x.important);
     for (const x of sections.filter((y) => !y.important)) if (x.done) await x.done();
     let sent = false;
@@ -419,7 +419,7 @@ Deno.serve(async (req) => {
     }
     let report = false;
     const body = await req.json().catch(() => ({})) as { report?: string };
-    try { report = await morningReport(ctx, body.report === "now"); } catch (e) { await log(admin, "помилка завдання"); console.error(e); }
+    try { report = await eveningReport(ctx, body.report === "now"); } catch (e) { await log(admin, "помилка завдання"); console.error(e); }
     return json({ sent, sections: sections.map((s) => s.title), report });
   } catch (e) {
     return json({ error: e instanceof Error ? e.message : "error" }, 500);

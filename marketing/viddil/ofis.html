@@ -4,47 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Офіс агентів Sensoria</title>
-<meta name="claude:search" content="Офіс агентів Sensoria: ізометрична кімната, де за столом працює помічник сайту. Нижче три завдання зі значками стану: зелений — усе працює, оранжевий — чекає рішення, червоний — зламалось; опис розгортається. Схоже на дошку стану чи пульт.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<meta name="claude:search" content="Ілюстрований офіс агентів Sensoria на 50-му поверсі в Нью-Йорку з панорамним вікном на Центральний парк, кухнею з кавомашиною, обіднім столом, робочими місцями й лаунжем. Працівниця-помічниця Марта працює щогодини о :15, а між запусками ходить офісом: п'є каву й воду, обідає, читає, сидить у телефоні. Нижче — її картка й завдання зі значками стану.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: тихий, теплий робочий пульт власниці.
-   IDEA: макет офісу з дерев'яних фігурок на столі — видно, хто сидить, а хто ходить.
-   PICTURE: ізометрична кімната Sensoria з одним зайнятим столом.
-   COLOUR and TYPE: бренд сайту — темний #12172b, синьо-фіолетовий #3b6df0/#7c5cf0, світлий #e4ddff; Manrope.
-   LAYOUT: кімната на всю ширину, під нею картки ролей і серверний агент. */
-:root{color-scheme:light dark;--bg:light-dark(#f3f1fb,#0d1124);--panel:light-dark(#ffffff,#181d36);--ink:light-dark(#12172b,#eef0ff);--mute:light-dark(#5b6280,#a4aacb);--line:light-dark(#e2def5,#2a3157);--acc:#5b4ef0;--room:light-dark(#12172b,#070a18)}
+/* VOICE: теплий, трохи іронічний пульт власниці — як заглянути в офіс крізь скляні двері.
+   IDEA: кутовий офіс на 50-му поверсі над Центральним парком; час доби за Нью-Йорком, графік — за Києвом.
+   PICTURE: фронтальний зріз кімнати: панорамне вікно з містом, дерев'яна підлога, кухня, обід, робота, лаунж.
+   COLOUR and TYPE: бренд Sensoria — #12172b, #3b6df0/#7c5cf0, теплий дуб і зелень; Manrope.
+   LAYOUT: сцена на всю ширину, під нею рядок стану, далі картка працівника і завдання. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f1fb,#0d1124);--panel:light-dark(#ffffff,#181d36);--ink:light-dark(#12172b,#eef0ff);--mute:light-dark(#5b6280,#a4aacb);--line:light-dark(#e2def5,#2a3157);--acc:#5b4ef0}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px);max-width:1240px;margin:0 auto}
 h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
-h2{font-size:20px;margin:0 0 12px}
-.lead{color:var(--mute);margin:0;max-width:62ch}
-.room{background:var(--room);border-radius:28px;padding:clamp(8px,2vw,20px);margin-top:20px}
-.room svg{display:block;width:100%;height:auto}
-.fig-btn{cursor:pointer}.fig-btn:focus{outline:none}.fig-btn:focus-visible .tag rect{stroke:#a8e8ff;stroke-width:3}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px}
-.card h3{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
-.dot{width:10px;height:10px;border-radius:50%;background:#9aa1c0;flex:none}.dot.on{background:#22c55e}
-.card p{margin:0;color:var(--mute);font-size:15px}
-.cmd{background:light-dark(#f1eeff,#232a4d);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--ink)}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
-button{font:600 14px Manrope,system-ui,sans-serif;min-height:44px;border-radius:12px;padding:0 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-button.pri{background:linear-gradient(90deg,#3b6df0,#7c5cf0);color:#fff;border:0}
-button:focus-visible{outline:3px solid #a8e8ff;outline-offset:2px}
-.card.sel{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent)}
-.server{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
-.count{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.count b{font-size:44px;line-height:1}
-.note{font-size:13px;color:var(--mute)}
-a{color:var(--acc)}
-.ahead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
-.ahead h3{font-size:22px}
+.lead{color:var(--mute);margin:0;max-width:66ch}
+.scene{margin-top:18px;border-radius:26px;overflow:hidden;background:#0b1030;box-shadow:0 30px 60px -30px rgba(18,23,43,.6)}
+.scene svg{display:block;width:100%;height:auto}
+.strip{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:12px 18px;background:#12172b;color:#e9ebff;font-size:14px}
+.strip b{color:#fff}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:#232a52}
+.pill i{width:8px;height:8px;border-radius:50%;background:#9aa1c0}.pill.on i{background:#22c55e}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font-size:20px}
+.who{display:flex;gap:14px;align-items:center}
+.who svg{flex:none;width:72px;height:72px;border-radius:18px;background:light-dark(#efecff,#232a4d)}
+.role{color:var(--mute);font-size:14px}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:15px}
+dt{color:var(--mute)}dd{margin:0}
 .upd{font-size:13px;color:var(--mute)}
-.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--mute)}
-.legend span{display:inline-flex;align-items:center;gap:8px}
 .st{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font:800 13px/1 Manrope,system-ui,sans-serif;font-style:normal;color:#fff;flex:none}
 .st.ok{background:#e3f7ea}.st.ok::after{content:"";width:8px;height:8px;border-radius:50%;background:#16a34a}
 .st.wait{background:#ea8a0c}.st.bad{background:#dc2626}
@@ -53,75 +42,268 @@ a{color:var(--acc)}
 .task summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 16px;min-height:60px}
 .task summary::-webkit-details-marker{display:none}
 .task summary:focus-visible{outline:3px solid #a8e8ff;outline-offset:-3px;border-radius:16px}
-.tname{font-weight:700;font-size:16px;color:var(--ink)}
-.tstate{font-size:14px;color:var(--mute)}
+.tname{font-weight:700;font-size:16px}.tstate{font-size:14px;color:var(--mute)}
 .chev{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:light-dark(#efecff,#2a3157);color:var(--acc);transition:transform .2s}
 .task[open] .chev{transform:rotate(180deg)}
-.task .more{padding:0 16px 16px 52px;color:var(--mute);font-size:15px}
-.task .more p{margin:0 0 8px}
+.task .more{padding:0 16px 16px 52px;color:var(--mute);font-size:15px}.task .more p{margin:0 0 8px}
 .task.wait{border-color:#f4c27a}.task.bad{border-color:#f19999}
-@media(max-width:600px){.task .more{padding:0 12px 14px 12px}.task summary{gap:10px;padding:12px}.card{padding:14px}.chev{width:24px;height:24px}}
-@media(max-width:600px){.server{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.typing{animation:none!important}}
+.note{font-size:13px;color:var(--mute);margin:0}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+@media(max-width:600px){dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:8px}.task .more{padding:0 12px 14px}.task summary{gap:10px;padding:12px}.card{padding:14px}.strip{font-size:13px;padding:10px 12px}}
+@keyframes flick{0%,100%{opacity:1}50%{opacity:.72}}
+@keyframes steam{0%{transform:translateY(0);opacity:.7}100%{transform:translateY(-14px);opacity:0}}
 @keyframes type{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-.typing{animation:type .35s infinite}
+@keyframes leg{0%,100%{transform:rotate(9deg)}50%{transform:rotate(-9deg)}}
+.flick{animation:flick 2.4s ease-in-out infinite}
+.steam{animation:steam 1.8s ease-out infinite}
+.walk .lg1{animation:leg .7s ease-in-out infinite;transform-origin:0 -44px}
+.walk .lg2{animation:leg .7s ease-in-out infinite reverse;transform-origin:0 -44px}
+.typing .arm{animation:type .3s infinite}
+@media(prefers-reduced-motion:reduce){.flick,.steam,.walk .lg1,.walk .lg2,.typing .arm{animation:none}}
 </style>
 </head>
 <body>
 <div class="band">
   <h1>Офіс агентів Sensoria</h1>
-  <p class="lead">Тут видно агентів, які вже працюють на сайті. Поки один — помічник сайту. Працює на сервері сам, щогодини, навіть коли ваш комп'ютер вимкнений. Натисніть на завдання, щоб прочитати, що він робить.</p>
-  <div class="room"><svg id="room" viewBox="0 0 800 500" role="img" aria-label="Ізометрична кімната з одним робочим місцем: помічник сайту за столом"></svg></div>
+  <p class="lead">Нью-Йорк, 50-й поверх, вікна на Центральний парк. Тут працює помічниця сайту Марта. Щогодини о :15 за Києвом вона сідає за стіл і робить свої справи, а між запусками живе своїм офісним життям.</p>
+  <div class="scene">
+    <svg id="office" viewBox="0 0 1200 720" role="img" aria-label="Офіс на 50-му поверсі з видом на Центральний парк: кухня, обідній стіл, робочі місця, диван і книжкова полиця. Помічниця Марта ходить офісом.">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="sk1" offset="0"/><stop id="sk2" offset="1"/></linearGradient>
+        <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98a5e"/><stop offset="1" stop-color="#8f6440"/></linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
+        <linearGradient id="bb1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3d7f"/><stop offset="1" stop-color="#ffb000"/></linearGradient>
+        <linearGradient id="bb2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b6df0"/><stop offset="1" stop-color="#7c5cf0"/></linearGradient>
+        <linearGradient id="bb3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e0c6"/><stop offset="1" stop-color="#0077ff"/></linearGradient>
+        <clipPath id="win"><rect x="30" y="28" width="1140" height="300" rx="6"/></clipPath>
+        <pattern id="wins" width="14" height="16" patternUnits="userSpaceOnUse"><rect x="3" y="4" width="7" height="8" fill="var(--lit)"/></pattern>
+      </defs>
+      <!-- wall -->
+      <rect width="1200" height="370" fill="#e9e4f7"/>
+      <!-- view -->
+      <g clip-path="url(#win)" id="city"></g>
+      <rect x="30" y="28" width="1140" height="300" rx="6" fill="url(#glass)"/>
+      <g fill="none" stroke="#2b2f45" stroke-width="10"><rect x="30" y="28" width="1140" height="300" rx="6"/><path d="M315 28v300M600 28v300M885 28v300"/></g>
+      <text x="600" y="355" text-anchor="middle" font-size="12" font-weight="700" fill="#8d86b3" letter-spacing="3">50 · SENSORIA · NEW YORK</text>
+      <!-- floor -->
+      <rect y="370" width="1200" height="350" fill="url(#floor)"/>
+      <g id="planks" stroke="#6e4a2c" stroke-opacity=".28" stroke-width="2"></g>
+      <rect y="364" width="1200" height="10" fill="#d8d1ee"/>
+      <!-- rugs -->
+      <ellipse cx="200" cy="612" rx="150" ry="44" fill="#e6c7a1" opacity=".55"/>
+      <ellipse cx="1010" cy="590" rx="170" ry="52" fill="#5b4ef0" opacity=".28"/>
+      <g id="furniture"></g>
+      <g id="person"></g>
+      <g id="front"></g>
+      <g id="bubble" opacity="0"><rect id="bbox" rx="14" height="34" fill="#fff" stroke="#12172b" stroke-opacity=".12"/><text id="btxt" font-size="15" font-weight="700" fill="#12172b"></text></g>
+    </svg>
+    <div class="strip"><span class="pill" id="pill"><i></i><span id="mode">—</span></span><span>Нью-Йорк <b id="ny">—</b></span><span>Київ <b id="kyiv">—</b></span><span id="next"></span></div>
+  </div>
 </div>
 
 <div class="band" style="padding-top:0">
-  <div class="card sel" id="agent">
-    <div class="ahead">
-      <h3>Помічник сайту</h3>
-      <span class="upd">Стан на <b>09.12.2026, 03:00</b> · оновлюється, коли попросите Claude</span>
+  <div class="grid2">
+    <div class="card">
+      <div class="who">
+        <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M17 34q-2 24 6 30h26q8-6 6-30z" fill="#5a3825"/><path d="M14 72q2-16 22-16t22 16z" fill="#3fa79b"/><rect x="32" y="46" width="8" height="10" fill="#f3cba8"/><circle cx="36" cy="34" r="15" fill="#f3cba8"/><path d="M20 36q-1-18 16-18t16 18q-6-9-16-9q-6 0-9 4q-3-2-7 5z" fill="#5a3825"/><circle cx="36" cy="16" r="7" fill="#5a3825"/><ellipse cx="30" cy="36" rx="1.8" ry="2.3" fill="#2b2f45"/><ellipse cx="42" cy="36" rx="1.8" ry="2.3" fill="#2b2f45"/><circle cx="26.5" cy="41" r="2.6" fill="#f59a96" opacity=".55"/><circle cx="45.5" cy="41" r="2.6" fill="#f59a96" opacity=".55"/><path d="M32.5 41.5q3.5 3 7 0" stroke="#b5574f" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+        <div><h3>Марта</h3><div class="role">Помічниця сайту · 29 років · з Одеси, у Нью-Йорку третій рік</div></div>
+      </div>
+      <dl>
+        <dt>Зовнішність</dt><dd>Темне волосся, зібране в пучок, рум'янець, бірюзовий светр, світлі кеди.</dd>
+        <dt>Характер</dt><dd>Привітна й уважна. Сідає до столу рівно о :15, нічого не вирішує за вас, але все помічає.</dd>
+        <dt>Кава</dt><dd>Лате на вівсяному. І вода — багато води.</dd>
+        <dt>Обід</dt><dd>Салат з кіноа й авокадо.</dd>
+        <dt>Після роботи</dt><dd>Читає детективи, гортає фото своєї кішки Корички, дивиться на Центральний парк.</dd>
+        <dt>Графік</dt><dd>Щогодини о :15 за Києвом, кілька хвилин. Решту часу — перерва у своєму ритмі.</dd>
+      </dl>
     </div>
-    <div class="tasks" id="tasks"></div>
-    <p class="note">Звіт за добу — щоранку о 8:00 в адмінці, на «Головній». На пошту приходить лише те, що чекає вашого рішення або зламалось.</p>
+    <div class="card">
+      <h3>Її завдання</h3>
+      <span class="upd">Стан на <b>09.12.2026, 03:00</b> · оновлюється, коли попросите Claude</span>
+      <div class="tasks" id="tasks"></div>
+      <p class="note">Звіт за добу — щовечора о 20:00 в адмінці, на «Головній». На пошту приходить лише те, що чекає вашого рішення або зламалось.</p>
+    </div>
   </div>
 </div>
 
 <script>
 {
-const R={id:"ar",name:"Помічник",col:"#3b6df0",x:400,y:250};
-const svg=document.getElementById("room");
-const iso=(cx,cy,w,h)=>`${cx},${cy-h} ${cx+w},${cy} ${cx},${cy+h} ${cx-w},${cy}`;
+const $=id=>document.getElementById(id);
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const w=Math.round(34+R.name.length*8.2);
-svg.innerHTML=`
- <polygon points="60,290 400,100 400,30 60,220" fill="#e4ddff"/>
- <polygon points="400,100 740,290 740,220 400,30" fill="#cfc6fb"/>
- <polygon points="${iso(400,290,340,190)}" fill="#4a3fc9"/>
- <polygon points="${iso(400,290,250,140)}" fill="#5b4ef0" opacity=".55"/>
- <polygon points="120,212 190,173 190,123 120,162" fill="#a8e8ff" opacity=".8"/>
- <polygon points="610,173 680,212 680,162 610,123" fill="#a8e8ff" opacity=".8"/>
- <g transform="translate(400,270) scale(1.7) translate(-400,-270)">
- <g>
-  <polygon points="${iso(R.x,R.y,54,27)}" fill="#c9b79c"/>
-  <polygon points="${R.x-54},${R.y} ${R.x},${R.y+27} ${R.x},${R.y+45} ${R.x-54},${R.y+18}" fill="#a8916f"/>
-  <polygon points="${R.x+54},${R.y} ${R.x},${R.y+27} ${R.x},${R.y+45} ${R.x+54},${R.y+18}" fill="#8c7756"/>
-  <polygon points="${R.x-20},${R.y-6} ${R.x+12},${R.y-22} ${R.x+12},${R.y-50} ${R.x-20},${R.y-34}" fill="#1e2a78"/>
-  <polygon points="${R.x-17},${R.y-10} ${R.x+9},${R.y-23} ${R.x+9},${R.y-47} ${R.x-17},${R.y-34}" fill="${R.col}"/>
-  <polygon points="${R.x+20},${R.y+2} ${R.x+38},${R.y-7} ${R.x+46},${R.y-3} ${R.x+28},${R.y+6}" fill="#fff"/>
- </g>
- <g transform="translate(${R.x+70},${R.y+40})">
-  <g class="${reduce?'':'typing'}">
-   <ellipse cx="0" cy="2" rx="14" ry="6" fill="#000" opacity=".25"/>
-   <rect x="-11" y="-34" width="22" height="34" rx="10" fill="${R.col}"/>
-   <rect x="-11" y="-34" width="8" height="34" rx="4" fill="#fff" opacity=".18"/>
-   <circle cx="0" cy="-45" r="10" fill="#f2d3b8"/>
-   <path d="M-10,-47 a10,10 0 0 1 20,0 q-10,-6 -20,0z" fill="#3a2a22"/>
-  </g>
-  <rect x="${-w/2}" y="-86" width="${w}" height="26" rx="13" fill="#ffffff"/>
-  <circle cx="${-w/2+14}" cy="-73" r="5" fill="#22c55e"/>
-  <text x="9" y="-68" text-anchor="middle" font-size="13" font-weight="700" fill="#12172b" font-family="Manrope,system-ui">${R.name}</text>
- </g>
- </g>`;
+const tz=(z,o)=>new Intl.DateTimeFormat("uk-UA",Object.assign({timeZone:z},o)).format(new Date());
+const nyHour=()=>Number(new Intl.DateTimeFormat("en-GB",{timeZone:"America/New_York",hour:"2-digit",hour12:false}).format(new Date()));
+const kyivMin=()=>Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Kyiv",minute:"2-digit"}).format(new Date()));
 
+// ── view on Central Park: time of day by New York ──
+function city(){
+  const h=nyHour(), night=h<6||h>=19, dusk=(h>=17&&h<19)||(h>=6&&h<8);
+  const [a,b]=night?["#070b24","#1b2160"]:dusk?["#2b2f6e","#f39a6b"]:["#6fb7f2","#d8eeff"];
+  $("sk1").setAttribute("stop-color",a);$("sk2").setAttribute("stop-color",b);
+  document.documentElement.style.setProperty("--lit",night||dusk?"#ffd98a":"#9bb3cc");
+  const bld=night?"#121741":"#7d8fb5", bld2=night?"#0e1234":"#62749b", wop=night?.6:.25;
+  const park=night?"#0f2a22":dusk?"#2f5a3a":"#4f9a55", tree=night?"#143a2c":dusk?"#3b6e45":"#3f8a49", tree2=night?"#1b4a37":dusk?"#4b8250":"#5fb164";
+  const water=night?"#1b2a5c":dusk?"#c7869b":"#8fc8f0";
+  let g=`<rect x="0" y="0" width="1200" height="340" fill="url(#sky)"/>`;
+  if(night) g+=[...Array(26)].map((_,i)=>`<circle cx="${(i*197)%1150+30}" cy="${(i*53)%80+30}" r="${i%3?1:1.6}" fill="#fff" opacity=".7"/>`).join("");
+  // far skyline at the north end of the park
+  g+=[...Array(30)].map((_,i)=>{const x=360+i*16,hh=8+((i*37)%22);return `<rect x="${x}" y="${128-hh}" width="14" height="${hh+4}" fill="${bld}"/>`}).join("");
+  // the park: a long green rectangle going to the horizon
+  g+=`<path d="M150 340 L1050 340 L700 128 L500 128z" fill="${park}"/>`;
+  g+=`<path d="M600 340 C560 280 650 220 600 130" stroke="${night?"#2d5a46":"#e8dcc0"}" stroke-width="5" fill="none" opacity=".7"/><path d="M380 340 C450 280 520 200 560 140" stroke="${night?"#2d5a46":"#e8dcc0"}" stroke-width="3" fill="none" opacity=".6"/>`;
+  g+=`<ellipse cx="610" cy="168" rx="70" ry="14" fill="${water}"/><ellipse cx="720" cy="262" rx="62" ry="20" fill="${water}"/>`;
+  // trees: rows of crowns, smaller towards the horizon
+  let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  for(let k=0;k<170;k++){const t=rnd(),y=130+t*t*210,half=100+(y-128)/212*450,x=600+(rnd()*2-1)*half*.95,r=3+(y-128)/212*16;
+    if(Math.abs(x-720)<70&&Math.abs(y-262)<22)continue; if(Math.abs(x-610)<74&&Math.abs(y-168)<14)continue;
+    g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${k%3?tree:tree2}"/>`;}
+  if(night) g+=[...Array(40)].map(()=>{const y=150+rnd()*180,half=100+(y-128)/212*450;return `<circle cx="${(600+(rnd()*2-1)*half*.9).toFixed(0)}" cy="${y.toFixed(0)}" r="1.6" fill="#ffe7a8"/>`}).join("");
+  // Fifth Avenue and Central Park West: towers on both sides, bigger near us
+  const side=(left)=>[...Array(9)].map((_,i)=>{const t=i/8,y=130+t*t*190,w=24+t*90,hgt=40+t*230,x=left?500-(100+(y-128)/212*450)*1.02-w+((1-t)*10):700+(100+(y-128)/212*450)*1.02-((1-t)*10);
+    return `<rect x="${x.toFixed(0)}" y="${(y-hgt).toFixed(0)}" width="${w.toFixed(0)}" height="${(hgt+20).toFixed(0)}" fill="${i%2?bld:bld2}"/><rect x="${(x+4).toFixed(0)}" y="${(y-hgt+8).toFixed(0)}" width="${(w-8).toFixed(0)}" height="${(hgt-6).toFixed(0)}" fill="url(#wins)" opacity="${wop}"/>`}).reverse().join("");
+  g+=side(true)+side(false);
+  $("city").innerHTML=g;
+}
+// planks
+$("planks").innerHTML=[400,436,476,522,574,632,698].map(y=>`<path d="M0 ${y}H1200"/>`).join("")+[...Array(16)].map((_,i)=>`<path d="M${i*80+((i%2)*40)} ${436+(i%6)*44}v40"/>`).join("");
+
+// ── furniture ──
+const desk=(x,label,mine)=>`
+  <g><rect x="${x-95}" y="440" width="190" height="14" rx="4" fill="#f4efe6"/><rect x="${x-88}" y="454" width="8" height="62" fill="#3a3f58"/><rect x="${x+80}" y="454" width="8" height="62" fill="#3a3f58"/>
+  <rect x="${x-46}" y="372" width="92" height="58" rx="6" fill="#1e2340"/><rect x="${x-41}" y="377" width="82" height="48" rx="3" fill="${mine?"#2d3570":"#2a2f4d"}" id="${mine?"screen":""}"/>
+  <rect x="${x-6}" y="430" width="12" height="10" fill="#1e2340"/><rect x="${x-30}" y="436" width="60" height="5" rx="2" fill="#cfcbe0"/>
+  ${mine?`<rect x="${x+52}" y="424" width="14" height="16" rx="3" fill="#fff"/><path d="M${x+66} 428q6 0 6 5t-6 5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="${x-70}" cy="428" r="12" fill="#3c9a5f"/><rect x="${x-76}" y="430" width="12" height="10" fill="#c96f3b"/>`:`<text x="${x}" y="406" text-anchor="middle" font-size="11" fill="#8d93c8">вільне місце</text>`}
+  <text x="${x}" y="476" text-anchor="middle" font-size="12" font-weight="700" fill="#5a3a22" opacity=".8">${label}</text></g>`;
+const chair=(x,y,flip)=>`<g transform="translate(${x},${y})${flip?" scale(-1,1)":""}"><rect x="-20" y="-58" width="40" height="40" rx="12" fill="#3b6df0"/><rect x="-24" y="-20" width="48" height="12" rx="6" fill="#4a3fc9"/><rect x="-3" y="-8" width="6" height="22" fill="#2b2f45"/><path d="M-20 16h40" stroke="#2b2f45" stroke-width="5" stroke-linecap="round"/></g>`;
+$("furniture").innerHTML=`
+  <!-- fridge -->
+  <rect x="34" y="214" width="78" height="252" rx="10" fill="#dfe3ee"/><rect x="34" y="300" width="78" height="4" fill="#c3c8d6"/><rect x="98" y="240" width="5" height="40" rx="2" fill="#9aa1b5"/><rect x="98" y="318" width="5" height="60" rx="2" fill="#9aa1b5"/>
+  <!-- counter + coffee -->
+  <rect x="118" y="392" width="170" height="76" rx="6" fill="#2f3553"/><rect x="112" y="384" width="182" height="12" rx="4" fill="#e9e1d4"/>
+  <rect x="140" y="338" width="44" height="48" rx="6" fill="#20243a"/><rect x="148" y="348" width="28" height="10" rx="2" fill="#5b4ef0"/><rect x="156" y="366" width="12" height="18" fill="#3a3f58"/>
+  <g transform="translate(232,372)"><rect width="16" height="13" rx="3" fill="#fff"/><rect x="22" width="16" height="13" rx="3" fill="#f4c27a"/></g>
+  <text x="203" y="436" text-anchor="middle" font-size="12" font-weight="700" fill="#d9dcf0">КАВА</text>
+  <!-- water cooler -->
+  <g transform="translate(330,470)"><rect x="-18" y="-70" width="36" height="70" rx="5" fill="#e6eaf4"/><rect x="-14" y="-108" width="28" height="40" rx="12" fill="#8fd3ff" opacity=".85"/><rect x="-6" y="-50" width="12" height="6" rx="2" fill="#3b6df0"/></g>
+  <!-- dining -->
+  ${chair(140,640)}${chair(262,640,1)}
+  <ellipse cx="200" cy="582" rx="78" ry="20" fill="#f1e7d8"/><rect x="194" y="590" width="12" height="54" fill="#3a3f58"/><ellipse cx="200" cy="646" rx="34" ry="7" fill="#3a3f58"/>
+  <g id="bowl" opacity="0"><ellipse cx="176" cy="576" rx="16" ry="6" fill="#fff"/><path d="M162 574q14 10 28 0" fill="#ff8a65"/><circle cx="172" cy="573" r="3" fill="#7cc36b"/></g>
+  <circle cx="232" cy="574" r="9" fill="#7cc36b"/><rect x="228" y="574" width="8" height="10" fill="#c96f3b"/>
+  <!-- desks -->
+  ${desk(540,"МАРТА",true)}${desk(770,"",false)}
+  ${chair(770,560)}
+  <!-- plant -->
+  <g transform="translate(870,470)"><rect x="-16" y="-24" width="32" height="26" rx="4" fill="#c96f3b"/><path d="M0-24c-26-20-30-58-4-78 6 24 30 46 4 78zM0-24c20-12 38-34 26-60-14 14-30 30-26 60z" fill="#3c9a5f"/></g>
+  <!-- bookshelf -->
+  <rect x="1088" y="188" width="86" height="280" rx="6" fill="#6e4a2c"/>${[0,1,2,3].map(i=>`<rect x="1094" y="${200+i*66}" width="74" height="56" fill="#5a3a22"/>${[0,1,2,3,4].map(j=>`<rect x="${1098+j*13}" y="${214+i*66}" width="10" height="${38+((i+j)%3)*4}" y2="0" fill="${["#3b6df0","#ff7a59","#f4c27a","#7c5cf0","#3c9a5f"][(i+j)%5]}" transform="translate(0,${-((i+j)%3)*4})"/>`).join("")}`).join("")}
+  <!-- sofa -->
+  <rect x="900" y="520" width="200" height="66" rx="22" fill="#7c5cf0"/><rect x="890" y="556" width="220" height="50" rx="18" fill="#6a4be0"/><rect x="884" y="538" width="30" height="70" rx="14" fill="#5b3fd6"/><rect x="1086" y="538" width="30" height="70" rx="14" fill="#5b3fd6"/>
+  <rect x="930" y="532" width="44" height="30" rx="10" fill="#f4c27a"/>
+  <!-- floor lamp -->
+  <g transform="translate(1140,610)"><rect x="-2" y="-170" width="4" height="170" fill="#2b2f45"/><path d="M-26-170h52l-12-30h-28z" fill="#ffe7a8"/><ellipse cx="0" cy="0" rx="18" ry="5" fill="#2b2f45"/></g>`;
+// the helper's own chair goes in front of him when he sits
+$("front").innerHTML=`<g id="mychair">${chair(540,560)}</g>`;
+
+// ── Marta ──
+const P={x:540,y:548,pose:"sit",back:true,prop:null,walking:false,dir:1};
+const HAIR="#5a3825",SKIN="#f3cba8",TOP="#3fa79b",PANTS="#34395f";
+function drawPerson(now=performance.now()){
+  const s=1.1+(P.y-430)/220*.3, sit=P.pose==="sit";
+  const bob=P.walking&&!reduce?Math.abs(Math.sin(now/170))*-2:0;
+  const blink=!P.back&&(now%4200)<140;
+  const legs=sit?`<rect x="-11" y="-24" width="9" height="22" rx="4" fill="${PANTS}"/><rect x="2" y="-24" width="9" height="22" rx="4" fill="${PANTS}"/><rect x="-13" y="-5" width="12" height="6" rx="3" fill="#f4efe6"/><rect x="1" y="-5" width="12" height="6" rx="3" fill="#f4efe6"/>`
+    :`<g class="lg1"><rect x="-10" y="-44" width="9" height="42" rx="4" fill="${PANTS}"/><rect x="-12" y="-5" width="13" height="6" rx="3" fill="#f4efe6"/></g><g class="lg2"><rect x="1" y="-44" width="9" height="42" rx="4" fill="${PANTS}"/><rect x="-1" y="-5" width="13" height="6" rx="3" fill="#f4efe6"/></g>`;
+  const props={cup:`<rect x="13" y="-74" width="11" height="10" rx="2.5" fill="#fff"/><path class="${reduce?"":"steam"}" d="M17-78q-3-4 0-8" stroke="#fff" stroke-width="1.6" fill="none"/>`,
+    glass:`<rect x="13" y="-76" width="9" height="12" rx="1.5" fill="#8fd3ff" opacity=".9"/>`,
+    phone:`<rect x="9" y="-80" width="10" height="16" rx="2" fill="#12172b"/><rect x="10.5" y="-78" width="7" height="12" rx="1" fill="#9db4ff"/>`,
+    book:`<rect x="-12" y="-80" width="24" height="16" rx="1.5" fill="#c0573b"/><rect x="-1" y="-80" width="2" height="16" fill="#8e3a26"/>`};
+  const lift=sit?22:0;
+  const arms=P.back?`<rect x="-19" y="-86" width="7" height="26" rx="3.5" fill="${TOP}"/><rect x="12" y="-86" width="7" height="26" rx="3.5" fill="${TOP}"/>`
+    :P.prop==="book"?`<path d="M-15-84q-6 10 4 16M15-84q6 10-4 16" stroke="${TOP}" stroke-width="7" stroke-linecap="round" fill="none"/>`
+    :P.prop?`<rect x="-19" y="-86" width="7" height="30" rx="3.5" fill="${TOP}"/><path d="M15-84q8 8 3 14" stroke="${TOP}" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="-15.5" cy="-55" r="3.5" fill="${SKIN}"/>`
+    :`<rect x="-19" y="-86" width="7" height="30" rx="3.5" fill="${TOP}"/><rect x="12" y="-86" width="7" height="30" rx="3.5" fill="${TOP}"/><circle cx="-15.5" cy="-55" r="3.5" fill="${SKIN}"/><circle cx="15.5" cy="-55" r="3.5" fill="${SKIN}"/>`;
+  const face=P.back?`<circle cx="0" cy="-106" r="16" fill="${HAIR}"/><path d="M-15-104q-2 20 6 26h18q8-6 6-26z" fill="${HAIR}"/><circle cx="0" cy="-124" r="7" fill="${HAIR}"/>`
+    :`<path d="M-17-106q-2 24 5 30h24q7-6 5-30z" fill="${HAIR}"/>
+      <rect x="-4" y="-92" width="8" height="8" fill="${SKIN}"/>
+      <circle cx="0" cy="-106" r="15" fill="${SKIN}"/>
+      <path d="M-16-104q-1-18 16-18t16 18q-6-9-16-9q-6 0-9 4q-3-2-7 5z" fill="${HAIR}"/>
+      <circle cx="0" cy="-124" r="7" fill="${HAIR}"/>
+      ${blink?`<path d="M-8-104h4M4-104h4" stroke="#2b2f45" stroke-width="1.6" stroke-linecap="round"/>`:`<ellipse cx="-6" cy="-104" rx="1.8" ry="2.3" fill="#2b2f45"/><ellipse cx="6" cy="-104" rx="1.8" ry="2.3" fill="#2b2f45"/>`}
+      <circle cx="-9.5" cy="-99" r="2.6" fill="#f59a96" opacity=".55"/><circle cx="9.5" cy="-99" r="2.6" fill="#f59a96" opacity=".55"/>
+      <path d="M-3.5-98.5q3.5 3 7 0" stroke="#b5574f" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+  $("person").innerHTML=`<g transform="translate(${P.x.toFixed(1)},${(P.y+bob).toFixed(1)}) scale(${(s*(P.back?1:P.dir)).toFixed(3)},${s.toFixed(3)})" class="${P.walking?"walk":""} ${P.pose==="type"?"typing":""}">
+    <ellipse cx="0" cy="0" rx="17" ry="4.5" fill="#000" opacity=".2"/>
+    ${legs}
+    <g transform="translate(0,${lift})">
+      <path d="M-15-38v-44q0-10 15-10t15 10v44q0 4-4 4h-22q-4 0-4-4z" fill="${TOP}"/><rect x="-14" y="-44" width="28" height="4" rx="2" fill="#000" opacity=".08"/><path d="M-6-92q6 6 12 0" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none"/>
+      ${arms}${!P.back&&P.prop?props[P.prop]:""}${face}
+    </g></g>`;
+}
+function say(t){
+  const b=$("bubble");if(!t){b.setAttribute("opacity","0");return}
+  $("btxt").textContent=t;const w=Math.max(90,t.length*8.2+28);const x=Math.min(1190-w,Math.max(10,P.x-w/2)),y=P.y-200;
+  $("bbox").setAttribute("x",x);$("bbox").setAttribute("y",y);$("bbox").setAttribute("width",w);
+  $("btxt").setAttribute("x",x+14);$("btxt").setAttribute("y",y+22);b.setAttribute("opacity","1");
+}
+// she walks along the aisle in front of the desks, never through furniture
+const AISLE=492;
+const SPOTS={desk:[540,548],coffee:[170,480],cooler:[300,486],table:[140,628],window:[420,480],sofa:[990,580],shelf:[1050,500],free:[770,520]};
+const ACTS=[
+  {to:"coffee",pose:"stand",prop:"cup",say:"Лате на вівсяному",sec:80},
+  {to:"window",pose:"stand",prop:"cup",back:true,say:"Парк сьогодні гарний",sec:110},
+  {to:"cooler",pose:"stand",prop:"glass",say:"Ще склянка води",sec:60},
+  {to:"table",pose:"sit",prop:null,bowl:true,say:"Обід: салат з кіноа",sec:150},
+  {to:"sofa",pose:"sit",prop:"phone",say:"Нові фото Корички",sec:120},
+  {to:"shelf",pose:"stand",prop:null,back:true,say:"Що б почитати…",sec:45},
+  {to:"sofa",pose:"sit",prop:"book",say:"Ще один розділ",sec:180},
+  {to:"cooler",pose:"stand",prop:"glass",say:"Вода — це важливо",sec:50},
+];
+let route=[],act=null,until=0,sayUntil=0,last=performance.now(),i=Math.floor(Math.random()*ACTS.length);
+const working=()=>{const m=kyivMin();return m>=15&&m<20};
+function go(spot){
+  const [tx,ty]=SPOTS[spot];route=[];
+  if(Math.abs(P.y-AISLE)>4&&Math.abs(P.x-tx)>4)route.push([P.x,AISLE]);
+  if(Math.abs(P.x-tx)>4)route.push([tx,AISLE]);
+  route.push([tx,ty]);
+}
+function pick(now){
+  act=working()?{to:"desk",pose:"sit",back:true,say:"Перевіряю анкети, матеріали й сайт",work:true}:ACTS[i++%ACTS.length];
+  if(!act.work&&act.to==="desk")act=ACTS[i++%ACTS.length];
+  P.prop=act.to==="sofa"||act.to==="table"||act.to==="desk"?null:P.prop;
+  P.pose="stand";P.back=false;$("bowl").setAttribute("opacity","0");say("");go(act.to);
+}
+function tick(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!act)pick(now);
+  if(route.length){
+    const [tx,ty]=route[0],dx=tx-P.x,dy=ty-P.y,d=Math.hypot(dx,dy);
+    const v=reduce?1e4:(route.length===1?Math.min(62,18+d*1.4):62);
+    if(Math.abs(dx)>1)P.dir=dx<0?-1:1;
+    if(d<1.2){P.x=tx;P.y=ty;route.shift();
+      if(!route.length){P.walking=false;P.pose=act.pose;P.prop=act.prop||null;P.back=!!act.back;
+        if(act.bowl)$("bowl").setAttribute("opacity","1");say(act.say);sayUntil=now+7000;until=now+(act.work?6e4:act.sec*1000);}}
+    else{const k=Math.min(1,v*dt/d);P.x+=dx*k;P.y+=dy*k;P.walking=true;}
+  }else{
+    if(sayUntil&&now>sayUntil){say("");sayUntil=0;}
+    // she changes what she does only on a break; the work slot always wins
+    if((act.work&&!working())||(!act.work&&working())||(!act.work&&now>until))act=null;
+  }
+  if(act&&act.work&&!route.length){$("screen")?.setAttribute("fill",Math.floor(now/600)%2?"#3b6df0":"#2d3570");}
+  drawPerson(now);
+  requestAnimationFrame(tick);
+}
+function clock(){
+  $("ny").textContent=tz("America/New_York",{hour:"2-digit",minute:"2-digit"});
+  $("kyiv").textContent=tz("Europe/Kyiv",{hour:"2-digit",minute:"2-digit"});
+  const w=working();$("pill").classList.toggle("on",w);
+  $("mode").textContent=w?"Марта працює":"Марта на перерві";
+  const m=kyivMin();$("next").textContent=w?"перерва з :20":`до роботи ${(75-m)%60||60} хв`;
+}
+city();drawPerson();clock();setInterval(clock,20000);setInterval(city,600000);requestAnimationFrame(tick);
+}
+</script>
+<script>
+{
 const TASKS=[
   {name:"Анкети авторів",st:"ok",state:"Нічого не чекає вашого рішення",
    more:["Коли автор підписав договір, помічник перевіряє анкету: фах (психолог, психотерапевт, психіатр, психоаналітик), досвід від 1 року, описані освіта й план, без слів «ліки», «діагноз», «гарантую». Нікого не відхиляє.",
@@ -140,6 +322,7 @@ document.getElementById("tasks").innerHTML=TASKS.map(t=>`
     <div class="more">${t.more.map(x=>`<p>${x}</p>`).join("")}</div>
   </details>`).join("");
 }
+
 </script>
 </body>
 </html>

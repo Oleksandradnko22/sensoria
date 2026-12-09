@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { Icon } from "../ui/Icon";
 
-// «Головна» → the helper's morning report (supabase/functions/author-review, 08:00 Kyiv): a PDF with numbers only.
+// «Головна» → the helper's evening report (supabase/functions/author-review, 20:00 Kyiv): a PDF with numbers only.
 // «Відкрити PDF» opens it; «Переглянуто» deletes the file and the row. Only the owner with 2FA sees them
 // (supabase/robot-morning-report-2026-12-09.sql). Nothing is shown when there is no report.
 type Report = { day: string; path: string };
@@ -46,7 +46,7 @@ export default function AdminRobotReports() {
   return (
     <section aria-labelledby="home-robot" className="rounded-2xl bg-white p-5 ring-1 ring-[#e6e3fb] sm:p-6">
       <h2 id="home-robot" className="text-[18px] font-semibold text-[#12172b]">Звіт помічника</h2>
-      <p className="mt-1 text-[14px] text-[#5a6080]">Щоранку о 8:00: що помічник зробив за добу, цифрами. Переглянули — натисніть «Переглянуто», і звіт видалиться.</p>
+      <p className="mt-1 text-[14px] text-[#5a6080]">Щовечора о 20:00: що помічник зробив за добу, цифрами. Переглянули — натисніть «Переглянуто», і звіт видалиться.</p>
       {error && <p role="alert" className="mt-3 text-[14px] text-rose-700">{error}</p>}
       <div className="mt-4 grid gap-2">
         {rows.map((r) => (

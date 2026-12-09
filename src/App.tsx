@@ -105,6 +105,7 @@ const ResultPage = lazy(() => import("./pages/ResultPage"));
 const StateSelectionPage = lazy(() => import("./pages/StateSelectionPage"));
 const AuthorPendingScreen = lazy(() => import("./components/author/AuthorPendingScreen"));
 const ForAuthorsPage = lazy(() => import("./pages/ForAuthorsPage"));
+const AuthorLeadThanksPage = lazy(() => import("./pages/AuthorLeadThanksPage"));
 const AuthorApplyPage = lazy(() => import("./pages/AuthorApplyPage"));
 const TestPage = lazy(() => import("./components/test/TestPage"));
 const AuthorPublicProfilePage = lazy(() => import("./pages/AuthorPublicProfilePage"));
@@ -1340,6 +1341,17 @@ if (page === "for-authors") {
   );
 }
 
+if (page === "author-lead-thanks") {
+  return (
+    <div key={page} className="page-transition">
+      <div className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-[#1e3a8a] via-[#2563eb] to-[#8b5cf6] text-white">
+        <PrelaunchHeader />
+        <AuthorLeadThanksPage />
+      </div>
+    </div>
+  );
+}
+
 if (page === "author-apply") {
   return (
     <div key={page} className="page-transition">
@@ -1899,6 +1911,7 @@ const SEO_HEAD_PAGES = new Set<Page>([
 const PAGE_TITLES: Partial<Record<Page, string>> = {
   "for-authors": "Для авторів",
   "author-apply": "Анкета автора",
+  "author-lead-thanks": "Заявку отримано",
   home: DEFAULT_TITLE,
   "state-selection": "Психологічний тест",
   test: "Психологічний тест",

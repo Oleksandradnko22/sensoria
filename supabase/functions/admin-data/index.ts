@@ -757,6 +757,15 @@ Deno.serve(async (req) => {
 
       case "approveAuthor": {
         const id = String(payload?.profileId ?? "");
+        // the lawyer (09.12.2026): no approval while «Освіта» or «Плани» of the application are empty
+        {
+          const { data: who } = await admin.from("profiles").select("email").eq("id", id).maybeSingle();
+          const em = String(who?.email ?? "").toLowerCase();
+          const { data: app } = em ? await admin.from("author_applications").select("education, plan").ilike("email", em.replace(/[\\%_]/g, (c) => `\\${c}`)).maybeSingle() : { data: null };
+          if (app && (!String(app.education ?? "").trim() || !String(app.plan ?? "").trim())) {
+            return json({ error: "Автор ще не дописав освіту чи плани в анкеті. Схвалити можна після того, як він їх додасть." }, 400);
+          }
+        }
         const { data: p, error } = await admin.from("profiles").update({ author_approved_at: new Date().toISOString() })
           .eq("id", id).eq("role", "author").select("name, email").maybeSingle();
         if (error || !p) return json({ error: error?.message ?? "Автора не знайдено." }, 400);

@@ -7,9 +7,16 @@ import { logCampaignEvent } from "../lib/campaign";
 
 const PERKS: { icon: "program" | "card" | "chart" | "compass"; title: string; text: string }[] = [
   { icon: "program", title: "Ваші програми, гайди й медитації", text: "Редактор уроків, студія медитацій і конструктор обкладинок — усе в одному кабінеті." },
-  { icon: "card", title: "Оплата напряму на ваш ФОП", text: "monobank ділить оплату в момент покупки: Sensoria не тримає ваших коштів." },
+  { icon: "card", title: "Оплата напряму на ваш ФОП", text: "Оплата надходить на ваш рахунок ФОП у monobank. Тариф Sensoria банк переказує окремим платежем за вашим дорученням — Sensoria не отримує й не тримає ваших коштів." },
   { icon: "compass", title: "Учасники приходять за запитом", text: "Короткий тест підбирає матеріали під стан людини, тож ваші програми бачать ті, кому вони потрібні." },
   { icon: "chart", title: "Аналітика й спілкування", text: "Прогрес учасників, відгуки, повідомлення й спільнота — у кабінеті автора." },
+];
+
+// the same three points as the approved ad caption (marketing/authors-acquisition-2026-12.md), so the page continues the ad
+const HERO_POINTS = [
+  "Без дизайнера й технічних знань — покрокові відеоінструкції в кабінеті",
+  "Реєстрація безкоштовна, без абонплати",
+  "Ціну ставите ви, оплата — напряму на ваш рахунок ФОП у monobank",
 ];
 
 const STEPS: [string, string][] = [
@@ -61,18 +68,29 @@ export default function ForAuthorsPage({ onApply }: { onApply: () => void }) {
             <span aria-hidden="true" className="h-2 w-2 rounded-full bg-gradient-to-r from-[#a8e8ff] to-[#e4ddff]" />
             Відкрито набір перших авторів
           </span>
-          <h1 className="mx-auto mt-5 max-w-[16ch] text-[34px] font-bold leading-[1.1] text-white sm:text-[48px] lg:text-[58px]">
-            Станьте автором <span className="bg-gradient-to-r from-[#e4ddff] to-[#a8e8ff] bg-clip-text text-transparent">Sensoria</span>
+          <h1 className="mx-auto mt-5 max-w-[20ch] text-[32px] font-bold leading-[1.12] text-white sm:text-[46px] lg:text-[56px]">
+            У вас є консультації. <span className="bg-gradient-to-r from-[#e4ddff] to-[#a8e8ff] bg-clip-text text-transparent">Час створити власний продукт</span>
           </h1>
           <p className="mx-auto mt-5 max-w-[40em] text-[16px] leading-relaxed text-white/80 sm:text-[18px]">
-            Створюйте психологічні програми, гайди й медитації та діліться ними з людьми, яким вони потрібні. Перші автори готують свої матеріали ще до відкриття платформи.
+            Для психологів, психотерапевтів, коучів та інструкторів з медитації. Зробіть свій гайд, медитацію чи програму — клієнти купують і проходять її самі, у зручний для себе час.
           </p>
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <ul className="mx-auto mt-6 grid max-w-[34em] gap-2.5 text-left">
+            {HERO_POINTS.map((p) => (
+              <li key={p} className="flex items-start gap-3 rounded-2xl bg-white/10 px-4 py-3 text-[15px] leading-snug text-white ring-1 ring-white/15 sm:text-[16px]">
+                <span aria-hidden="true" className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[#3b55e0]"><Icon name="check" size={12} /></span>
+                {p}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <button type="button" onClick={onApply} className={`${primary} w-full sm:w-auto`}>
-              Заповнити анкету
+              Залишити заявку
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </button>
           </div>
+          <p className="mx-auto mt-4 max-w-[34em] text-[13px] leading-relaxed text-white/65">
+            Тариф платформи — 30% за продажі з каталогу, 15% — за вашим посиланням. Комісію еквайрингу утримує банк.
+          </p>
         </div>
       </section>
 
@@ -133,7 +151,7 @@ export default function ForAuthorsPage({ onApply }: { onApply: () => void }) {
         <h2 className="text-[26px] font-bold text-[#12172b] sm:text-[32px]">Готові почати?</h2>
         <p className="mx-auto mt-3 max-w-[32em] text-[16px] leading-relaxed text-[#5b6280]">Заповніть анкету — це займе кілька хвилин. Ми напишемо вам, щойно кабінет буде відкрито.</p>
         <button type="button" onClick={onApply} className="mt-7 inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#3b6df0] to-[#7c5cf0] px-10 text-[17px] font-bold text-white shadow-[0_12px_28px_-10px_rgba(76,80,230,0.7)] transition hover:-translate-y-0.5 sm:w-auto">
-          Заповнити анкету автора
+          Залишити заявку
         </button>
       </section>
     </main>

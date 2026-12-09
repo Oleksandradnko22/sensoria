@@ -10,7 +10,9 @@ import { isPasswordValid, PASSWORD_HINT } from "../utils/passwordRules";
 // documents. It creates the author account and saves the application (author_applications, with_account = true).
 // Then: confirm the e-mail → sign the offer with the code from the e-mail (ConsentGate) → «на розгляді» until the owner
 // approves the account in the admin panel (author-applications.sql).
-const TOPICS = ["Тривога", "Стрес", "Вигорання", "Самооцінка", "Стосунки", "Мотивація", "Інше"];
+const TOPICS = ["Тривога", "Стрес", "Вигорання", "Самооцінка", "Стосунки", "Мотивація", "Сон", "Усвідомленість і медитація", "Тіло й емоції", "Кар'єра й продуктивність", "Батьківство", "Інше"];
+// education and plans may be added later in the cabinet; without them the application is not approved (lawyer, 09.12.2026)
+const LATER = "Можна заповнити пізніше — знадобиться до розгляду заявки";
 const FORMATS = [["program", "Програма"], ["guide", "Гайд"], ["meditation", "Медитація"]] as const;
 const EXPERIENCE = ["До 1 року", "1–3 роки", "3–5 років", "Понад 5 років"];
 const READY = [["yes", "Так, є готові"], ["partly", "Частково"], ["no", "Ні, створю на платформі"]] as const;
@@ -52,11 +54,11 @@ export default function AuthorApplyPage() {
     f.name.trim().split(/\s+/).length < 2 ? "Вкажіть ім'я та прізвище." :
       !isValidEmail(f.email) ? "Перевірте email: латиницею, наприклад name@example.com" :
       f.profession.trim().length < 3 ? "Напишіть, хто ви за фахом." :
-      f.education.trim().length < 5 ? "Коротко опишіть освіту чи кваліфікацію." :
+      f.education.trim() && f.education.trim().length < 5 ? "Опишіть освіту трохи докладніше або заповніть її пізніше." :
       !f.experience ? "Оберіть досвід роботи." : null,
     formats.length === 0 ? "Оберіть хоча б один формат." :
       topics.length === 0 ? "Оберіть хоча б один напрям." :
-      f.plan.trim().length < 10 ? "Коротко опишіть, що плануєте створити." :
+      f.plan.trim() && f.plan.trim().length < 10 ? "Опишіть плани трохи докладніше (від 10 символів) або заповніть пізніше." :
       !f.ready ? "Вкажіть, чи є готові матеріали." : null,
     !isPasswordValid(f.password) ? PASSWORD_HINT :
       !agree ? "Підтвердьте, що ознайомилися з документами." : null,
@@ -91,8 +93,8 @@ export default function AuthorApplyPage() {
     // the application itself (a repeated e-mail keeps the first application: that is not an error)
     const { error: saveError } = await supabase.from("author_applications").insert({
       name: f.name.trim().slice(0, 120), email: email.slice(0, 160), phone: f.phone.trim().slice(0, 30) || null,
-      profession: f.profession.trim().slice(0, 300), education: f.education.trim().slice(0, 1000), experience: f.experience,
-      formats, topics, plan: f.plan.trim().slice(0, 2000), ready: f.ready, links: f.links.trim().slice(0, 500) || null, with_account: true,
+      profession: f.profession.trim().slice(0, 300), education: f.education.trim().slice(0, 1000) || null, experience: f.experience,
+      formats, topics, plan: f.plan.trim().slice(0, 2000) || null, ready: f.ready, links: f.links.trim().slice(0, 500) || null, with_account: true,
     });
     if (saveError && saveError.code !== "23505") {
       setState("idle");
@@ -116,7 +118,7 @@ export default function AuthorApplyPage() {
         </span>
         <h1 className="mt-4 text-[30px] font-bold leading-tight sm:text-[42px]">Анкета автора Sensoria</h1>
         <p className="mx-auto mt-3 max-w-[34em] text-[15px] leading-relaxed text-white/80 sm:text-[17px]">
-          Займе 3–4 хвилини. Після анкети підтвердьте пошту й підпишіть договір кодом з листа — ми розглянемо заявку й відкриємо ваш кабінет.
+          Займе 2–3 хвилини. Після анкети підтвердьте пошту й підпишіть договір кодом з листа — ми розглянемо заявку й відкриємо ваш кабінет.
         </p>
       </div>}
 
@@ -124,14 +126,14 @@ export default function AuthorApplyPage() {
         {state === "sent" ? (
           <div className="mx-auto max-w-[860px] py-6 text-center sm:py-10">
             <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-[#3b6df0] to-[#7c5cf0] text-white shadow-[0_12px_30px_-10px_rgba(91,92,240,0.7)]"><Icon name="check" size={28} /></span>
-            <p className="mt-5 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#5b5cf0]">Анкету й договір отримано</p>
-            <h2 className="mt-2 text-[26px] font-bold leading-tight text-[#12172b] sm:text-[32px]">Дякуємо, що обрали Sensoria</h2>
-            <p className="mx-auto mt-3 max-w-[34em] text-[16px] leading-relaxed text-[#4a5070]">Ми уважно розглянемо вашу анкету. Договір підписано — далі все залежить від нас. Ось що відбуватиметься.</p>
+            <p className="mt-5 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#5b5cf0]">Анкету отримано</p>
+            <h2 className="mt-2 text-[26px] font-bold leading-tight text-[#12172b] sm:text-[32px]">Залишилося підтвердити пошту</h2>
+            <p className="mx-auto mt-3 max-w-[34em] text-[16px] leading-relaxed text-[#4a5070]">Ми розглянемо анкету, щойно ви підтвердите пошту й підпишете договір. Це займе кілька хвилин.</p>
             <ol className="mt-8 grid gap-3 text-left sm:grid-cols-3">
               {[
-                ["Розгляд анкети", "Ми ознайомимося з вашою освітою, досвідом і планами щодо матеріалів."],
-                ["Лист із рішенням", `Відповідь надійде на ${f.email.trim()}. Перевіряйте також «Спам».`],
-                ["Доступ до кабінету", "Після схвалення ви зможете увійти в кабінет автора й почати створювати матеріали."],
+                ["Підтвердьте пошту", `Ми надіслали лист на ${f.email.trim()}. Натисніть посилання в ньому. Немає листа — перевірте «Спам».`],
+                ["Підпишіть договір", `Увійдіть на сайт: ми попросимо підписати договір з автором кодом, який прийде на пошту.${!f.education.trim() || !f.plan.trim() ? " Потім допишіть освіту й плани — без них заявку не розглянемо." : ""}`],
+                ["Розгляд анкети", "Ми розглянемо анкету й напишемо рішення. Після схвалення відкриється кабінет автора."],
               ].map(([t, d], i) => (
                 <li key={t} className="rounded-2xl bg-[#f5f4ff] p-5 ring-1 ring-[#e6e3fb]">
                   <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[14px] font-bold text-[#4338ca] ring-1 ring-[#dcd8fa]">{i + 1}</span>
@@ -159,7 +161,7 @@ export default function AuthorApplyPage() {
                 <Field label="Email"><input type="email" value={f.email} onChange={set("email")} autoComplete="email" aria-label="Email" placeholder="name@example.com" className={input} /></Field>
                 <Field label="Телефон" hint="Необов'язково"><input type="tel" value={f.phone} onChange={set("phone")} autoComplete="tel" aria-label="Телефон" className={input} /></Field>
                 <Field label="Хто ви за фахом"><input value={f.profession} onChange={set("profession")} aria-label="Хто ви за фахом" placeholder="Психолог, психотерапевт, коуч, викладач практик…" className={input} /></Field>
-                <Field label="Освіта й кваліфікація" hint="Заклад, спеціальність, курси, сертифікати"><textarea value={f.education} onChange={set("education")} rows={3} aria-label="Освіта й кваліфікація" className={`${input} resize-y`} /></Field>
+                <Field label="Освіта й кваліфікація" hint={`Заклад, спеціальність, курси, сертифікати. ${LATER}`}><textarea value={f.education} onChange={set("education")} rows={3} aria-label="Освіта й кваліфікація" className={`${input} resize-y`} /></Field>
                 <Field label="Досвід роботи">
                   <div className="flex flex-wrap gap-2" role="group" aria-label="Досвід роботи">
                     {EXPERIENCE.map((x) => <button key={x} type="button" aria-pressed={f.experience === x} onClick={() => setF({ ...f, experience: x })} className={chip(f.experience === x)}>{x}</button>)}
@@ -179,8 +181,9 @@ export default function AuthorApplyPage() {
                   <div className="flex flex-wrap gap-2" role="group" aria-label="Напрями">
                     {TOPICS.map((x) => <button key={x} type="button" aria-pressed={topics.includes(x)} onClick={() => toggle(topics, x, setTopics)} className={chip(topics.includes(x))}>{x}</button>)}
                   </div>
+                  <p className="mt-2 text-[13px] text-[#9aa1c0]">«Батьківство» — матеріали для батьків, про їхній стан і роль.</p>
                 </Field>
-                <Field label="Опишіть ваші плани" hint="Теми, для кого, формат"><textarea value={f.plan} onChange={set("plan")} rows={4} aria-label="Опишіть ваші плани" placeholder="Наприклад: 4-тижнева програма про вигорання для освітян, кілька медитацій для сну" className={`${input} resize-y`} /></Field>
+                <Field label="Опишіть ваші плани" hint={`Теми, для кого, формат. ${LATER}`}><textarea value={f.plan} onChange={set("plan")} rows={4} aria-label="Опишіть ваші плани" placeholder="Наприклад: 4-тижнева програма про вигорання для освітян, кілька медитацій для сну" className={`${input} resize-y`} /></Field>
                 <Field label="Чи є готові матеріали?">
                   <div className="flex flex-wrap gap-2" role="group" aria-label="Готові матеріали">
                     {READY.map(([v, l]) => <button key={v} type="button" aria-pressed={f.ready === v} onClick={() => setF({ ...f, ready: v })} className={chip(f.ready === v)}>{l}</button>)}

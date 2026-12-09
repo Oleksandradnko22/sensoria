@@ -79,7 +79,7 @@ export default function AdminAuthorApplications() {
               <div className="break-words text-[13px] text-black/55">{a.email} · {new Date(a.member_since).toLocaleDateString("uk-UA")} · {a.signed ? "оферту підписано" : "оферту ще не підписано"}</div>
               {a.application ? (
                 <details className="mt-2 text-[14px]">
-                  <summary className="cursor-pointer font-semibold text-[#4338ca]">Анкета</summary>
+                  <summary className="cursor-pointer font-semibold text-[#4338ca]">Анкета{(!a.application.education?.trim() || !a.application.plan?.trim()) && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[12px] font-semibold text-amber-800">чекає освіти чи планів від автора</span>}</summary>
                   <div className="mt-2 space-y-1 text-black/75">
                     {a.application.phone && <p><b className="text-black">Телефон:</b> {a.application.phone}</p>}
                     <p><b className="text-black">Фах:</b> {a.application.profession}</p>
@@ -87,7 +87,7 @@ export default function AdminAuthorApplications() {
                     {a.application.experience && <p><b className="text-black">Досвід:</b> {a.application.experience}</p>}
                     {a.application.formats && a.application.formats.length > 0 && <p><b className="text-black">Формати:</b> {a.application.formats.map((x) => ({ program: "програма", guide: "гайд", meditation: "медитація" } as Record<string, string>)[x] ?? x).join(", ")}</p>}
                     {a.application.topics.length > 0 && <p><b className="text-black">Напрями:</b> {a.application.topics.join(", ")}</p>}
-                    <p className="whitespace-pre-line"><b className="text-black">Планує:</b> {a.application.plan}</p>
+                    <p className="whitespace-pre-line"><b className="text-black">Планує:</b> {a.application.plan || "ще не заповнено"}</p>
                     {a.application.ready && <p><b className="text-black">Готові матеріали:</b> {({ yes: "так", partly: "частково", no: "ні" } as Record<string, string>)[a.application.ready] ?? a.application.ready}</p>}
                     {a.application.links && <p className="break-words"><b className="text-black">Посилання:</b> {a.application.links}</p>}
                   </div>

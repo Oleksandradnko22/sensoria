@@ -298,7 +298,7 @@ export function setUserBanned(profileId: string, banned: boolean, reason?: strin
 
 export type AuthorApplication = {
   id: string; name: string; email: string; phone: string | null; profession: string; topics: string[];
-  plan: string; links: string | null; status: "new" | "invited" | "declined"; invited_at: string | null; created_at: string;
+  plan: string | null; links: string | null; status: "new" | "invited" | "declined"; invited_at: string | null; created_at: string;
 };
 export type PendingAuthor = {
   id: string; name: string; email: string; member_since: string; signed: boolean;

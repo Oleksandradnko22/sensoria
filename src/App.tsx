@@ -103,6 +103,7 @@ function ProgramPagePlaceholder({
 // were all in the initial bundle before).
 const ResultPage = lazy(() => import("./pages/ResultPage"));
 const StateSelectionPage = lazy(() => import("./pages/StateSelectionPage"));
+const AuthorPendingScreen = lazy(() => import("./components/author/AuthorPendingScreen"));
 const ForAuthorsPage = lazy(() => import("./pages/ForAuthorsPage"));
 const AuthorApplyPage = lazy(() => import("./pages/AuthorApplyPage"));
 const TestPage = lazy(() => import("./components/test/TestPage"));
@@ -1778,18 +1779,7 @@ if (page === "author-dashboard") {
   }
   // registered and signed, but the owner has not approved the account yet
   if (session.authorApproved === false && !session.isAdmin) {
-    return (
-      <div key="author-pending" className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#1e3a8a] via-[#2563eb] to-[#8b5cf6] px-5 py-10 text-white">
-        <div className="w-full max-w-[520px] rounded-[28px] border border-white/20 bg-white/10 p-7 text-center backdrop-blur-2xl sm:p-10">
-          <h1 className="text-[26px] font-bold leading-tight sm:text-[32px]">Ваш запит на модерації</h1>
-          <p className="mt-4 leading-relaxed text-white/80">Дякуємо, договір підписано. Ми розглянемо вашу анкету й зв'яжемося з вами на {session.email}, щоб повідомити про подальший доступ до кабінету.</p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <button type="button" onClick={() => window.location.reload()} className="min-h-[52px] rounded-2xl bg-white px-6 font-bold text-[#1e2a78]">Перевірити ще раз</button>
-            <button type="button" onClick={logout} className="min-h-[52px] rounded-2xl px-5 font-semibold text-white/90 ring-1 ring-white/30">Вийти</button>
-          </div>
-        </div>
-      </div>
-    );
+    return <AuthorPendingScreen key="author-pending" email={session.email} onLogout={logout} />;
   }
   return (
     <div key={page} className="page-transition">

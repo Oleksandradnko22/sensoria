@@ -79,6 +79,9 @@ async function reviewAuthors({ admin, site, send }: Ctx): Promise<Section[]> {
     if (!signedIds.has(id)) continue; // reviewed once the offer is signed
     const app = appOf(email) as (ReviewApplication & { profession?: string; status?: string }) | null;
     if (app?.status === "declined") continue;
+    // education or plans left for later (allowed since 09.12.2026): wait until the author adds them in the cabinet —
+    // complete_my_author_application then lets this run look again (author-applications-later-2026-12-09.sql)
+    if (app && (!String(app.education ?? "").trim() || !String(app.plan ?? "").trim())) continue;
     const before = seenOf.get(id);
     if (before === "owner" || (before === "would_approve" && !live)) continue;
     const reasons = reviewReasons(app);

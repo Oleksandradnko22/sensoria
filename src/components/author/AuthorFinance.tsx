@@ -92,7 +92,7 @@ export default function AuthorFinance() {
   const dayAgo = Date.now() - 24 * 3600 * 1000;
   const comingKop = live.filter((s) => new Date(s.confirmedAt).getTime() > dayAgo).reduce((n, s) => n + toAccountKop(s), 0);
   const catalogEx = priceBreakdown(100000, terms?.commissionBps ?? 3000);
-  // «Як ділиться оплата»: the author tries their own price and the buyer's card
+  // «Скільки надійде на ваш рахунок»: the author tries their own price and the buyer's card
   const [calcPrice, setCalcPrice] = useState("1000");
   const [calcCard, setCalcCard] = useState<"ua" | "foreign">("ua");
   const calcKop = (Number(calcPrice) || 0) * 100;
@@ -384,7 +384,7 @@ export default function AuthorFinance() {
         <>
           {/* HOW A PAYMENT IS SPLIT: the author tries their own price */}
           <section className={`${card} p-5 sm:p-6`} aria-labelledby="fin-split">
-            <h2 id="fin-split" className="text-[20px] font-bold text-[#12172b]">Як ділиться оплата</h2>
+            <h2 id="fin-split" className="text-[20px] font-bold text-[#12172b]">Скільки надійде на ваш рахунок</h2>
             <p className="mt-1 text-[14px] text-black/55">Вкажіть ціну свого матеріалу: побачите, скільки дійде на ваш рахунок. Покупець платить лише ціну.</p>
 
             <div className="mt-4 flex flex-wrap items-end gap-4">

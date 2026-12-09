@@ -10,7 +10,7 @@
 // 3. Сторож (_shared/watchdogRules.ts). Errors of the scheduled jobs since the last run (net._http_response,
 //    cron.job_run_details).
 // 4. Нагадування авторам (_shared/authorReminderEmails.ts): registered 3+ days ago and not signed the offer; cabinet
-//    opened 14+ days ago and no material. One letter each. Secret AUTHOR_REMINDERS=on sends (after the lawyer
+//    opened 14+ days ago and no material. One letter each, only 10:00–19:00 Kyiv. Secret AUTHOR_REMINDERS=on sends (after the lawyer
 //    approves the texts); otherwise only reports whom it would remind.
 //
 // Deploy: npx --yes supabase functions deploy author-review --no-verify-jwt
@@ -21,7 +21,7 @@ import { authorApprovedEmail } from "../_shared/authorApprovedEmail.ts";
 import { reviewReasons, type ReviewApplication } from "../_shared/authorReviewRules.ts";
 import { checkMaterial, textsOf, type MaterialPart } from "../_shared/materialCheckRules.ts";
 import { watchdogProblems, type FailedRunRow, type HttpResponseRow } from "../_shared/watchdogRules.ts";
-import { firstMaterialReminderEmail, signReminderEmail } from "../_shared/authorReminderEmails.ts";
+import { firstMaterialReminderEmail, isReminderHour, signReminderEmail } from "../_shared/authorReminderEmails.ts";
 
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { "Content-Type": "application/json" } });
 
@@ -144,6 +144,8 @@ async function watchdog({ admin }: Ctx): Promise<Section[]> {
 // ── 4. нагадування авторам ──
 async function remindAuthors({ admin, site, send }: Ctx): Promise<Section[]> {
   const live = Deno.env.get("AUTHOR_REMINDERS") === "on";
+  // letters only in the daytime (Kyiv): whoever became due at night gets it at 10:15
+  if (live && !isReminderHour(new Date())) return [];
   const { data: authors, error } = await admin.from("profiles")
     .select("id, name, email, member_since, author_approved_at, is_banned")
     .eq("role", "author").is("deletion_requested_at", null).is("left_platform_at", null)

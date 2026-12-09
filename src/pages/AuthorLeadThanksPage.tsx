@@ -69,13 +69,7 @@ export default function AuthorLeadThanksPage() {
       </section>
 
       <section className="mt-12 text-center">
-        <p className="mx-auto max-w-[36em] text-[15px] leading-relaxed text-white/80">
-          Ціну ставите ви, оплата — на ваш рахунок ФОП у monobank. Без абонплати, з покроковими відеоінструкціями в кабінеті.
-        </p>
-        <p className="mx-auto mt-3 max-w-[36em] text-[13px] leading-relaxed text-white/65">
-          Тариф платформи — 30% за продажі з каталогу, 15% — за вашим посиланням. Комісію еквайрингу утримує банк.
-        </p>
-        <p className="mx-auto mt-6 max-w-[36em] text-[14px] leading-relaxed text-white/70">
+        <p className="mx-auto max-w-[36em] text-[14px] leading-relaxed text-white/70">
           Якщо лист не прийде протягом доби — перевірте папку «Спам». Цю сторінку можна закрити.
         </p>
       </section>

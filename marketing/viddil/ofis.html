@@ -25,11 +25,17 @@ h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0 0 6px;text-wrap:bala
 .strip b{color:#fff}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:#232a52}
 .pill i{width:8px;height:8px;border-radius:50%;background:#9aa1c0}.pill.on i{background:#22c55e}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px}
+.grid2{display:grid;grid-template-columns:1fr;gap:14px}
+.profile{padding:0}
+.profile summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:16px 18px}
+.profile summary::-webkit-details-marker{display:none}
+.profile summary:focus-visible{outline:3px solid #a8e8ff;outline-offset:-3px;border-radius:20px}
+.profile[open] .chev{transform:rotate(180deg)}
+.profile dl{padding:0 18px 18px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px}
 .card h3{margin:0;font-size:20px}
 .who{display:flex;gap:14px;align-items:center}
-.who svg{flex:none;width:72px;height:72px;border-radius:18px;background:light-dark(#efecff,#232a4d)}
+.who > svg{flex:none;width:72px;height:72px;border-radius:18px;background:light-dark(#efecff,#232a4d)}
 .role{color:var(--mute);font-size:14px}
 dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:15px}
 dt{color:var(--mute)}dd{margin:0}
@@ -49,7 +55,7 @@ dt{color:var(--mute)}dd{margin:0}
 .task.wait{border-color:#f4c27a}.task.bad{border-color:#f19999}
 .note{font-size:13px;color:var(--mute);margin:0}
 @media(max-width:820px){.grid2{grid-template-columns:1fr}}
-@media(max-width:600px){dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:8px}.task .more{padding:0 12px 14px}.task summary{gap:10px;padding:12px}.card{padding:14px}.strip{font-size:13px;padding:10px 12px}}
+@media(max-width:600px){.who > svg{width:52px;height:52px;border-radius:14px}.profile summary{gap:10px;padding:12px}.profile dl{padding:0 12px 14px}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:8px}.task .more{padding:0 12px 14px}.task summary{gap:10px;padding:12px}.card{padding:14px}.strip{font-size:13px;padding:10px 12px}}
 @keyframes flick{0%,100%{opacity:1}50%{opacity:.72}}
 @keyframes steam{0%{transform:translateY(0);opacity:.7}100%{transform:translateY(-14px);opacity:0}}
 @keyframes type{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
@@ -103,11 +109,12 @@ dt{color:var(--mute)}dd{margin:0}
 
 <div class="band" style="padding-top:0">
   <div class="grid2">
-    <div class="card">
-      <div class="who">
+    <details class="card profile">
+      <summary class="who">
         <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M17 34q-2 24 6 30h26q8-6 6-30z" fill="#5a3825"/><path d="M14 72q2-16 22-16t22 16z" fill="#3fa79b"/><rect x="32" y="46" width="8" height="10" fill="#f3cba8"/><circle cx="36" cy="34" r="15" fill="#f3cba8"/><path d="M20 36q-1-18 16-18t16 18q-6-9-16-9q-6 0-9 4q-3-2-7 5z" fill="#5a3825"/><circle cx="36" cy="16" r="7" fill="#5a3825"/><ellipse cx="30" cy="36" rx="1.8" ry="2.3" fill="#2b2f45"/><ellipse cx="42" cy="36" rx="1.8" ry="2.3" fill="#2b2f45"/><circle cx="26.5" cy="41" r="2.6" fill="#f59a96" opacity=".55"/><circle cx="45.5" cy="41" r="2.6" fill="#f59a96" opacity=".55"/><path d="M32.5 41.5q3.5 3 7 0" stroke="#b5574f" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
         <div><h3>Марта</h3><div class="role">Помічниця сайту · 29 років · з Одеси, у Нью-Йорку третій рік</div></div>
-      </div>
+        <span class="chev" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+      </summary>
       <dl>
         <dt>Зовнішність</dt><dd>Темне волосся, зібране в пучок, рум'янець, бірюзовий светр, світлі кеди.</dd>
         <dt>Характер</dt><dd>Привітна й уважна. Сідає до столу рівно о :15, нічого не вирішує за вас, але все помічає.</dd>
@@ -116,7 +123,7 @@ dt{color:var(--mute)}dd{margin:0}
         <dt>Після роботи</dt><dd>Читає детективи, гортає фото своєї кішки Корички, дивиться на Центральний парк.</dd>
         <dt>Графік</dt><dd>Щогодини о :15 за Києвом, кілька хвилин. Решту часу — перерва у своєму ритмі.</dd>
       </dl>
-    </div>
+    </details>
     <div class="card">
       <h3>Її завдання</h3>
       <span class="upd">Стан на <b>09.12.2026, 03:00</b> · оновлюється, коли попросите Claude</span>
@@ -169,7 +176,7 @@ $("planks").innerHTML=[400,436,476,522,574,632,698].map(y=>`<path d="M0 ${y}H120
 // ── furniture ──
 const desk=(x,label,mine)=>`
   <g><rect x="${x-95}" y="440" width="190" height="14" rx="4" fill="#f4efe6"/><rect x="${x-88}" y="454" width="8" height="62" fill="#3a3f58"/><rect x="${x+80}" y="454" width="8" height="62" fill="#3a3f58"/>
-  <rect x="${x-46}" y="372" width="92" height="58" rx="6" fill="#1e2340"/><rect x="${x-41}" y="377" width="82" height="48" rx="3" fill="${mine?"#2d3570":"#2a2f4d"}" id="${mine?"screen":""}"/>
+  <rect x="${x-46}" y="372" width="92" height="58" rx="6" fill="#1e2340"/><rect x="${x-41}" y="377" width="82" height="48" rx="3" fill="${mine?"#141831":"#2a2f4d"}" id="${mine?"screen":""}"/>
   <rect x="${x-6}" y="430" width="12" height="10" fill="#1e2340"/><rect x="${x-30}" y="436" width="60" height="5" rx="2" fill="#cfcbe0"/>
   ${mine?`<rect x="${x+52}" y="424" width="14" height="16" rx="3" fill="#fff"/><path d="M${x+66} 428q6 0 6 5t-6 5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="${x-70}" cy="428" r="12" fill="#3c9a5f"/><rect x="${x-76}" y="430" width="12" height="10" fill="#c96f3b"/>`:`<text x="${x}" y="406" text-anchor="middle" font-size="11" fill="#8d93c8">вільне місце</text>`}
   <text x="${x}" y="476" text-anchor="middle" font-size="12" font-weight="700" fill="#5a3a22" opacity=".8">${label}</text></g>`;
@@ -205,14 +212,16 @@ $("furniture").innerHTML=`
 $("front").innerHTML=`<g id="mychair">${chair(540,560)}</g>`;
 
 // ── Marta ──
-const P={x:540,y:548,pose:"sit",back:true,prop:null,walking:false,dir:1};
+const P={x:540,y:548,pose:"sit",back:true,prop:null,walking:false,dir:1,dist:0};
 const HAIR="#5a3825",SKIN="#f3cba8",TOP="#3fa79b",PANTS="#34395f";
 function drawPerson(now=performance.now()){
   const s=1.1+(P.y-430)/220*.3, sit=P.pose==="sit";
-  const bob=P.walking&&!reduce?Math.abs(Math.sin(now/170))*-2:0;
+  // steps follow the distance walked: one stride ≈ 22 px, so the feet never slide
+  const ph=P.dist/22*Math.PI, sw=P.walking&&!reduce?Math.sin(ph):0, ang=sw*18;
+  const bob=P.walking&&!reduce?-Math.abs(Math.cos(ph))*1.6:0;
   const blink=!P.back&&(now%4200)<140;
   const legs=sit?`<rect x="-11" y="-24" width="9" height="22" rx="4" fill="${PANTS}"/><rect x="2" y="-24" width="9" height="22" rx="4" fill="${PANTS}"/><rect x="-13" y="-5" width="12" height="6" rx="3" fill="#f4efe6"/><rect x="1" y="-5" width="12" height="6" rx="3" fill="#f4efe6"/>`
-    :`<g class="lg1"><rect x="-10" y="-44" width="9" height="42" rx="4" fill="${PANTS}"/><rect x="-12" y="-5" width="13" height="6" rx="3" fill="#f4efe6"/></g><g class="lg2"><rect x="1" y="-44" width="9" height="42" rx="4" fill="${PANTS}"/><rect x="-1" y="-5" width="13" height="6" rx="3" fill="#f4efe6"/></g>`;
+    :`<g transform="rotate(${ang.toFixed(1)} -5.5 -42)"><rect x="-10" y="-44" width="9" height="42" rx="4" fill="${PANTS}"/><rect x="-12" y="-5" width="13" height="6" rx="3" fill="#f4efe6"/></g><g transform="rotate(${(-ang).toFixed(1)} 5.5 -42)"><rect x="1" y="-44" width="9" height="42" rx="4" fill="${PANTS}"/><rect x="-1" y="-5" width="13" height="6" rx="3" fill="#f4efe6"/></g>`;
   const props={cup:`<rect x="13" y="-74" width="11" height="10" rx="2.5" fill="#fff"/><path class="${reduce?"":"steam"}" d="M17-78q-3-4 0-8" stroke="#fff" stroke-width="1.6" fill="none"/>`,
     glass:`<rect x="13" y="-76" width="9" height="12" rx="1.5" fill="#8fd3ff" opacity=".9"/>`,
     phone:`<rect x="9" y="-80" width="10" height="16" rx="2" fill="#12172b"/><rect x="10.5" y="-78" width="7" height="12" rx="1" fill="#9db4ff"/>`,
@@ -221,7 +230,7 @@ function drawPerson(now=performance.now()){
   const arms=P.back?`<rect x="-19" y="-86" width="7" height="26" rx="3.5" fill="${TOP}"/><rect x="12" y="-86" width="7" height="26" rx="3.5" fill="${TOP}"/>`
     :P.prop==="book"?`<path d="M-15-84q-6 10 4 16M15-84q6 10-4 16" stroke="${TOP}" stroke-width="7" stroke-linecap="round" fill="none"/>`
     :P.prop?`<rect x="-19" y="-86" width="7" height="30" rx="3.5" fill="${TOP}"/><path d="M15-84q8 8 3 14" stroke="${TOP}" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="-15.5" cy="-55" r="3.5" fill="${SKIN}"/>`
-    :`<rect x="-19" y="-86" width="7" height="30" rx="3.5" fill="${TOP}"/><rect x="12" y="-86" width="7" height="30" rx="3.5" fill="${TOP}"/><circle cx="-15.5" cy="-55" r="3.5" fill="${SKIN}"/><circle cx="15.5" cy="-55" r="3.5" fill="${SKIN}"/>`;
+    :`<g transform="rotate(${(-ang*.7).toFixed(1)} -15.5 -84)"><rect x="-19" y="-86" width="7" height="30" rx="3.5" fill="${TOP}"/><circle cx="-15.5" cy="-55" r="3.5" fill="${SKIN}"/></g><g transform="rotate(${(ang*.7).toFixed(1)} 15.5 -84)"><rect x="12" y="-86" width="7" height="30" rx="3.5" fill="${TOP}"/><circle cx="15.5" cy="-55" r="3.5" fill="${SKIN}"/></g>`;
   const face=P.back?`<circle cx="0" cy="-106" r="16" fill="${HAIR}"/><path d="M-15-104q-2 20 6 26h18q8-6 6-26z" fill="${HAIR}"/><circle cx="0" cy="-124" r="7" fill="${HAIR}"/>`
     :`<path d="M-17-106q-2 24 5 30h24q7-6 5-30z" fill="${HAIR}"/>
       <rect x="-4" y="-92" width="8" height="8" fill="${SKIN}"/>
@@ -231,10 +240,10 @@ function drawPerson(now=performance.now()){
       ${blink?`<path d="M-8-104h4M4-104h4" stroke="#2b2f45" stroke-width="1.6" stroke-linecap="round"/>`:`<ellipse cx="-6" cy="-104" rx="1.8" ry="2.3" fill="#2b2f45"/><ellipse cx="6" cy="-104" rx="1.8" ry="2.3" fill="#2b2f45"/>`}
       <circle cx="-9.5" cy="-99" r="2.6" fill="#f59a96" opacity=".55"/><circle cx="9.5" cy="-99" r="2.6" fill="#f59a96" opacity=".55"/>
       <path d="M-3.5-98.5q3.5 3 7 0" stroke="#b5574f" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
-  $("person").innerHTML=`<g transform="translate(${P.x.toFixed(1)},${(P.y+bob).toFixed(1)}) scale(${(s*(P.back?1:P.dir)).toFixed(3)},${s.toFixed(3)})" class="${P.walking?"walk":""} ${P.pose==="type"?"typing":""}">
+  $("person").innerHTML=`<g transform="translate(${P.x.toFixed(1)},${P.y.toFixed(1)}) scale(${(s*(P.back?1:P.dir)).toFixed(3)},${s.toFixed(3)})" >
     <ellipse cx="0" cy="0" rx="17" ry="4.5" fill="#000" opacity=".2"/>
     ${legs}
-    <g transform="translate(0,${lift})">
+    <g transform="translate(0,${lift+bob})">
       <path d="M-15-38v-44q0-10 15-10t15 10v44q0 4-4 4h-22q-4 0-4-4z" fill="${TOP}"/><rect x="-14" y="-44" width="28" height="4" rx="2" fill="#000" opacity=".08"/><path d="M-6-92q6 6 12 0" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none"/>
       ${arms}${!P.back&&P.prop?props[P.prop]:""}${face}
     </g></g>`;
@@ -248,6 +257,7 @@ function say(t){
 // she walks along the aisle in front of the desks, never through furniture
 const AISLE=492;
 const SPOTS={desk:[540,548],coffee:[170,480],cooler:[300,486],table:[140,628],window:[420,480],sofa:[990,580],shelf:[1050,500],free:[770,520]};
+// owner's rule: workers never talk to each other — each spends her break alone (no chat or "meet a colleague" activities)
 const ACTS=[
   {to:"coffee",pose:"stand",prop:"cup",say:"Лате на вівсяному",sec:80},
   {to:"window",pose:"stand",prop:"cup",back:true,say:"Парк сьогодні гарний",sec:110},
@@ -282,13 +292,14 @@ function tick(now){
     if(d<1.2){P.x=tx;P.y=ty;route.shift();
       if(!route.length){P.walking=false;P.pose=act.pose;P.prop=act.prop||null;P.back=!!act.back;
         if(act.bowl)$("bowl").setAttribute("opacity","1");say(act.say);sayUntil=now+7000;until=now+(act.work?6e4:act.sec*1000);}}
-    else{const k=Math.min(1,v*dt/d);P.x+=dx*k;P.y+=dy*k;P.walking=true;}
+    else{const k=Math.min(1,v*dt/d);P.x+=dx*k;P.y+=dy*k;P.dist+=d*k;P.walking=true;}
   }else{
     if(sayUntil&&now>sayUntil){say("");sayUntil=0;}
     // she changes what she does only on a break; the work slot always wins
     if((act.work&&!working())||(!act.work&&working())||(!act.work&&now>until))act=null;
   }
-  if(act&&act.work&&!route.length){$("screen")?.setAttribute("fill",Math.floor(now/600)%2?"#3b6df0":"#2d3570");}
+  // the monitor is simply on while she works at it, and off otherwise
+  $("screen")?.setAttribute("fill",act&&act.work&&!route.length?"#5b82f2":"#141831");
   drawPerson(now);
   requestAnimationFrame(tick);
 }

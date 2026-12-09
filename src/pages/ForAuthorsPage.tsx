@@ -1,4 +1,6 @@
+import { useEffect, useRef } from "react";
 import { Icon } from "../components/ui/Icon";
+import { logCampaignEvent } from "../lib/campaign";
 
 // «Для авторів»: who we are looking for and the way in; the application itself is AuthorApplyPage (/author-signup).
 // Layout: hero → what an author gets (white cards 2×2) → three steps in a row → what to know → the closing call.
@@ -23,6 +25,27 @@ const FACTS: [string, string][] = [
 ];
 
 export default function ForAuthorsPage({ onApply }: { onApply: () => void }) {
+  // a visit from a tagged link (the ads) counts how far the page was read: each section once it is half on screen.
+  // Only the step and the tag are sent, nothing about the person (lib/campaign.ts); ordinary visits send nothing.
+  const perksRef = useRef<HTMLElement>(null);
+  const factsRef = useRef<HTMLElement>(null);
+  const endRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const marks = new Map<Element, "fa_perks" | "fa_facts" | "fa_end">([
+      [perksRef.current!, "fa_perks"], [factsRef.current!, "fa_facts"], [endRef.current!, "fa_end"],
+    ].filter(([el]) => el) as [Element, "fa_perks" | "fa_facts" | "fa_end"][]);
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const ev = marks.get(e.target);
+        if (ev) logCampaignEvent(ev);
+        io.unobserve(e.target);
+      }
+    }, { threshold: 0.5 });
+    marks.forEach((_, el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
   const primary = "inline-flex min-h-[56px] items-center justify-center gap-2 rounded-2xl bg-white px-8 text-[17px] font-bold text-[#1e2a78] shadow-[0_14px_40px_rgba(10,20,90,0.35)] transition hover:-translate-y-0.5";
   return (
     <main className="wide-col mx-auto w-full max-w-[1160px] px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-8">
@@ -54,7 +77,7 @@ export default function ForAuthorsPage({ onApply }: { onApply: () => void }) {
       </section>
 
       {/* what an author gets */}
-      <section aria-labelledby="perks" className="mt-16 sm:mt-20">
+      <section ref={perksRef} aria-labelledby="perks" className="mt-16 sm:mt-20">
         <h2 id="perks" className="text-center text-[26px] font-bold text-white sm:text-[32px]">Що ви отримуєте</h2>
         <ul className="mt-7 grid gap-4 sm:grid-cols-2 lg:gap-5">
           {PERKS.map((p) => (
@@ -89,7 +112,7 @@ export default function ForAuthorsPage({ onApply }: { onApply: () => void }) {
       </section>
 
       {/* what to know */}
-      <section aria-labelledby="facts" className="mt-16 sm:mt-20">
+      <section ref={factsRef} aria-labelledby="facts" className="mt-16 sm:mt-20">
         <h2 id="facts" className="text-center text-[26px] font-bold text-white sm:text-[32px]">Що варто знати</h2>
         <dl className="mt-7 grid gap-4 md:grid-cols-3">
           {FACTS.map(([t, d]) => (
@@ -106,7 +129,7 @@ export default function ForAuthorsPage({ onApply }: { onApply: () => void }) {
       </section>
 
       {/* closing call */}
-      <section className="mt-16 rounded-[28px] bg-white px-6 py-10 text-center shadow-[0_24px_60px_-24px_rgba(10,20,90,0.55)] sm:mt-20 sm:px-10 sm:py-12">
+      <section ref={endRef} className="mt-16 rounded-[28px] bg-white px-6 py-10 text-center shadow-[0_24px_60px_-24px_rgba(10,20,90,0.55)] sm:mt-20 sm:px-10 sm:py-12">
         <h2 className="text-[26px] font-bold text-[#12172b] sm:text-[32px]">Готові почати?</h2>
         <p className="mx-auto mt-3 max-w-[32em] text-[16px] leading-relaxed text-[#5b6280]">Заповніть анкету — це займе кілька хвилин. Ми напишемо вам, щойно кабінет буде відкрито.</p>
         <button type="button" onClick={onApply} className="mt-7 inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#3b6df0] to-[#7c5cf0] px-10 text-[17px] font-bold text-white shadow-[0_12px_28px_-10px_rgba(76,80,230,0.7)] transition hover:-translate-y-0.5 sm:w-auto">

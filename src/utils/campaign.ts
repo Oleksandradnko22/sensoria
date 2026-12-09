@@ -3,9 +3,10 @@
 // no cookie — the server keeps only the tag and the step (visit → test → account).
 
 export type Campaign = { source: string; medium: string; campaign: string; content: string };
-// the author application (/author-signup) adds its own steps: opened → step 2 → step 3 → application saved
-export type CampaignEvent = "visit" | "test_done" | "signup" | "apply_open" | "apply_step2" | "apply_step3" | "apply_sent";
-export const CAMPAIGN_EVENTS: readonly CampaignEvent[] = ["visit", "test_done", "signup", "apply_open", "apply_step2", "apply_step3", "apply_sent"];
+// the author application (/author-signup) adds its own steps: opened → step 2 → step 3 → application saved;
+// «Для авторів» (/for-authors) counts how far the page was read: what you get → what to know → the closing call
+export type CampaignEvent = "visit" | "test_done" | "signup" | "apply_open" | "apply_step2" | "apply_step3" | "apply_sent" | "fa_perks" | "fa_facts" | "fa_end";
+export const CAMPAIGN_EVENTS: readonly CampaignEvent[] = ["visit", "test_done", "signup", "apply_open", "apply_step2", "apply_step3", "apply_sent", "fa_perks", "fa_facts", "fa_end"];
 
 const MAX = 60;
 

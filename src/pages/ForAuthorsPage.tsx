@@ -56,13 +56,8 @@ export default function ForAuthorsPage({ onApply }: { onApply: () => void }) {
   const primary = "inline-flex min-h-[56px] items-center justify-center gap-2 rounded-2xl bg-white px-8 text-[17px] font-bold text-[#1e2a78] shadow-[0_14px_40px_rgba(10,20,90,0.35)] transition hover:-translate-y-0.5";
   return (
     <main className="wide-col mx-auto w-full max-w-[1160px] px-4 pb-16 pt-24 sm:px-6 sm:pt-28 lg:px-8">
-      {/* hero, with the Sensoria rings behind it */}
+      {/* hero */}
       <section className="relative text-center">
-        <svg aria-hidden="true" viewBox="0 0 400 400" className="pointer-events-none absolute left-1/2 top-1/2 -z-0 w-[min(900px,140vw)] -translate-x-1/2 -translate-y-1/2 opacity-[0.10]" fill="none" stroke="white">
-          <circle cx="200" cy="200" r="90" strokeWidth="0.7" />
-          <circle cx="200" cy="200" r="140" strokeWidth="0.7" />
-          <circle cx="200" cy="200" r="190" strokeWidth="0.7" />
-        </svg>
         <div className="relative">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/12 px-4 py-1.5 text-[13px] font-semibold text-white/90 ring-1 ring-white/20">
             <span aria-hidden="true" className="h-2 w-2 rounded-full bg-gradient-to-r from-[#a8e8ff] to-[#e4ddff]" />

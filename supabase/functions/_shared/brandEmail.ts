@@ -10,6 +10,8 @@ export type EmailBlock =
   | { type: "quote"; label?: string; text: string }
   | { type: "code"; code: string; note?: string }
   | { type: "button"; label: string; url: string }
+  /** a small plain link under the text (e.g. «Більше не писати мені») */
+  | { type: "link"; label: string; url: string }
   | { type: "note"; text: string }
   | { type: "badge"; text: string };
 
@@ -70,6 +72,8 @@ function blockHtml(b: EmailBlock): string {
       return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px;"><tr><td align="center" style="padding:22px 16px;background:${C.panel};border:1px solid ${C.line};border-radius:18px;">` +
         `<p style="margin:0;font:700 34px/1.2 ${FONT};letter-spacing:10px;color:${C.ink};">${escapeHtml(b.code)}</p>` +
         (b.note ? `<p style="margin:10px 0 0;font:400 13px/1.5 ${FONT};color:${C.muted};">${escapeHtml(b.note)}</p>` : "") + `</td></tr></table>`;
+    case "link":
+      return `<p style="margin:0 0 14px;font:400 13px/1.6 ${FONT};"><a href="${escapeHtml(b.url)}" style="color:${C.brand};text-decoration:underline;">${escapeHtml(b.label)}</a></p>`;
     case "button":
       return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 22px;"><tr><td bgcolor="#5b5ef0" style="border-radius:14px;background:${C.brandA};background-image:linear-gradient(90deg,${C.brandA},${C.brandB});">` +
         `<a href="${escapeHtml(b.url)}" style="display:inline-block;padding:14px 26px;font:700 15px/1.2 ${FONT};color:#ffffff;text-decoration:none;border-radius:14px;">${escapeHtml(b.label)}&nbsp;&rarr;</a></td></tr></table>`;
@@ -82,7 +86,7 @@ function blockText(b: EmailBlock): string {
     case "details": return [b.title ? b.title.toUpperCase() : null, ...b.rows.map((r) => `${r.label}: ${r.value}`)].filter(Boolean).join("\n");
     case "quote": return `${b.label ? `${b.label}\n` : ""}«${b.text}»`;
     case "code": return `${b.code}${b.note ? `\n${b.note}` : ""}`;
-    case "button": return `${b.label}: ${b.url}`;
+    case "button": case "link": return `${b.label}: ${b.url}`;
   }
 }
 

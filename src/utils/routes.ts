@@ -35,6 +35,7 @@ export type Page =
   | "for-authors"
   | "author-apply"
   | "author-lead-thanks"
+  | "author-lead-stop"
   | "payment-result"
   | "articles"
   | "collection"
@@ -67,6 +68,7 @@ export function pathForPage(page: Page, entityId?: string | null): string {
   if (page === "author-apply") return "/author-signup";
   // the «Дякуємо» screen of the Meta lead form for authors links here (no form, no sign-in)
   if (page === "author-lead-thanks") return "/for-authors/thanks";
+  if (page === "author-lead-stop") return "/for-authors/stop";
   if (page === "payment-result") return "/payment-result";
   // the owner's own entrance (AdminGate): not linked anywhere, needs password + 2FA
   if (page === "admin-dashboard") return "/admin";
@@ -139,6 +141,7 @@ function pageForPathBase(pathname: string): { page: Page; authorId: string | nul
   if (path === "/crisis-help") return { page: "crisis-help", authorId: null };
   if (path === "/for-authors") return { page: "for-authors", authorId: null };
   if (path === "/for-authors/thanks") return { page: "author-lead-thanks", authorId: null };
+  if (path === "/for-authors/stop") return { page: "author-lead-stop", authorId: null };
   // the invitation e-mail for authors opens the author sign-up directly
   // the author application (a form with the account and the documents)
   if (path === "/author-signup") return { page: "author-apply", authorId: null };

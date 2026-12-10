@@ -16,11 +16,14 @@
 //
 // 5. Сайт: the main pages and the site script open (_shared/siteCheckRules.ts); a letter after 2 failed runs in a row.
 // 6. Що чекає: authors and materials the helper handed to the owner, undecided after 24 h — one reminder each.
+// 8. Ліди з форми Meta (_shared/authorLeads.ts): new leads from the Graph API → author applications (source meta);
+//    the series of letters (invitation, day 2, day 5) while the person has no account. Secret LEAD_LETTERS=on sends.
 // 7. Вечірній звіт о 20:00 за Києвом: a PDF in storage (robot-reports) + a row in robot_reports; the owner opens it on
 //    «Головна» in the admin panel and «Переглянуто» deletes it. Counts of the helper's own work only, no names.
 //
 // Deploy: npx --yes supabase functions deploy author-review --no-verify-jwt
-// Secrets (already set): CRON_SECRET, RESEND_API_KEY, RESEND_FROM, SITE_URL.
+// Secrets (already set): CRON_SECRET, RESEND_API_KEY, RESEND_FROM, SITE_URL. For task 8: META_LEADS_TOKEN, META_PAGE_ID,
+// META_LEAD_FORM_IDS (comma-separated), LEAD_LETTERS=on once the lawyer approves the texts.
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { renderBrandEmail, type EmailBlock } from "../_shared/brandEmail.ts";
 import { authorApprovedEmail } from "../_shared/authorApprovedEmail.ts";
@@ -29,6 +32,7 @@ import { checkMaterial, textsOf, type MaterialPart } from "../_shared/materialCh
 import { watchdogProblems, type FailedRunRow, type HttpResponseRow } from "../_shared/watchdogRules.ts";
 import { firstMaterialReminderEmail, isReminderHour, signReminderEmail } from "../_shared/authorReminderEmails.ts";
 import { looksLikeSitePage, SITE_PAGES, siteVerdict, type PageResult } from "../_shared/siteCheckRules.ts";
+import { leadInviteEmail, leadLastEmail, leadLetterDue, leadReminderEmail, leadToApplication, type MetaLead } from "../_shared/authorLeads.ts";
 import { buildReportPdf, type ReportRow } from "../_shared/robotReportPdf.ts";
 import * as pdfLib from "npm:pdf-lib@1.17.1";
 import fontkit from "npm:@pdf-lib/fontkit@1.1.1";
@@ -228,6 +232,85 @@ async function remindAuthors({ admin, site, send }: Ctx): Promise<Section[]> {
   return out;
 }
 
+// ── 8. ліди з форми Meta (_shared/authorLeads.ts, supabase/author-leads-2026-12-10.sql) ──
+// New leads come from the Graph API (secrets META_LEADS_TOKEN + META_LEAD_FORM_IDS) and are saved as author applications;
+// then the series of letters. Secret LEAD_LETTERS=on sends the letters (after the lawyer approves the texts); otherwise
+// the owner only sees whom they would go to.
+async function metaLeads({ admin, site, send }: Ctx): Promise<Section[]> {
+  const out: Section[] = [];
+  let token = Deno.env.get("META_LEADS_TOKEN") ?? "";
+  const forms = (Deno.env.get("META_LEAD_FORM_IDS") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  // leads are read with the Page's token: taken from the system user's token when META_PAGE_ID is set
+  const pageId = Deno.env.get("META_PAGE_ID") ?? "";
+  if (token && pageId) {
+    const r = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pageId)}?fields=access_token&access_token=${encodeURIComponent(token)}`);
+    const b = await r.json().catch(() => ({})) as { access_token?: string; error?: { message?: string } };
+    if (!r.ok || !b.access_token) throw new Error(`Meta (сторінка): ${b.error?.message ?? r.status}`);
+    token = b.access_token;
+  }
+  if (token && forms.length) {
+    const sinceKey = "meta_leads_since";
+    // the first run takes everything from the start of the ads (10.12.2026)
+    const since = Number(await getState(admin, sinceKey) ?? Math.floor(Date.parse("2026-12-10T00:00:00+02:00") / 1000));
+    const startedAt = Math.floor(Date.now() / 1000);
+    const fresh: Line[] = [];
+    for (const form of forms) {
+      const filtering = JSON.stringify([{ field: "time_created", operator: "GREATER_THAN", value: since - 600 }]);
+      let url: string | null = `https://graph.facebook.com/v21.0/${encodeURIComponent(form)}/leads?fields=id,created_time,field_data&limit=100&filtering=${encodeURIComponent(filtering)}&access_token=${encodeURIComponent(token)}`;
+      for (let page = 0; url && page < 10; page++) {
+        const res = await fetch(url);
+        const body = await res.json().catch(() => ({})) as { data?: MetaLead[]; paging?: { next?: string }; error?: { message?: string } };
+        if (!res.ok) throw new Error(`Meta: ${body.error?.message ?? res.status}`);
+        for (const lead of body.data ?? []) {
+          const app = leadToApplication(lead);
+          if (!app) continue;
+          const { error } = await admin.from("author_applications").insert({
+            ...app, source: "meta", status: "invited", invited_at: new Date().toISOString(), lead_token: crypto.randomUUID(),
+          });
+          if (error) { if (error.code === "23505") continue; throw new Error(`ліди: ${error.message}`); } // already here
+          await log(admin, "лід з Meta");
+          fresh.push({ label: app.name, value: [app.profession, app.experience, app.phone].filter(Boolean).join(" · ") });
+        }
+        url = body.paging?.next ?? null;
+      }
+    }
+    await setState(admin, sinceKey, String(startedAt));
+    if (fresh.length) out.push({ important: true, title: "Нові ліди з реклами", text: `${fresh.length}. Заявку збережено, лист ліду піде автоматично. Телефон — щоб написати в Telegram чи Viber.`, rows: fresh });
+  }
+
+  // the series of letters
+  const live = Deno.env.get("LEAD_LETTERS") === "on";
+  if (live && !isReminderHour(new Date())) return out;
+  const { data: leads, error } = await admin.from("author_applications")
+    .select("id, name, email, lead_token, lead_letters, lead_last_letter_at")
+    .eq("source", "meta").eq("with_account", false).eq("status", "invited").is("lead_stopped_at", null)
+    .lt("lead_letters", 3).limit(200);
+  if (error) throw new Error(`листи лідам: ${error.message}`);
+  const emails = (leads ?? []).map((l) => String(l.email).toLowerCase());
+  // registered through the ordinary page meanwhile → no more letters
+  const { data: accounts } = emails.length ? await admin.from("profiles").select("email").in("email", emails) : { data: [] };
+  const hasAccount = new Set((accounts ?? []).map((p) => String(p.email ?? "").toLowerCase()));
+  const sent: Line[] = [], would: Line[] = [];
+  const names = ["запрошення", "нагадування", "останній лист"];
+  for (const l of leads ?? []) {
+    if (hasAccount.has(String(l.email).toLowerCase()) || !l.lead_token) continue;
+    const due = leadLetterDue(Number(l.lead_letters), l.lead_last_letter_at as string | null, new Date());
+    if (due === null) continue;
+    const row = { label: String(l.name), value: names[due] };
+    if (!live) { would.push(row); continue; }
+    const mail = [leadInviteEmail, leadReminderEmail, leadLastEmail][due](String(l.name), site, String(l.lead_token));
+    const res = await send(String(l.email), mail);
+    if (!res?.ok) continue; // next hour again
+    await admin.from("author_applications").update({ lead_letters: due + 1, lead_last_letter_at: new Date().toISOString() }).eq("id", l.id);
+    await log(admin, "лист ліду");
+    sent.push(row);
+  }
+  if (sent.length) out.push({ title: "Листи лідам: надіслано", text: `${sent.length}.`, rows: sent });
+  // shown once a day at most, not every hour
+  if (would.length && kyivHour(new Date()) === 10) out.push({ title: "Листи лідам: кому надіслали б", text: `${would.length}. Листи вимкнені, доки юрист не погодить тексти (секрет LEAD_LETTERS=on).`, rows: would });
+  return out;
+}
+
 // ── 5. сайт відкривається ──
 async function checkSite({ admin, site }: Ctx): Promise<Section[]> {
   const results: PageResult[] = [];
@@ -389,7 +472,7 @@ Deno.serve(async (req) => {
     // each task on its own: one failing does not stop the others; its error goes into the letter
     const sections: Section[] = [];
     const errors: Line[] = [];
-    for (const [name, task] of [["анкети", reviewAuthors], ["матеріали", checkMaterials], ["сторож", watchdog], ["нагадування", remindAuthors], ["сайт", checkSite], ["що чекає", remindOwner]] as const) {
+    for (const [name, task] of [["анкети", reviewAuthors], ["матеріали", checkMaterials], ["сторож", watchdog], ["нагадування", remindAuthors], ["ліди", metaLeads], ["сайт", checkSite], ["що чекає", remindOwner]] as const) {
       try { sections.push(...await task(ctx)); } catch (e) { errors.push({ label: name, value: e instanceof Error ? e.message : String(e) }); }
     }
     if (errors.length) await log(admin, "помилка завдання", errors.length);

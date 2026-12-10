@@ -687,11 +687,21 @@ Deno.serve(async (req) => {
       // «Для авторів» (/for-authors): the applications, newest first; the invitation goes by e-mail (owner only)
       case "authorApplications": {
         const { data: rows, error } = await admin.from("author_applications")
-          .select("id, name, email, phone, profession, topics, plan, links, status, invited_at, created_at")
+          .select("id, name, email, phone, profession, topics, plan, links, status, invited_at, created_at, source, experience, lead_letters, lead_stopped_at")
           .eq("with_account", false) // the ones with an account are in «Чекають схвалення»
           .order("created_at", { ascending: false }).limit(300);
         if (error) return json({ error: error.message }, 500);
         return json({ applications: rows ?? [] });
+      }
+
+      // a lead from the Meta form asked not to write any more (author-leads-2026-12-10.sql): the series stops
+      case "stopLeadLetters": {
+        const id = String(payload?.applicationId ?? "");
+        const { data: app, error } = await admin.from("author_applications").update({ lead_stopped_at: new Date().toISOString() })
+          .eq("id", id).eq("source", "meta").select("id").maybeSingle();
+        if (error || !app) return json({ error: error?.message ?? "Заявку не знайдено." }, 400);
+        await logAction("author_lead_stopped", id);
+        return json({ ok: true });
       }
 
       // authors who registered by the link and signed the documents, waiting for the owner's approval

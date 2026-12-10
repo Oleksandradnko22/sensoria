@@ -10,6 +10,9 @@ import { isPasswordValid, PASSWORD_HINT } from "../utils/passwordRules";
 // documents. It creates the author account and saves the application (author_applications, with_account = true).
 // Then: confirm the e-mail → sign the offer with the code from the e-mail (ConsentGate) → «на розгляді» until the owner
 // approves the account in the admin panel (author-applications.sql).
+// From the letter to a Meta lead (?lead=<code>, author-leads-2026-12-10.sql): the answers from the Meta form are filled in
+// already and the form starts at «Ваші матеріали»; the e-mail is the one from the form, and the answers go into the
+// lead's own application (claim_author_lead) instead of a new one.
 const TOPICS = ["Тривога", "Стрес", "Вигорання", "Самооцінка", "Стосунки", "Мотивація", "Сон", "Усвідомленість і медитація", "Тіло й емоції", "Кар'єра й продуктивність", "Батьківство", "Інше"];
 // education and plans may be added later in the cabinet; without them the application is not approved (lawyer, 09.12.2026)
 const LATER = "Можна заповнити пізніше — знадобиться до розгляду заявки";
@@ -43,6 +46,19 @@ export default function AuthorApplyPage() {
   const [error, setError] = useState<string | null>(null);
   // the account is created first; if only the application then fails to save, a retry saves just the application
   const [accountEmail, setAccountEmail] = useState<string | null>(null);
+  const [leadToken, setLeadToken] = useState<string | null>(null);
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get("lead") ?? "";
+    if (!supabase || !/^[0-9a-f-]{36}$/i.test(code)) return;
+    void supabase.rpc("author_lead_prefill", { p_token: code }).then(({ data }) => {
+      const lead = (data as { name: string; email: string; profession: string; experience: string | null; formats: string[] | null; ready: string | null }[] | null)?.[0];
+      if (!lead) return; // the link was used already or is wrong: the ordinary form
+      setLeadToken(code);
+      setF((x) => ({ ...x, name: lead.name, email: lead.email, profession: lead.profession === "Не вказано у формі" ? "" : lead.profession, experience: lead.experience ?? "", ready: lead.ready ?? "" }));
+      setFormats(lead.formats ?? []);
+      setStep(lead.profession === "Не вказано у формі" || !lead.experience ? 0 : 1);
+    });
+  }, []);
   // a visit from a tagged link (ad, link in bio) counts how far the form got: no data about the person, once per tab
   useEffect(() => {
     logCampaignEvent(step === 0 ? "apply_open" : step === 1 ? "apply_step2" : "apply_step3");
@@ -90,6 +106,19 @@ export default function AuthorApplyPage() {
       }
       setAccountEmail(email);
     }
+    // a lead from the Meta form: the answers go into the lead's own application
+    if (leadToken && email === f.email.trim().toLowerCase()) {
+      const { error: claimError } = await supabase.rpc("claim_author_lead", {
+        p_token: leadToken, p_profession: f.profession.trim().slice(0, 300), p_experience: f.experience, p_education: f.education.trim().slice(0, 1000),
+        p_formats: formats, p_topics: topics, p_plan: f.plan.trim().slice(0, 2000), p_ready: f.ready || null, p_links: f.links.trim().slice(0, 500), p_phone: f.phone.trim().slice(0, 30),
+      });
+      if (!claimError) {
+        logCampaignEvent("apply_sent");
+        setState("sent");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+    }
     // the application itself (a repeated e-mail keeps the first application: that is not an error)
     const { error: saveError } = await supabase.from("author_applications").insert({
       name: f.name.trim().slice(0, 120), email: email.slice(0, 160), phone: f.phone.trim().slice(0, 30) || null,
@@ -118,7 +147,9 @@ export default function AuthorApplyPage() {
         </span>
         <h1 className="mt-4 text-[30px] font-bold leading-tight sm:text-[42px]">Анкета автора Sensoria</h1>
         <p className="mx-auto mt-3 max-w-[34em] text-[15px] leading-relaxed text-white/80 sm:text-[17px]">
-          Займе 2–3 хвилини. Після анкети підтвердьте пошту й підпишіть договір кодом з листа — ми розглянемо заявку й відкриємо ваш кабінет.
+          {leadToken
+            ? "Ваші відповіді з форми вже тут. Перевірте їх, оберіть напрями й придумайте пароль — далі підтвердьте пошту й підпишіть договір кодом з листа."
+            : "Займе 2–3 хвилини. Після анкети підтвердьте пошту й підпишіть договір кодом з листа — ми розглянемо заявку й відкриємо ваш кабінет."}
         </p>
       </div>}
 
@@ -158,7 +189,7 @@ export default function AuthorApplyPage() {
             {step === 0 && (
               <div className="divide-y divide-[#eeecfb]">
                 <Field label="Ім'я та прізвище"><input value={f.name} onChange={set("name")} autoComplete="name" aria-label="Ім'я та прізвище" className={input} /></Field>
-                <Field label="Email"><input type="email" value={f.email} onChange={set("email")} autoComplete="email" aria-label="Email" placeholder="name@example.com" className={input} /></Field>
+                <Field label="Email"><input type="email" value={f.email} onChange={set("email")} readOnly={!!leadToken} autoComplete="email" aria-label="Email" placeholder="name@example.com" className={input} /></Field>
                 <Field label="Телефон" hint="Необов'язково"><input type="tel" value={f.phone} onChange={set("phone")} autoComplete="tel" aria-label="Телефон" className={input} /></Field>
                 <Field label="Хто ви за фахом"><input value={f.profession} onChange={set("profession")} aria-label="Хто ви за фахом" placeholder="Психолог, психотерапевт, коуч, викладач практик…" className={input} /></Field>
                 <Field label="Освіта й кваліфікація" hint={`Заклад, спеціальність, курси, сертифікати. ${LATER}`}><textarea value={f.education} onChange={set("education")} rows={3} aria-label="Освіта й кваліфікація" className={`${input} resize-y`} /></Field>

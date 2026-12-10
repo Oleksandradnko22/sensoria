@@ -106,6 +106,7 @@ const StateSelectionPage = lazy(() => import("./pages/StateSelectionPage"));
 const AuthorPendingScreen = lazy(() => import("./components/author/AuthorPendingScreen"));
 const ForAuthorsPage = lazy(() => import("./pages/ForAuthorsPage"));
 const AuthorLeadThanksPage = lazy(() => import("./pages/AuthorLeadThanksPage"));
+const AuthorLeadStopPage = lazy(() => import("./pages/AuthorLeadStopPage"));
 const AuthorApplyPage = lazy(() => import("./pages/AuthorApplyPage"));
 const TestPage = lazy(() => import("./components/test/TestPage"));
 const AuthorPublicProfilePage = lazy(() => import("./pages/AuthorPublicProfilePage"));
@@ -1352,6 +1353,17 @@ if (page === "author-lead-thanks") {
   );
 }
 
+if (page === "author-lead-stop") {
+  return (
+    <div key={page} className="page-transition">
+      <div className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-[#1e3a8a] via-[#2563eb] to-[#8b5cf6] text-white">
+        <PrelaunchHeader />
+        <AuthorLeadStopPage />
+      </div>
+    </div>
+  );
+}
+
 if (page === "author-apply") {
   return (
     <div key={page} className="page-transition">
@@ -1912,6 +1924,7 @@ const PAGE_TITLES: Partial<Record<Page, string>> = {
   "for-authors": "Для авторів",
   "author-apply": "Анкета автора",
   "author-lead-thanks": "Заявку отримано",
+  "author-lead-stop": "Листи зупинено",
   home: DEFAULT_TITLE,
   "state-selection": "Психологічний тест",
   test: "Психологічний тест",

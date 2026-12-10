@@ -1,7 +1,7 @@
 // Admin → «Заявки авторів» (/for-authors): read the application, send the invitation (an e-mail with the author sign-up
 // link) or decline. Owner only (admin-data refuses support).
 import { useEffect, useState } from "react";
-import { approveAuthor, declineAuthor, decideAuthorApplication, fetchAuthorApplications, fetchPendingAuthors, type AuthorApplication, type PendingAuthor } from "../../lib/admin";
+import { approveAuthor, declineAuthor, decideAuthorApplication, fetchAuthorApplications, fetchPendingAuthors, stopLeadLetters, type AuthorApplication, type PendingAuthor } from "../../lib/admin";
 
 const STATUS: Record<AuthorApplication["status"], [string, string]> = {
   new: ["Нова", "bg-amber-100 text-amber-800"],
@@ -61,6 +61,20 @@ export default function AdminAuthorApplications() {
     }
   };
 
+  const stopLetters = async (a: AuthorApplication) => {
+    if (!window.confirm(`Більше не надсилати листи ${a.name}?`)) return;
+    setBusy(a.id);
+    setError(null);
+    try {
+      await stopLeadLetters(a.id);
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Не вдалося.");
+    } finally {
+      setBusy(null);
+    }
+  };
+
   if (error && !rows) return <p className="text-[14px] text-rose-700">{error}</p>;
   if (!rows) return <p className="text-[14px] text-black/50">Завантажуємо…</p>;
   const fresh = rows.filter((r) => r.status === "new").length;
@@ -103,7 +117,7 @@ export default function AdminAuthorApplications() {
       </div>
 
       <h3 className="mb-2 text-[16px] font-semibold">Заявки з анкети</h3>
-      <p className="mb-4 text-[14px] text-black/60">Заявки зі сторінки «Для авторів» · нових: {fresh}. «Запросити» надсилає автору лист із посиланням на реєстрацію автора.</p>
+      <p className="mb-4 text-[14px] text-black/60">Заявки зі сторінки «Для авторів» і з форми в рекламі Meta · нових: {fresh}. «Запросити» надсилає автору лист із посиланням на реєстрацію автора. Лідам з реклами помічник пише сам: запрошення, нагадування на 2-й день і останній лист на 5-й.</p>
       {error && <p role="alert" className="mb-3 text-[14px] text-rose-700">{error}</p>}
       {rows.length === 0 && <p className="text-[14px] text-black/50">Заявок поки немає.</p>}
       <div className="flex flex-col gap-3">
@@ -118,9 +132,18 @@ export default function AdminAuthorApplications() {
                 </div>
                 <span className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold ${cls}`}>{label}</span>
               </div>
+              {a.source === "meta" && (
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
+                  <span className="rounded-full bg-[#eef2ff] px-2.5 py-1 font-semibold text-[#4338ca]">З реклами Meta</span>
+                  <span className="text-black/55">{a.lead_stopped_at ? "листи зупинено" : `листів надіслано: ${a.lead_letters ?? 0} з 3`}{a.experience ? ` · досвід: ${a.experience}` : ""}</span>
+                  {!a.lead_stopped_at && (a.lead_letters ?? 0) < 3 && (
+                    <button type="button" disabled={busy === a.id} onClick={() => void stopLetters(a)} className="min-h-[36px] rounded-xl border border-black/10 px-3 text-[13px] font-medium disabled:opacity-50">Зупинити листи</button>
+                  )}
+                </div>
+              )}
               <p className="mt-3 text-[14px]"><b>Фах:</b> {a.profession}</p>
               {a.topics.length > 0 && <p className="mt-1 text-[14px]"><b>Напрями:</b> {a.topics.join(", ")}</p>}
-              <p className="mt-1 whitespace-pre-line text-[14px] text-black/75"><b className="text-black">Планує:</b> {a.plan}</p>
+              {a.plan && <p className="mt-1 whitespace-pre-line text-[14px] text-black/75"><b className="text-black">Планує:</b> {a.plan}</p>}
               {a.links && <p className="mt-1 break-words text-[14px]"><b>Посилання:</b> {a.links}</p>}
               {a.status === "new" && (
                 <div className="mt-4 flex flex-wrap gap-2">

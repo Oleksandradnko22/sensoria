@@ -360,7 +360,7 @@ async function eveningReport({ admin }: Ctx, force = false): Promise<boolean> {
   const path = `${date}.pdf`;
   const up = await admin.storage.from("robot-reports").upload(path, pdf, { contentType: "application/pdf", upsert: true });
   if (up.error) throw new Error(`звіт: ${up.error.message}`);
-  const { error } = await admin.from("robot_reports").upsert({ day: date, path, created_at: now.toISOString() }, { onConflict: "day" });
+  const { error } = await admin.from("robot_reports").upsert({ agent: "marta", day: date, path, created_at: now.toISOString() }, { onConflict: "agent,day" });
   if (error) throw new Error(`звіт: ${error.message}`);
   if (force) return true;
   await setState(admin, "daily_report_date", date);

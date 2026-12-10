@@ -1,40 +1,83 @@
 // «Переходи за мітками»: visits from tagged links (UTM) and short addresses, and how many of them took the test,
 // created an account and how far they got in the author application (opened → step 2 → step 3 → sent). Counts only — no person behind a row (see supabase/campaign-events.sql).
+// Since 10.12.2026 the table counts from a moment the owner chose («Почати відлік заново»; first: 10.12, 08:00 Kyiv, the
+// start of «Автори 2») — supabase/campaign-stats-since-2026-12-10.sql. Nothing is deleted: «PDF за 30 днів» keeps the rest.
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
+import type { CampaignRow as Row } from "../../lib/campaignReportPdf";
 
-type Row = {
-  source: string; medium: string; campaign: string; content: string; visits: number; tests: number; signups: number;
-  apply_open: number; apply_step2: number; apply_step3: number; apply_sent: number;
-  fa_perks: number; fa_facts: number; fa_end: number;
-};
+const SINCE_KEY = "sensoria_admin_campaign_since";
+const FIRST_SINCE = "2026-12-10T06:00:00.000Z"; // 10.12.2026, 08:00 Kyiv
+const sinceLabel = (iso: string) =>
+  new Date(iso).toLocaleString("uk-UA", { timeZone: "Europe/Kyiv", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 const NUMS = ["visits", "tests", "signups", "apply_open", "apply_step2", "apply_step3", "apply_sent", "fa_perks", "fa_facts", "fa_end"] as const;
 
 const SOURCE_LABEL: Record<string, string> = { short: "Коротка адреса" };
 
-export default function AdminCampaigns({ days, periodLabel }: { days: number; periodLabel: string }) {
+const toRows = (data: unknown) =>
+  // before supabase/campaign-events-apply-steps-2026-12-08.sql the application columns are missing → 0
+  ((data ?? []) as Row[]).map((r) => ({ ...r, ...Object.fromEntries(NUMS.map((k) => [k, Number(r[k] ?? 0)])) }) as Row);
+
+export default function AdminCampaigns() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [since, setSince] = useState(() => {
+    try { return localStorage.getItem(SINCE_KEY) || FIRST_SINCE; } catch { return FIRST_SINCE; }
+  });
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
+
+  const restart = () => {
+    const now = new Date().toISOString();
+    try { localStorage.setItem(SINCE_KEY, now); } catch { /* the choice lives for this tab only */ }
+    setRows(null);
+    setSince(now);
+  };
+
+  // the full last 30 days as a file; the table above keeps counting from `since`
+  const downloadPdf = async () => {
+    if (!supabase || pdfBusy) return;
+    setPdfBusy(true);
+    setPdfError(null);
+    try {
+      const { data, error: e } = await supabase.rpc("admin_campaign_stats", { p_days: 30 });
+      if (e) throw e;
+      const { buildCampaignReportPdf } = await import("../../lib/campaignReportPdf");
+      const now = new Date();
+      const bytes = await buildCampaignReportPdf(toRows(data), "Останні 30 днів", now);
+      const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `sensoria-mitky-30-dniv-${now.toISOString().slice(0, 10)}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch {
+      setPdfError("Не вдалося зробити PDF. Спробуйте ще раз.");
+    } finally {
+      setPdfBusy(false);
+    }
+  };
 
   useEffect(() => {
     let alive = true;
     setError(null);
     if (!supabase) return;
     supabase
-      .rpc("admin_campaign_stats", { p_days: days })
+      .rpc("admin_campaign_stats_since", { p_since: since })
       .then(({ data, error: e }) => {
         if (!alive) return;
         if (e) {
-          setError(/admin_campaign_stats|function/i.test(e.message) ? "Виконайте SQL supabase/campaign-events.sql, щоб увімкнути лічильник." : e.message);
+          setError(/admin_campaign_stats|function/i.test(e.message) ? "Виконайте SQL supabase/campaign-stats-since-2026-12-10.sql, щоб увімкнути лічильник." : e.message);
           return;
         }
-        // before supabase/campaign-events-apply-steps-2026-12-08.sql the application columns are missing → 0
-        setRows(((data ?? []) as Row[]).map((r) => ({ ...r, ...Object.fromEntries(NUMS.map((k) => [k, Number(r[k] ?? 0)])) }) as Row));
+        setRows(toRows(data));
       });
     return () => {
       alive = false;
     };
-  }, [days]);
+  }, [since]);
 
   const pct = (a: number, b: number) => (b > 0 ? ` (${Math.round((a / b) * 100)}%)` : "");
   // the application columns appear once anyone from a tagged link has opened the author application
@@ -44,9 +87,18 @@ export default function AdminCampaigns({ days, periodLabel }: { days: number; pe
 
   return (
     <section aria-label="Переходи за мітками" className="rounded-2xl bg-white border border-black/5 p-4 sm:p-5">
-      <h2 className="text-[16px] font-semibold">Переходи за мітками</h2>
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="mr-auto text-[16px] font-semibold">Переходи за мітками</h2>
+        <button type="button" onClick={() => void downloadPdf()} disabled={pdfBusy} className="min-h-[40px] rounded-xl border border-[#d9d4f5] bg-white px-3 text-[13px] font-semibold text-[#4338ca] disabled:opacity-50">
+          {pdfBusy ? "Готую PDF…" : "PDF за 30 днів"}
+        </button>
+        <button type="button" onClick={restart} className="min-h-[40px] rounded-xl border border-black/10 bg-white px-3 text-[13px] font-semibold text-black/70">
+          Почати відлік заново
+        </button>
+      </div>
+      {pdfError && <p role="alert" className="mt-2 text-[13px] text-red-700">{pdfError}</p>}
       <p className="text-[13px] text-black/60 mt-1 mb-3">
-        Лише переходи з посилань з UTM-мітками й коротких адрес ({periodLabel}). Без cookie й без даних про людей: один перехід — одна вкладка браузера.
+        Лише переходи з посилань з UTM-мітками й коротких адрес — з {sinceLabel(since)}. Усе, що раніше, — у «PDF за 30 днів». Без cookie й без даних про людей: один перехід — одна вкладка браузера.
         {hasRead && " «Переваги», «Умови», «Низ» — скільки людей на «Для авторів» догорнули до блоку «Що ви отримуєте», до «Що варто знати» і до кнопки внизу."}
         {hasApply && " «Анкета» — скільки відкрили анкету автора, далі — скільки дійшли до кроку 2 і 3 і скільки заявок збережено."}
       </p>
@@ -55,7 +107,7 @@ export default function AdminCampaigns({ days, periodLabel }: { days: number; pe
       ) : rows == null ? (
         <p className="text-[14px] text-black/50">Завантаження…</p>
       ) : rows.length === 0 ? (
-        <p className="text-[14px] text-black/60">Поки немає переходів за мітками.</p>
+        <p className="text-[14px] text-black/60">З {sinceLabel(since)} ще немає переходів за мітками.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-[14px]">

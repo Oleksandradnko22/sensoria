@@ -169,7 +169,7 @@ export default function AdminAnalytics({ onOpenUsers, attention = [], onOpenMode
           <RecentParticipants data={data} onOpenUsers={onOpenUsers} />
           <RecentContent data={data} />
         </div>
-        <AdminCampaigns days={days} periodLabel={periodLabel} />
+        <AdminCampaigns />
       </div>
     </div>
   );

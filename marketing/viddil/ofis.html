@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Офіс агентів Sensoria</title>
-<meta name="claude:search" content="Ілюстрований офіс агентів Sensoria на 50-му поверсі в Нью-Йорку з панорамним вікном на Центральний парк, кухнею з кавомашиною, обіднім столом, робочими місцями й лаунжем. Працівниця-помічниця Марта працює щогодини о :15, а між запусками ходить офісом: п'є каву й воду, обідає, читає, сидить у телефоні. Нижче — її картка й завдання зі значками стану.">
+<meta name="claude:search" content="Ілюстрований офіс агентів Sensoria на 50-му поверсі в Нью-Йорку з панорамним вікном на Центральний парк, кухнею з кавомашиною, обіднім столом, робочими місцями й лаунжем. Помічниця сайту Марта працює щогодини о :15, таргетологиня Meta Ads Ліна — коли власниця дає задачу. Між роботою кожна сама по собі ходить офісом: кава, вода, обід, книжка, телефон. Нижче — картки працівниць і їхні завдання зі значками стану.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: теплий, трохи іронічний пульт власниці — як заглянути в офіс крізь скляні двері.
@@ -42,6 +42,7 @@ dt{color:var(--mute)}dd{margin:0}
 .upd{font-size:13px;color:var(--mute)}
 .st{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font:800 13px/1 Manrope,system-ui,sans-serif;font-style:normal;color:#fff;flex:none}
 .st.ok{background:#e3f7ea}.st.ok::after{content:"";width:8px;height:8px;border-radius:50%;background:#16a34a}
+.st.idle{background:light-dark(#ecebf3,#2a3157)}.st.idle::after{content:"";width:8px;height:8px;border-radius:50%;border:2px solid #9aa1c0}
 .st.wait{background:#ea8a0c}.st.bad{background:#dc2626}
 .tasks{display:grid;gap:10px}
 .task{border:1px solid var(--line);border-radius:16px;background:light-dark(#faf9ff,#1d2342);overflow:hidden}
@@ -71,16 +72,13 @@ dt{color:var(--mute)}dd{margin:0}
 <body>
 <div class="band">
   <h1>Офіс агентів Sensoria</h1>
-  <p class="lead">Нью-Йорк, 50-й поверх, вікна на Центральний парк. Тут працює помічниця сайту Марта. Щогодини о :15 за Києвом вона сідає за стіл і робить свої справи, а між запусками живе своїм офісним життям.</p>
+  <p class="lead">Нью-Йорк, 50-й поверх, вікна на Центральний парк. Тут працюють помічниця сайту Марта й таргетологиня Ліна. Марта сідає за стіл щогодини о :15 за Києвом, Ліна — коли ви даєте їй задачу. Решту часу кожна живе своїм офісним життям.</p>
   <div class="scene">
-    <svg id="office" viewBox="0 0 1200 720" role="img" aria-label="Офіс на 50-му поверсі з видом на Центральний парк: кухня, обідній стіл, робочі місця, диван і книжкова полиця. Помічниця Марта ходить офісом.">
+    <svg id="office" viewBox="0 0 1200 720" role="img" aria-label="Офіс на 50-му поверсі з видом на Центральний парк: кухня, обідній стіл, два робочі місця, диван і книжкова полиця. Марта й Ліна ходять офісом, кожна сама по собі.">
       <defs>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="sk1" offset="0"/><stop id="sk2" offset="1"/></linearGradient>
         <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98a5e"/><stop offset="1" stop-color="#8f6440"/></linearGradient>
         <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
-        <linearGradient id="bb1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3d7f"/><stop offset="1" stop-color="#ffb000"/></linearGradient>
-        <linearGradient id="bb2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b6df0"/><stop offset="1" stop-color="#7c5cf0"/></linearGradient>
-        <linearGradient id="bb3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e0c6"/><stop offset="1" stop-color="#0077ff"/></linearGradient>
         <clipPath id="win"><rect x="30" y="28" width="1140" height="300" rx="6"/></clipPath>
         <pattern id="wins" width="14" height="16" patternUnits="userSpaceOnUse"><rect x="3" y="4" width="7" height="8" fill="var(--lit)"/></pattern>
       </defs>
@@ -99,11 +97,11 @@ dt{color:var(--mute)}dd{margin:0}
       <ellipse cx="200" cy="612" rx="150" ry="44" fill="#e6c7a1" opacity=".55"/>
       <ellipse cx="1010" cy="590" rx="170" ry="52" fill="#5b4ef0" opacity=".28"/>
       <g id="furniture"></g>
-      <g id="person"></g>
+      <g id="people"></g>
       <g id="front"></g>
-      <g id="bubble" opacity="0"><rect id="bbox" rx="14" height="34" fill="#fff" stroke="#12172b" stroke-opacity=".12"/><text id="btxt" font-size="15" font-weight="700" fill="#12172b"></text></g>
+      <g id="bubbles"></g>
     </svg>
-    <div class="strip"><span class="pill" id="pill"><i></i><span id="mode">—</span></span><span>Нью-Йорк <b id="ny">—</b></span><span>Київ <b id="kyiv">—</b></span><span id="next"></span></div>
+    <div class="strip"><span class="pill" id="pill-marta"><i></i><span id="mode-marta">—</span></span><span class="pill" id="pill-lina"><i></i><span id="mode-lina">—</span></span><span>Нью-Йорк <b id="ny">—</b></span><span>Київ <b id="kyiv">—</b></span><span id="next"></span></div>
   </div>
 </div>
 
@@ -125,10 +123,33 @@ dt{color:var(--mute)}dd{margin:0}
       </dl>
     </details>
     <div class="card">
-      <h3>Її завдання</h3>
+      <h3>Завдання Марти</h3>
       <span class="upd">Стан на <b>09.12.2026, 03:00</b> · оновлюється, коли попросите Claude</span>
-      <div class="tasks" id="tasks"></div>
+      <div class="tasks" id="tasks-marta"></div>
       <p class="note">Звіт за добу — щовечора о 20:00 в адмінці, на «Головній». На пошту приходить лише те, що чекає вашого рішення або зламалось.</p>
+    </div>
+
+    <details class="card profile">
+      <summary class="who">
+        <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M18 32q-3 20 2 25h32q5-5 2-25z" fill="#a3492b"/><path d="M14 72q2-16 22-16t22 16z" fill="#ef7b62"/><rect x="32" y="46" width="8" height="10" fill="#e9b48f"/><circle cx="36" cy="34" r="15" fill="#e9b48f"/><path d="M20 37q-1-19 16-19t16 19q-10-3-15-12q-6 9-17 12z" fill="#a3492b"/><g fill="none" stroke="#2b2f45" stroke-width="1.4"><circle cx="30" cy="36" r="4.6"/><circle cx="42" cy="36" r="4.6"/><path d="M34.6 36h2.8"/></g><ellipse cx="30" cy="36" rx="1.6" ry="2.1" fill="#2b2f45"/><ellipse cx="42" cy="36" rx="1.6" ry="2.1" fill="#2b2f45"/><circle cx="26" cy="42" r="2.4" fill="#f59a96" opacity=".5"/><circle cx="46" cy="42" r="2.4" fill="#f59a96" opacity=".5"/><path d="M32.5 42.5q3.5 3 7 0" stroke="#b5574f" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+        <div><h3>Ліна</h3><div class="role">Таргетологиня Meta Ads · 34 роки · з Києва, у Нью-Йорку п'ятий рік</div></div>
+        <span class="chev" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+      </summary>
+      <dl>
+        <dt>Зовнішність</dt><dd>Руде каре, круглі окуляри, кораловий светр, джинси й білі кеди.</dd>
+        <dt>Характер</dt><dd>Спокійна й прискіплива до цифр. Спершу показує, де зливається бюджет, потім пропонує один тест. Нічого не публікує й не чіпає бюджети без вашого слова.</dd>
+        <dt>Ролі</dt><dd>12 ролей в одній особі, по черзі: стратег, ціль, структура, бюджет, тестування, аудиторія, гео, відстеження, креатив, тексти, кнопка (CTA), перевірка (QA).</dd>
+        <dt>Кава</dt><dd>Матча без цукру. І вода з лимоном.</dd>
+        <dt>Обід</dt><dd>Рис із тофу й едамаме.</dd>
+        <dt>Після роботи</dt><dd>Гортає рілси «для дослідження», слухає подкасти про рекламу, дивиться, скільки бігунів у парку.</dd>
+        <dt>Графік</dt><dd>Працює, коли ви даєте задачу Claude. Без задачі — перерва.</dd>
+      </dl>
+    </details>
+    <div class="card">
+      <h3>Завдання Ліни</h3>
+      <span class="upd">Стан на <b>10.12.2026</b> · оновлюється, коли попросите Claude</span>
+      <div class="tasks" id="tasks-lina"></div>
+      <p class="note">Ліна лише читає кабінет і готує чернетки. Публікуєте, вмикаєте, зупиняєте й міняєте бюджети ви.</p>
     </div>
   </div>
 </div>
@@ -140,6 +161,9 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const tz=(z,o)=>new Intl.DateTimeFormat("uk-UA",Object.assign({timeZone:z},o)).format(new Date());
 const nyHour=()=>Number(new Intl.DateTimeFormat("en-GB",{timeZone:"America/New_York",hour:"2-digit",hour12:false}).format(new Date()));
 const kyivMin=()=>Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Kyiv",minute:"2-digit"}).format(new Date()));
+
+// Lina works only while a task from the owner is running. Claude sets this when she starts and back to "idle" when she is done.
+const RUNS={lina:{status:"idle",note:""}};
 
 // ── view on Central Park: time of day by New York ──
 function city(){
@@ -173,12 +197,18 @@ function city(){
 // planks
 $("planks").innerHTML=[400,436,476,522,574,632,698].map(y=>`<path d="M0 ${y}H1200"/>`).join("")+[...Array(16)].map((_,i)=>`<path d="M${i*80+((i%2)*40)} ${436+(i%6)*44}v40"/>`).join("");
 
+// planks
+$("planks").innerHTML=[400,436,476,522,574,632,698].map(y=>`<path d="M0 ${y}H1200"/>`).join("")+[...Array(16)].map((_,i)=>`<path d="M${i*80+((i%2)*40)} ${436+(i%6)*44}v40"/>`).join("");
+
 // ── furniture ──
-const desk=(x,label,mine)=>`
+const deco={
+  marta:x=>`<rect x="${x+52}" y="424" width="14" height="16" rx="3" fill="#fff"/><path d="M${x+66} 428q6 0 6 5t-6 5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="${x-70}" cy="428" r="12" fill="#3c9a5f"/><rect x="${x-76}" y="430" width="12" height="10" fill="#c96f3b"/>`,
+  lina:x=>`<rect x="${x+50}" y="426" width="13" height="14" rx="3" fill="#9fd08a"/><rect x="${x-84}" y="432" width="34" height="8" rx="1.5" fill="#ef7b62"/><rect x="${x-80}" y="428" width="26" height="5" rx="1" fill="#f4c27a"/><path d="M${x-44} 437l14-4" stroke="#2b2f45" stroke-width="2" stroke-linecap="round"/>`};
+const desk=(x,label,id)=>`
   <g><rect x="${x-95}" y="440" width="190" height="14" rx="4" fill="#f4efe6"/><rect x="${x-88}" y="454" width="8" height="62" fill="#3a3f58"/><rect x="${x+80}" y="454" width="8" height="62" fill="#3a3f58"/>
-  <rect x="${x-46}" y="372" width="92" height="58" rx="6" fill="#1e2340"/><rect x="${x-41}" y="377" width="82" height="48" rx="3" fill="${mine?"#141831":"#2a2f4d"}" id="${mine?"screen":""}"/>
+  <rect x="${x-46}" y="372" width="92" height="58" rx="6" fill="#1e2340"/><rect x="${x-41}" y="377" width="82" height="48" rx="3" fill="#141831" id="screen-${id}"/>
   <rect x="${x-6}" y="430" width="12" height="10" fill="#1e2340"/><rect x="${x-30}" y="436" width="60" height="5" rx="2" fill="#cfcbe0"/>
-  ${mine?`<rect x="${x+52}" y="424" width="14" height="16" rx="3" fill="#fff"/><path d="M${x+66} 428q6 0 6 5t-6 5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="${x-70}" cy="428" r="12" fill="#3c9a5f"/><rect x="${x-76}" y="430" width="12" height="10" fill="#c96f3b"/>`:`<text x="${x}" y="406" text-anchor="middle" font-size="11" fill="#8d93c8">вільне місце</text>`}
+  ${deco[id](x)}
   <text x="${x}" y="476" text-anchor="middle" font-size="12" font-weight="700" fill="#5a3a22" opacity=".8">${label}</text></g>`;
 const chair=(x,y,flip)=>`<g transform="translate(${x},${y})${flip?" scale(-1,1)":""}"><rect x="-20" y="-58" width="40" height="40" rx="12" fill="#3b6df0"/><rect x="-24" y="-20" width="48" height="12" rx="6" fill="#4a3fc9"/><rect x="-3" y="-8" width="6" height="22" fill="#2b2f45"/><path d="M-20 16h40" stroke="#2b2f45" stroke-width="5" stroke-linecap="round"/></g>`;
 $("furniture").innerHTML=`
@@ -197,143 +227,193 @@ $("furniture").innerHTML=`
   <g id="bowl" opacity="0"><ellipse cx="176" cy="576" rx="16" ry="6" fill="#fff"/><path d="M162 574q14 10 28 0" fill="#ff8a65"/><circle cx="172" cy="573" r="3" fill="#7cc36b"/></g>
   <circle cx="232" cy="574" r="9" fill="#7cc36b"/><rect x="228" y="574" width="8" height="10" fill="#c96f3b"/>
   <!-- desks -->
-  ${desk(540,"МАРТА",true)}${desk(770,"",false)}
-  ${chair(770,560)}
+  ${desk(540,"МАРТА","marta")}${desk(770,"ЛІНА","lina")}
   <!-- plant -->
   <g transform="translate(870,470)"><rect x="-16" y="-24" width="32" height="26" rx="4" fill="#c96f3b"/><path d="M0-24c-26-20-30-58-4-78 6 24 30 46 4 78zM0-24c20-12 38-34 26-60-14 14-30 30-26 60z" fill="#3c9a5f"/></g>
   <!-- bookshelf -->
-  <rect x="1088" y="188" width="86" height="280" rx="6" fill="#6e4a2c"/>${[0,1,2,3].map(i=>`<rect x="1094" y="${200+i*66}" width="74" height="56" fill="#5a3a22"/>${[0,1,2,3,4].map(j=>`<rect x="${1098+j*13}" y="${214+i*66}" width="10" height="${38+((i+j)%3)*4}" y2="0" fill="${["#3b6df0","#ff7a59","#f4c27a","#7c5cf0","#3c9a5f"][(i+j)%5]}" transform="translate(0,${-((i+j)%3)*4})"/>`).join("")}`).join("")}
+  <rect x="1088" y="188" width="86" height="280" rx="6" fill="#6e4a2c"/>${[0,1,2,3].map(i=>`<rect x="1094" y="${200+i*66}" width="74" height="56" fill="#5a3a22"/>${[0,1,2,3,4].map(j=>`<rect x="${1098+j*13}" y="${214+i*66}" width="10" height="${38+((i+j)%3)*4}" fill="${["#3b6df0","#ff7a59","#f4c27a","#7c5cf0","#3c9a5f"][(i+j)%5]}" transform="translate(0,${-((i+j)%3)*4})"/>`).join("")}`).join("")}
   <!-- sofa -->
   <rect x="900" y="520" width="200" height="66" rx="22" fill="#7c5cf0"/><rect x="890" y="556" width="220" height="50" rx="18" fill="#6a4be0"/><rect x="884" y="538" width="30" height="70" rx="14" fill="#5b3fd6"/><rect x="1086" y="538" width="30" height="70" rx="14" fill="#5b3fd6"/>
   <rect x="930" y="532" width="44" height="30" rx="10" fill="#f4c27a"/>
   <!-- floor lamp -->
   <g transform="translate(1140,610)"><rect x="-2" y="-170" width="4" height="170" fill="#2b2f45"/><path d="M-26-170h52l-12-30h-28z" fill="#ffe7a8"/><ellipse cx="0" cy="0" rx="18" ry="5" fill="#2b2f45"/></g>`;
-// the helper's own chair goes in front of him when he sits
-$("front").innerHTML=`<g id="mychair">${chair(540,560)}</g>`;
+// desk chairs stand in front of whoever sits at the desk
+$("front").innerHTML=chair(540,560)+chair(770,560);
 
-// ── Marta ──
-const P={x:540,y:548,pose:"sit",back:true,prop:null,walking:false,dir:1,dist:0};
-const HAIR="#5a3825",SKIN="#f3cba8",TOP="#3fa79b",PANTS="#34395f";
-function drawPerson(now=performance.now()){
+// ── the workers ──
+// owner's rules: all workers are women; calm walking; break activities only outside work;
+// workers never talk to each other — each spends her break alone, and two never take the same spot
+const SPOTS={coffee:[170,480],cooler:[300,486],table:[140,628],window:[420,480],window2:[880,480],sofa:[990,580],shelf:[1050,500]};
+const AISLE=492;
+const WORKERS=[
+  {id:"marta",name:"Марта",desk:[540,548],
+   look:{hair:"#5a3825",skin:"#f3cba8",top:"#3fa79b",pants:"#34395f",shoe:"#f4efe6",style:"bun"},
+   working:()=>{const m=kyivMin();return m>=15&&m<20},workSay:()=>"Перевіряю анкети, матеріали й сайт",
+   acts:[
+    {to:"coffee",pose:"stand",prop:"cup",say:"Лате на вівсяному",sec:80},
+    {to:"window",pose:"stand",prop:"cup",back:true,say:"Парк сьогодні гарний",sec:110},
+    {to:"cooler",pose:"stand",prop:"glass",say:"Ще склянка води",sec:60},
+    {to:"table",pose:"sit",prop:null,bowl:true,say:"Обід: салат з кіноа",sec:150},
+    {to:"sofa",pose:"sit",prop:"phone",say:"Нові фото Корички",sec:120},
+    {to:"shelf",pose:"stand",prop:null,back:true,say:"Що б почитати…",sec:45},
+    {to:"sofa",pose:"sit",prop:"book",say:"Ще один розділ",sec:180},
+    {to:"cooler",pose:"stand",prop:"glass",say:"Вода — це важливо",sec:50}]},
+  {id:"lina",name:"Ліна",desk:[770,548],
+   look:{hair:"#a3492b",skin:"#e9b48f",top:"#ef7b62",pants:"#3d5a8a",shoe:"#ffffff",style:"bob",glasses:true},
+   working:()=>RUNS.lina.status==="working",workSay:()=>RUNS.lina.note||"Дивлюся кабінет Meta Ads",
+   acts:[
+    {to:"window2",pose:"stand",prop:"cup",back:true,say:"Скільки бігунів у парку",sec:100},
+    {to:"coffee",pose:"stand",prop:"cup",say:"Матча без цукру",sec:70},
+    {to:"sofa",pose:"sit",prop:"phone",say:"Рілси — для дослідження",sec:130},
+    {to:"cooler",pose:"stand",prop:"glass",say:"Вода з лимоном",sec:55},
+    {to:"table",pose:"sit",prop:null,bowl:true,say:"Обід: рис із тофу",sec:140},
+    {to:"shelf",pose:"stand",prop:null,back:true,say:"Щось про рекламу…",sec:50},
+    {to:"sofa",pose:"sit",prop:"phone",say:"Подкаст про рекламу",sec:160},
+    {to:"window2",pose:"stand",prop:"glass",back:true,say:"Небо над парком",sec:80}]},
+];
+WORKERS.forEach((W,k)=>{
+  W.P=k===0?{x:540,y:548,pose:"sit",back:true,prop:null,walking:false,dir:1,dist:0}:{x:880,y:480,pose:"stand",back:true,prop:null,walking:false,dir:-1,dist:0};
+  W.route=[];W.act=null;W.until=0;W.sayUntil=0;W.i=Math.floor(Math.random()*W.acts.length);
+  $("people").insertAdjacentHTML("beforeend",`<g id="p-${W.id}"></g>`);
+  $("bubbles").insertAdjacentHTML("beforeend",`<g id="b-${W.id}" opacity="0"><rect rx="14" height="34" fill="#fff" stroke="#12172b" stroke-opacity=".12"/><text font-size="15" font-weight="700" fill="#12172b"></text></g>`);
+  W.g=$("p-"+W.id);W.b=$("b-"+W.id);
+});
+
+function drawPerson(W,now=performance.now()){
+  const P=W.P,L=W.look;
   const s=1.1+(P.y-430)/220*.3, sit=P.pose==="sit";
   // steps follow the distance walked: one stride ≈ 22 px, so the feet never slide
   const ph=P.dist/22*Math.PI, sw=P.walking&&!reduce?Math.sin(ph):0, ang=sw*18;
   const bob=P.walking&&!reduce?-Math.abs(Math.cos(ph))*1.6:0;
-  const blink=!P.back&&(now%4200)<140;
-  const legs=sit?`<rect x="-11" y="-24" width="9" height="22" rx="4" fill="${PANTS}"/><rect x="2" y="-24" width="9" height="22" rx="4" fill="${PANTS}"/><rect x="-13" y="-5" width="12" height="6" rx="3" fill="#f4efe6"/><rect x="1" y="-5" width="12" height="6" rx="3" fill="#f4efe6"/>`
-    :`<g transform="rotate(${ang.toFixed(1)} -5.5 -42)"><rect x="-10" y="-44" width="9" height="42" rx="4" fill="${PANTS}"/><rect x="-12" y="-5" width="13" height="6" rx="3" fill="#f4efe6"/></g><g transform="rotate(${(-ang).toFixed(1)} 5.5 -42)"><rect x="1" y="-44" width="9" height="42" rx="4" fill="${PANTS}"/><rect x="-1" y="-5" width="13" height="6" rx="3" fill="#f4efe6"/></g>`;
-  const props={cup:`<rect x="13" y="-74" width="11" height="10" rx="2.5" fill="#fff"/><path class="${reduce?"":"steam"}" d="M17-78q-3-4 0-8" stroke="#fff" stroke-width="1.6" fill="none"/>`,
-    glass:`<rect x="13" y="-76" width="9" height="12" rx="1.5" fill="#8fd3ff" opacity=".9"/>`,
+  const blink=!P.back&&((now+(W.id==="lina"?2100:0))%4200)<140;
+  const legs=sit?`<rect x="-11" y="-24" width="9" height="22" rx="4" fill="${L.pants}"/><rect x="2" y="-24" width="9" height="22" rx="4" fill="${L.pants}"/><rect x="-13" y="-5" width="12" height="6" rx="3" fill="${L.shoe}"/><rect x="1" y="-5" width="12" height="6" rx="3" fill="${L.shoe}"/>`
+    :`<g transform="rotate(${ang.toFixed(1)} -5.5 -42)"><rect x="-10" y="-44" width="9" height="42" rx="4" fill="${L.pants}"/><rect x="-12" y="-5" width="13" height="6" rx="3" fill="${L.shoe}"/></g><g transform="rotate(${(-ang).toFixed(1)} 5.5 -42)"><rect x="1" y="-44" width="9" height="42" rx="4" fill="${L.pants}"/><rect x="-1" y="-5" width="13" height="6" rx="3" fill="${L.shoe}"/></g>`;
+  const props={cup:`<rect x="13" y="-74" width="11" height="10" rx="2.5" fill="${W.id==="lina"?"#9fd08a":"#fff"}"/><path class="${reduce?"":"steam"}" d="M17-78q-3-4 0-8" stroke="#fff" stroke-width="1.6" fill="none"/>`,
+    glass:`<rect x="13" y="-76" width="9" height="12" rx="1.5" fill="#8fd3ff" opacity=".9"/>${W.id==="lina"?`<circle cx="17.5" cy="-72" r="2.2" fill="#f7e36b"/>`:""}`,
     phone:`<rect x="9" y="-80" width="10" height="16" rx="2" fill="#12172b"/><rect x="10.5" y="-78" width="7" height="12" rx="1" fill="#9db4ff"/>`,
     book:`<rect x="-12" y="-80" width="24" height="16" rx="1.5" fill="#c0573b"/><rect x="-1" y="-80" width="2" height="16" fill="#8e3a26"/>`};
-  const lift=sit?22:0;
-  const arms=P.back?`<rect x="-19" y="-86" width="7" height="26" rx="3.5" fill="${TOP}"/><rect x="12" y="-86" width="7" height="26" rx="3.5" fill="${TOP}"/>`
-    :P.prop==="book"?`<path d="M-15-84q-6 10 4 16M15-84q6 10-4 16" stroke="${TOP}" stroke-width="7" stroke-linecap="round" fill="none"/>`
-    :P.prop?`<rect x="-19" y="-86" width="7" height="30" rx="3.5" fill="${TOP}"/><path d="M15-84q8 8 3 14" stroke="${TOP}" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="-15.5" cy="-55" r="3.5" fill="${SKIN}"/>`
-    :`<g transform="rotate(${(-ang*.7).toFixed(1)} -15.5 -84)"><rect x="-19" y="-86" width="7" height="30" rx="3.5" fill="${TOP}"/><circle cx="-15.5" cy="-55" r="3.5" fill="${SKIN}"/></g><g transform="rotate(${(ang*.7).toFixed(1)} 15.5 -84)"><rect x="12" y="-86" width="7" height="30" rx="3.5" fill="${TOP}"/><circle cx="15.5" cy="-55" r="3.5" fill="${SKIN}"/></g>`;
-  const face=P.back?`<circle cx="0" cy="-106" r="16" fill="${HAIR}"/><path d="M-15-104q-2 20 6 26h18q8-6 6-26z" fill="${HAIR}"/><circle cx="0" cy="-124" r="7" fill="${HAIR}"/>`
-    :`<path d="M-17-106q-2 24 5 30h24q7-6 5-30z" fill="${HAIR}"/>
-      <rect x="-4" y="-92" width="8" height="8" fill="${SKIN}"/>
-      <circle cx="0" cy="-106" r="15" fill="${SKIN}"/>
-      <path d="M-16-104q-1-18 16-18t16 18q-6-9-16-9q-6 0-9 4q-3-2-7 5z" fill="${HAIR}"/>
-      <circle cx="0" cy="-124" r="7" fill="${HAIR}"/>
-      ${blink?`<path d="M-8-104h4M4-104h4" stroke="#2b2f45" stroke-width="1.6" stroke-linecap="round"/>`:`<ellipse cx="-6" cy="-104" rx="1.8" ry="2.3" fill="#2b2f45"/><ellipse cx="6" cy="-104" rx="1.8" ry="2.3" fill="#2b2f45"/>`}
+  const lift=sit?22:0, T=L.top, H=L.hair, S=L.skin;
+  const arms=P.back?`<rect x="-19" y="-86" width="7" height="26" rx="3.5" fill="${T}"/><rect x="12" y="-86" width="7" height="26" rx="3.5" fill="${T}"/>`
+    :P.prop==="book"?`<path d="M-15-84q-6 10 4 16M15-84q6 10-4 16" stroke="${T}" stroke-width="7" stroke-linecap="round" fill="none"/>`
+    :P.prop?`<rect x="-19" y="-86" width="7" height="30" rx="3.5" fill="${T}"/><path d="M15-84q8 8 3 14" stroke="${T}" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="-15.5" cy="-55" r="3.5" fill="${S}"/>`
+    :`<g transform="rotate(${(-ang*.7).toFixed(1)} -15.5 -84)"><rect x="-19" y="-86" width="7" height="30" rx="3.5" fill="${T}"/><circle cx="-15.5" cy="-55" r="3.5" fill="${S}"/></g><g transform="rotate(${(ang*.7).toFixed(1)} 15.5 -84)"><rect x="12" y="-86" width="7" height="30" rx="3.5" fill="${T}"/><circle cx="15.5" cy="-55" r="3.5" fill="${S}"/></g>`;
+  const bun=L.style==="bun";
+  const eyes=blink?`<path d="M-8-104h4M4-104h4" stroke="#2b2f45" stroke-width="1.6" stroke-linecap="round"/>`:`<ellipse cx="-6" cy="-104" rx="1.8" ry="2.3" fill="#2b2f45"/><ellipse cx="6" cy="-104" rx="1.8" ry="2.3" fill="#2b2f45"/>`;
+  const face=P.back
+    ?(bun?`<circle cx="0" cy="-106" r="16" fill="${H}"/><path d="M-15-104q-2 20 6 26h18q8-6 6-26z" fill="${H}"/><circle cx="0" cy="-124" r="7" fill="${H}"/>`
+         :`<circle cx="0" cy="-106" r="16.5" fill="${H}"/><path d="M-18-108q-3 20 2 25h32q5-5 2-25z" fill="${H}"/>`)
+    :`${bun?`<path d="M-17-106q-2 24 5 30h24q7-6 5-30z" fill="${H}"/>`:`<path d="M-18-108q-3 20 2 25h32q5-5 2-25z" fill="${H}"/>`}
+      <rect x="-4" y="-92" width="8" height="8" fill="${S}"/>
+      <circle cx="0" cy="-106" r="15" fill="${S}"/>
+      ${bun?`<path d="M-16-104q-1-18 16-18t16 18q-6-9-16-9q-6 0-9 4q-3-2-7 5z" fill="${H}"/><circle cx="0" cy="-124" r="7" fill="${H}"/>`
+           :`<path d="M-16-103q-1-19 16-19t16 19q-10-3-15-12q-6 9-17 12z" fill="${H}"/>`}
+      ${eyes}
+      ${L.glasses?`<g fill="none" stroke="#2b2f45" stroke-width="1.3"><circle cx="-6" cy="-104" r="4.6"/><circle cx="6" cy="-104" r="4.6"/><path d="M-1.4-104h2.8"/></g>`:""}
       <circle cx="-9.5" cy="-99" r="2.6" fill="#f59a96" opacity=".55"/><circle cx="9.5" cy="-99" r="2.6" fill="#f59a96" opacity=".55"/>
       <path d="M-3.5-98.5q3.5 3 7 0" stroke="#b5574f" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
-  $("person").innerHTML=`<g transform="translate(${P.x.toFixed(1)},${P.y.toFixed(1)}) scale(${(s*(P.back?1:P.dir)).toFixed(3)},${s.toFixed(3)})" >
+  W.g.innerHTML=`<g transform="translate(${P.x.toFixed(1)},${P.y.toFixed(1)}) scale(${(s*(P.back?1:P.dir)).toFixed(3)},${s.toFixed(3)})" >
     <ellipse cx="0" cy="0" rx="17" ry="4.5" fill="#000" opacity=".2"/>
     ${legs}
     <g transform="translate(0,${lift+bob})">
-      <path d="M-15-38v-44q0-10 15-10t15 10v44q0 4-4 4h-22q-4 0-4-4z" fill="${TOP}"/><rect x="-14" y="-44" width="28" height="4" rx="2" fill="#000" opacity=".08"/><path d="M-6-92q6 6 12 0" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none"/>
+      <path d="M-15-38v-44q0-10 15-10t15 10v44q0 4-4 4h-22q-4 0-4-4z" fill="${T}"/><rect x="-14" y="-44" width="28" height="4" rx="2" fill="#000" opacity=".08"/><path d="M-6-92q6 6 12 0" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none"/>
       ${arms}${!P.back&&P.prop?props[P.prop]:""}${face}
     </g></g>`;
 }
-function say(t){
-  const b=$("bubble");if(!t){b.setAttribute("opacity","0");return}
-  $("btxt").textContent=t;const w=Math.max(90,t.length*8.2+28);const x=Math.min(1190-w,Math.max(10,P.x-w/2)),y=P.y-200;
-  $("bbox").setAttribute("x",x);$("bbox").setAttribute("y",y);$("bbox").setAttribute("width",w);
-  $("btxt").setAttribute("x",x+14);$("btxt").setAttribute("y",y+22);b.setAttribute("opacity","1");
+function say(W,t){
+  const b=W.b,[r,tx]=b.children;if(!t){b.setAttribute("opacity","0");return}
+  tx.textContent=t;const w=Math.max(90,t.length*8.2+28);const x=Math.min(1190-w,Math.max(10,W.P.x-w/2)),y=W.P.y-200;
+  r.setAttribute("x",x);r.setAttribute("y",y);r.setAttribute("width",w);
+  tx.setAttribute("x",x+14);tx.setAttribute("y",y+22);b.setAttribute("opacity","1");
 }
 // she walks along the aisle in front of the desks, never through furniture
-const AISLE=492;
-const SPOTS={desk:[540,548],coffee:[170,480],cooler:[300,486],table:[140,628],window:[420,480],sofa:[990,580],shelf:[1050,500],free:[770,520]};
-// owner's rule: workers never talk to each other — each spends her break alone (no chat or "meet a colleague" activities)
-const ACTS=[
-  {to:"coffee",pose:"stand",prop:"cup",say:"Лате на вівсяному",sec:80},
-  {to:"window",pose:"stand",prop:"cup",back:true,say:"Парк сьогодні гарний",sec:110},
-  {to:"cooler",pose:"stand",prop:"glass",say:"Ще склянка води",sec:60},
-  {to:"table",pose:"sit",prop:null,bowl:true,say:"Обід: салат з кіноа",sec:150},
-  {to:"sofa",pose:"sit",prop:"phone",say:"Нові фото Корички",sec:120},
-  {to:"shelf",pose:"stand",prop:null,back:true,say:"Що б почитати…",sec:45},
-  {to:"sofa",pose:"sit",prop:"book",say:"Ще один розділ",sec:180},
-  {to:"cooler",pose:"stand",prop:"glass",say:"Вода — це важливо",sec:50},
-];
-let route=[],act=null,until=0,sayUntil=0,last=performance.now(),i=Math.floor(Math.random()*ACTS.length);
-const working=()=>{const m=kyivMin();return m>=15&&m<20};
-function go(spot){
-  const [tx,ty]=SPOTS[spot];route=[];
-  if(Math.abs(P.y-AISLE)>4&&Math.abs(P.x-tx)>4)route.push([P.x,AISLE]);
-  if(Math.abs(P.x-tx)>4)route.push([tx,AISLE]);
-  route.push([tx,ty]);
+function go(W,[tx,ty]){
+  const P=W.P;W.route=[];
+  if(Math.abs(P.y-AISLE)>4&&Math.abs(P.x-tx)>4)W.route.push([P.x,AISLE]);
+  if(Math.abs(P.x-tx)>4)W.route.push([tx,AISLE]);
+  W.route.push([tx,ty]);
 }
-function pick(now){
-  act=working()?{to:"desk",pose:"sit",back:true,say:"Перевіряю анкети, матеріали й сайт",work:true}:ACTS[i++%ACTS.length];
-  if(!act.work&&act.to==="desk")act=ACTS[i++%ACTS.length];
-  P.prop=act.to==="sofa"||act.to==="table"||act.to==="desk"?null:P.prop;
-  P.pose="stand";P.back=false;$("bowl").setAttribute("opacity","0");say("");go(act.to);
+const busy=(W,spot)=>WORKERS.some(o=>o!==W&&o.act&&o.act.to===spot);
+function pick(W){
+  if(W.working())W.act={to:"desk",pose:"sit",back:true,say:W.workSay(),work:true};
+  else{let a;for(let n=0;n<W.acts.length;n++){a=W.acts[W.i++%W.acts.length];if(!busy(W,a.to))break;}W.act=a;}
+  const P=W.P;P.prop=["sofa","table","desk"].includes(W.act.to)?null:P.prop;
+  P.pose="stand";P.back=false;W.seated=false;say(W,"");go(W,W.act.work?W.desk:SPOTS[W.act.to]);
 }
-function tick(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(!act)pick(now);
-  if(route.length){
-    const [tx,ty]=route[0],dx=tx-P.x,dy=ty-P.y,d=Math.hypot(dx,dy);
-    const v=reduce?1e4:(route.length===1?Math.min(62,18+d*1.4):62);
+function step(W,now,dt){
+  const P=W.P;
+  if(!W.act)pick(W);
+  if(W.route.length){
+    const [tx,ty]=W.route[0],dx=tx-P.x,dy=ty-P.y,d=Math.hypot(dx,dy);
+    const v=reduce?1e4:(W.route.length===1?Math.min(62,18+d*1.4):62);
     if(Math.abs(dx)>1)P.dir=dx<0?-1:1;
-    if(d<1.2){P.x=tx;P.y=ty;route.shift();
-      if(!route.length){P.walking=false;P.pose=act.pose;P.prop=act.prop||null;P.back=!!act.back;
-        if(act.bowl)$("bowl").setAttribute("opacity","1");say(act.say);sayUntil=now+7000;until=now+(act.work?6e4:act.sec*1000);}}
+    if(d<1.2){P.x=tx;P.y=ty;W.route.shift();
+      if(!W.route.length){const a=W.act;P.walking=false;P.pose=a.pose;P.prop=a.prop||null;P.back=!!a.back;W.seated=true;
+        say(W,a.say);W.sayUntil=now+7000;W.until=now+(a.work?6e4:a.sec*1000);}}
     else{const k=Math.min(1,v*dt/d);P.x+=dx*k;P.y+=dy*k;P.dist+=d*k;P.walking=true;}
   }else{
-    if(sayUntil&&now>sayUntil){say("");sayUntil=0;}
+    if(W.sayUntil&&now>W.sayUntil){say(W,"");W.sayUntil=0;}
     // she changes what she does only on a break; the work slot always wins
-    if((act.work&&!working())||(!act.work&&working())||(!act.work&&now>until))act=null;
+    const a=W.act,w=W.working();
+    if((a.work&&!w)||(!a.work&&w)||(!a.work&&now>W.until))W.act=null;
   }
   // the monitor is simply on while she works at it, and off otherwise
-  $("screen")?.setAttribute("fill",act&&act.work&&!route.length?"#5b82f2":"#141831");
-  drawPerson(now);
+  $("screen-"+W.id).setAttribute("fill",W.act&&W.act.work&&!W.route.length?"#5b82f2":"#141831");
+  drawPerson(W,now);
+}
+let last=performance.now();
+function tick(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  WORKERS.forEach(W=>step(W,now,dt));
+  $("bowl").setAttribute("opacity",WORKERS.some(W=>W.seated&&W.act&&W.act.bowl)?"1":"0");
+  // whoever is nearer the viewer is drawn on top
+  const order=[...WORKERS].sort((a,b)=>a.P.y-b.P.y);
+  if($("people").lastElementChild!==order[order.length-1].g)order.forEach(W=>$("people").appendChild(W.g));
   requestAnimationFrame(tick);
 }
 function clock(){
   $("ny").textContent=tz("America/New_York",{hour:"2-digit",minute:"2-digit"});
   $("kyiv").textContent=tz("Europe/Kyiv",{hour:"2-digit",minute:"2-digit"});
-  const w=working();$("pill").classList.toggle("on",w);
-  $("mode").textContent=w?"Марта працює":"Марта на перерві";
-  const m=kyivMin();$("next").textContent=w?"перерва з :20":`до роботи ${(75-m)%60||60} хв`;
+  const m=WORKERS[0].working(),l=WORKERS[1].working();
+  $("pill-marta").classList.toggle("on",m);$("mode-marta").textContent=m?"Марта працює":"Марта на перерві";
+  $("pill-lina").classList.toggle("on",l);$("mode-lina").textContent=l?"Ліна працює":"Ліна чекає на задачу";
+  const k=kyivMin();$("next").textContent=m?"Марта: перерва з :20":`Марта: до роботи ${(75-k)%60||60} хв`;
 }
-city();drawPerson();clock();setInterval(clock,20000);setInterval(city,600000);requestAnimationFrame(tick);
+city();WORKERS.forEach(W=>drawPerson(W));clock();setInterval(clock,20000);setInterval(city,600000);requestAnimationFrame(tick);
 }
 </script>
 <script>
 {
-const TASKS=[
+const TASKS={
+ marta:[
   {name:"Анкети авторів",st:"ok",state:"Нічого не чекає вашого рішення",
-   more:["Коли автор підписав договір, помічник перевіряє анкету: фах (психолог, психотерапевт, психіатр, психоаналітик), досвід від 1 року, описані освіта й план, без слів «ліки», «діагноз», «гарантую». Нікого не відхиляє.",
-         "Зараз режим перевірки: сам не схвалює, а пише вам, кого схвалив би. Якщо анкета чекає вас понад добу — нагадає один раз."]},
+   more:["Коли автор підписав договір, Марта перевіряє анкету: фах (психолог, психотерапевт, психіатр, психоаналітик), досвід від 1 року, описані освіта й план, без слів «ліки», «діагноз», «гарантую». Нікого не відхиляє.",
+         "Зараз режим перевірки: сама не схвалює, а пише вам, кого схвалив би. Якщо анкета чекає вас понад добу — нагадає один раз."]},
   {name:"Матеріали на модерації",st:"ok",state:"На модерації нічого немає",
-   more:["Шукає в тексті обіцянки результату, ліки й діагнози, «замість психолога», GAD-7 і PSS, кризові теми, емодзі. Якщо знайшов — пише вам, де саме. Рішення ваше.",
+   more:["Шукає в тексті обіцянки результату, ліки й діагнози, «замість психолога», GAD-7 і PSS, кризові теми, емодзі. Якщо знайшла — пише вам, де саме. Рішення ваше.",
          "Матеріал лежить на модерації понад добу — нагадає один раз."]},
   {name:"Сайт і автоматичні задачі",st:"ok",state:"Сайт відкривається, задачі проходять",
    more:["Щогодини відкриває головну, «Для авторів», анкету автора, тест і /crisis і перевіряє, що вантажиться скрипт сайту. Не відкривається дві години поспіль — лист вам.",
-         "Також стежить за автоматичними задачами: розсилка, видалення акаунтів, каси. Помилка — лист вам."]},
-];
-const ICON={ok:'<i class="st ok" aria-label="усе працює"></i>',wait:'<i class="st wait" aria-label="чекає вашого рішення">!</i>',bad:'<i class="st bad" aria-label="щось зламалось">!</i>'};
-document.getElementById("tasks").innerHTML=TASKS.map(t=>`
+         "Також стежить за автоматичними задачами: розсилка, видалення акаунтів, каси. Помилка — лист вам."]}],
+ lina:[
+  {name:"Підключення до рекламного кабінету",st:"wait",state:"Чекає на вас: підключити конектор Meta Ads",
+   more:["Claude → Customize → Connectors → «+» → Add custom connector. Назва — Meta Ads, адреса — https://mcp.facebook.com/ads. Далі Connect.",
+         "Вхід у Facebook і дозволи робите ви. Обирайте лише кабінет Sensoria. Для дій із записом лишіть у налаштуваннях конектора підтвердження. Конектори Meta зараз у відкритій беті, тож доступ є не в усіх."]},
+  {name:"Кампанія «Автори 2 · Ліди · грудень»",st:"idle",state:"Подивиться, коли підключите й попросите",
+   more:["Витрати, ліди й ціна ліда за кожним оголошенням і плейсментом. Порівнює з вашим правилом зупинки: 150 ₴ без лідів або лід дорожчий за 80 ₴.",
+         "Якщо правило спрацювало — скаже вам. Зупиняєте й міняєте бюджет ви."]},
+  {name:"Аудит за 30 днів і план тесту",st:"idle",state:"Почне, коли попросите",
+   more:["Кожна з 12 ролей пише 2–3 рядки: що працює, що зливає бюджет, що варто тестувати. Наприкінці — таблиця «проблема → дія → очікуваний ефект». Цифри лише з кабінету.",
+         "Потім один тест: кампанія → набір → оголошення, кожне поле з поясненням. Чернетку збирає лише після вашого «створюй». Публікуєте ви, після перевірки за чек-листом."]},
+  {name:"Правила юриста для реклами",st:"ok",state:"Діють у кожному аудиті й чернетці",
+   more:["Лише Україна. Без завантаження власних аудиторій. Без пікселя, поки немає банера cookie. Без облич і імен авторів до оферти 1.6. Покращення Advantage+ — вимкнені.",
+         "Формулювання: «Оплата один раз, без підписки»; тест — «короткий тест-орієнтир, не діагноз»; ніколи «психологічна допомога онлайн» чи «дешевше, ніж сесія у психолога»."]}]};
+const ICON={ok:'<i class="st ok" aria-label="усе працює"></i>',idle:'<i class="st idle" aria-label="чекає на задачу"></i>',wait:'<i class="st wait" aria-label="чекає вашого рішення">!</i>',bad:'<i class="st bad" aria-label="щось зламалось">!</i>'};
+for(const id in TASKS) document.getElementById("tasks-"+id).innerHTML=TASKS[id].map(t=>`
   <details class="task ${t.st}">
     <summary>${ICON[t.st]}<span><span class="tname">${t.name}</span><br><span class="tstate">${t.state}</span></span><span class="chev" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></summary>
     <div class="more">${t.more.map(x=>`<p>${x}</p>`).join("")}</div>
   </details>`).join("");
 }
-
 </script>
 </body>
 </html>

@@ -22,6 +22,9 @@ const card = "rounded-[26px] bg-white shadow-[0_10px_30px_-14px_rgba(60,60,140,0
 const fmtDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" }) : "");
 const fmtShort = (iso: string) => new Date(iso).toLocaleDateString("uk-UA", { day: "numeric", month: "short" });
 const PAGE = 8;
+// monobank's own form for connecting an author's FOP/TOV to Sensoria (from the bank, 10.12.2026): the author fills it,
+// confirms the push in the monobank app, and within 24 h appears in /api/merchant/split-receiver/list for the admin to link
+const MONO_CONNECT_FORM = "https://forms.gle/ySFWLMddjieBnip59";
 const TONE = { info: "bg-sky-50 text-sky-900 ring-sky-100", warn: "bg-amber-50 text-amber-900 ring-amber-100", danger: "bg-rose-50 text-rose-900 ring-rose-100" };
 
 type SaleFilter = "all" | "catalog" | "referral" | "refunds";
@@ -658,7 +661,7 @@ function MonoConnectCard() {
       {!loadFailed && conn && !editing && (
         <>
           {status === "active" && <div className="mt-4 rounded-2xl bg-emerald-50 px-4 py-3 text-[14px] text-emerald-900">Підключено: {conn.legalName} · код ••••{conn.ipnLast4}<div className="text-[13px] text-emerald-800/70">Ваша частка надходить на основний гривневий рахунок у monobank.</div></div>}
-          {status === "requested" && <div className="mt-4 rounded-2xl bg-amber-50 px-4 py-3 text-[14px] text-amber-900">На підключенні: {conn.legalName} · код ••••{conn.ipnLast4}<div className="text-[13px] text-amber-800/80">Ми надішлемо вам анкету банку. Після її заповнення банк підключає рахунок до 24 годин.</div></div>}
+          {status === "requested" && <div className="mt-4 rounded-2xl bg-amber-50 px-4 py-3 text-[14px] text-amber-900">На підключенні: {conn.legalName} · код ••••{conn.ipnLast4}<ol className="mt-2 list-decimal space-y-1 pl-5 text-[13px] text-amber-900/85"><li>Заповніть анкету monobank — дані ФОП або ТОВ ті самі, що ви надіслали тут.</li><li>Підтвердьте запит (пуш) у своєму застосунку monobank.</li><li>Банк підключає рахунок до 24 годин, потім ми вмикаємо прийом оплат і повідомимо вас.</li></ol><a href={MONO_CONNECT_FORM} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-[44px] items-center rounded-xl bg-gradient-to-r from-[#3b6df0] to-[#7c5cf0] px-4 text-[14px] font-semibold text-white">Відкрити анкету monobank</a></div>}
           {status === "disabled" && <div className="mt-4 rounded-2xl bg-rose-50 px-4 py-3 text-[14px] text-rose-900">Прийом оплат призупинено. Деталі — у сповіщеннях, або надішліть дані ще раз.</div>}
           {status === "none" && (
             <div className="mt-4 rounded-2xl bg-[#faf9ff] px-4 py-3 text-[14px] text-black/65">
@@ -666,7 +669,7 @@ function MonoConnectCard() {
               <ol className="mt-2 list-decimal space-y-1 pl-5 text-[13px] text-black/55">
                 <li>Відкрийте рахунок ФОП або ТОВ у monobank, якщо його ще немає.</li>
                 <li>Надішліть тут назву й код.</li>
-                <li>Заповніть анкету банку, яку ми надішлемо.</li>
+                <li>Заповніть анкету monobank і підтвердьте запит у застосунку monobank — посилання з’явиться тут.</li>
               </ol>
             </div>
           )}

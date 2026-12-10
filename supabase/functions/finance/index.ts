@@ -5,8 +5,9 @@
 //   - scripts/finance-handler.ts  (this file: loading state, calling finance_apply)
 // by `npm run build:finance`. Edit those two, not the output.
 //
-// Money is taken by monobank (split payments): see the "monobank" section below. Until MONO_TOKEN is set
-// and finance_settings.mode is 'live', payments are TEST: a test token from api.monobank.ua moves no real money.
+// Money is taken by monobank (split payments): see the "monobank" section below. Two tokens, never mixed (10.12.2026):
+// MONO_TOKEN is the TEST token (moves no real money), MONO_LIVE_TOKEN the live one. finance_settings.mode picks the
+// token for new payments; every later call about a payment (status, refund) uses the token of that payment's own mode.
 //
 // DEPLOY: Dashboard -> Edge Functions -> "finance" -> paste -> Deploy.
 // DEPLOY WITH `npm run deploy:finance` (= --no-verify-jwt): monobank webhooks and pg_cron come without a user JWT,
@@ -2389,7 +2390,7 @@ async function runJobs() {
   }
 
   // 5) monobank: payments whose webhook never came, then the daily statement check
-  if (Deno.env.get("MONO_TOKEN")) {
+  if (hasMonoToken("test") || hasMonoToken("live")) {
     try {
       res.mono = await monoCheckStuck();
     } catch (e) {
@@ -2459,7 +2460,7 @@ async function runJobs() {
   }
 
   // 7d) Sensoria's tariff, day by day: the statement's agentFee against the bank's one registry payment (Б2)
-  if (Deno.env.get("MONO_TOKEN")) {
+  if (hasMonoToken(await currentMonoMode())) {
     try {
       (res as Record<string, unknown>).tariffCheck = await reconcileTariffDays();
     } catch (e) {
@@ -2494,7 +2495,8 @@ async function monoCheckStuck() {
     .not("mono_invoice_id", "is", null).lte("updated_at", older).gte("created_at", newer).order("created_at").limit(50);
   for (const row of (rows ?? []) as MonoRow[]) {
     out.checked += 1;
-    const bank = await monoCall(`/api/merchant/invoice/status?invoiceId=${encodeURIComponent(row.mono_invoice_id!)}`);
+    if (!hasMonoToken(row.mode)) continue;
+    const bank = await monoCall(`/api/merchant/invoice/status?invoiceId=${encodeURIComponent(row.mono_invoice_id!)}`, undefined, row.mode);
     if (!bank) continue;
     const r = await applyMonoStatus(row, bank);
     if (r.applied && bank.status !== row.status) out.changed += 1;
@@ -2508,12 +2510,14 @@ async function monoReconcileStatement() {
   const out = { items: 0, fixed: 0, unknown: 0 };
   const to = Math.floor(Date.now() / 1000);
   const from = to - 2 * 86400;
-  const st = await monoCall(`/api/merchant/statement?from=${from}&to=${to}`);
+  // each merchant (test and live) has its own statement; a payment is looked up only among invoices of the same mode
+  for (const mode of (["test", "live"] as const).filter(hasMonoToken)) {
+  const st = await monoCall(`/api/merchant/statement?from=${from}&to=${to}`, undefined, mode);
   for (const it of (Array.isArray(st?.list) ? st.list : []) as Record<string, unknown>[]) {
     if (it.status !== "success") continue;
     out.items += 1;
     const invoiceId = String(it.invoiceId ?? "");
-    const { data: row } = await admin.from("mono_invoices").select("*").eq("mono_invoice_id", invoiceId).maybeSingle();
+    const { data: row } = await admin.from("mono_invoices").select("*").eq("mono_invoice_id", invoiceId).eq("mode", mode).maybeSingle();
     if (!row) {
       out.unknown += 1;
       const { data: seen } = await admin.from("finance_audit_log").select("id").eq("action", "mono_statement_unknown").eq("entity_id", invoiceId.slice(0, 120)).limit(1);
@@ -2527,8 +2531,9 @@ async function monoReconcileStatement() {
       continue;
     }
     if ((row as MonoRow).status === "success") continue;
-    const bank = await monoCall(`/api/merchant/invoice/status?invoiceId=${encodeURIComponent(invoiceId)}`);
+    const bank = await monoCall(`/api/merchant/invoice/status?invoiceId=${encodeURIComponent(invoiceId)}`, undefined, mode);
     if (bank && (await applyMonoStatus(row as MonoRow, bank)).applied) out.fixed += 1;
+  }
   }
   return out;
 }
@@ -2594,7 +2599,7 @@ async function reconcileTariffDays() {
   const today = kyivDay(nowIso());
   const to = Math.floor(Date.now() / 1000);
   const from = to - 10 * 86400;
-  const st = await monoCall(`/api/merchant/statement?from=${from}&to=${to}`);
+  const st = await monoCall(`/api/merchant/statement?from=${from}&to=${to}`, undefined, await currentMonoMode());
   const cutoff = await sameDayCutoff();
   const items: { date: string; agentFeeKop: number }[] = [];
   for (const it of (Array.isArray(st?.list) ? st.list : []) as Record<string, unknown>[]) {
@@ -2695,15 +2700,25 @@ async function authorOverview(authorId: string) {
 // The buyer pays on monobank's page; monobank splits the money between the author's and Sensoria's FOP.
 // A purchase and its ledger entries are created ONLY here, after a webhook with a valid signature
 // (or a status check against the bank) says `success`. The amount and the order are never taken from the browser.
-// Secrets: MONO_TOKEN (test token from api.monobank.ua first), SITE_URL (default https://sensoria.courses).
+// Secrets: MONO_TOKEN (the TEST token), MONO_LIVE_TOKEN (the live one), SITE_URL (default https://sensoria.courses).
 
 const MONO_API = "https://api.monobank.ua";
 const siteUrl = () => (Deno.env.get("SITE_URL") ?? "https://sensoria.courses").replace(/\/+$/, "");
 const allowedOrigins = () => [siteUrl(), "https://www.sensoria.courses", "http://localhost:5173", "http://127.0.0.1:5173"];
 
-async function monoCall(path: string, body?: unknown) {
-  const token = Deno.env.get("MONO_TOKEN");
-  if (!token) throw new FinanceError("payments_not_configured", "Оплату ще не підключено.");
+type MonoMode = "test" | "live";
+/** the token of one mode only: a test payment is never sent to the live merchant, nor a live one to the test merchant */
+const monoTokenOf = (mode: MonoMode) => (Deno.env.get(mode === "live" ? "MONO_LIVE_TOKEN" : "MONO_TOKEN") ?? "").trim();
+const hasMonoToken = (mode: MonoMode) => !!monoTokenOf(mode);
+/** the mode new payments are made in (finance_settings.mode); anything but 'live' is test */
+async function currentMonoMode(): Promise<MonoMode> {
+  const { data } = await admin.from("finance_settings").select("mode").eq("id", 1).maybeSingle();
+  return data?.mode === "live" ? "live" : "test";
+}
+
+async function monoCall(path: string, body: unknown, mode: MonoMode) {
+  const token = monoTokenOf(mode);
+  if (!token) throw new FinanceError("payments_not_configured", mode === "live" ? "Бойову оплату ще не підключено." : "Оплату ще не підключено.");
   const res = await fetch(`${MONO_API}${path}`, {
     method: body === undefined ? "GET" : "POST",
     headers: { "X-Token": token, "X-Cms": MONO_CMS_NAME, "X-Cms-Version": "1", "Content-Type": "application/json" },
@@ -2722,14 +2737,20 @@ async function monoCall(path: string, body?: unknown) {
   return data;
 }
 
-let cachedPubkey: string | null = null;
-async function monoPubkey(force = false): Promise<string> {
-  if (!cachedPubkey || force) cachedPubkey = (await monoCall("/api/merchant/pubkey"))?.key ?? null;
-  return cachedPubkey ?? "";
+const cachedPubkey: Record<MonoMode, string | null> = { test: null, live: null };
+async function monoPubkey(mode: MonoMode, force = false): Promise<string> {
+  if (!cachedPubkey[mode] || force) cachedPubkey[mode] = (await monoCall("/api/merchant/pubkey", undefined, mode))?.key ?? null;
+  return cachedPubkey[mode] ?? "";
 }
-async function verifyMonoWebhook(raw: string, sign: string | null): Promise<boolean> {
-  if (await verifyWebhookSignature(raw, sign, await monoPubkey())) return true;
-  return await verifyWebhookSignature(raw, sign, await monoPubkey(true)); // the bank may have rotated its key
+/** which merchant signed the webhook (live first), or null when the signature fits neither */
+async function verifyMonoWebhook(raw: string, sign: string | null): Promise<MonoMode | null> {
+  for (const mode of (["live", "test"] as const).filter(hasMonoToken)) {
+    try {
+      if (await verifyWebhookSignature(raw, sign, await monoPubkey(mode))) return mode;
+      if (await verifyWebhookSignature(raw, sign, await monoPubkey(mode, true))) return mode; // the bank may have rotated its key
+    } catch { /* this merchant's key is unavailable: try the other */ }
+  }
+  return null;
 }
 
 interface MonoRow {
@@ -2861,7 +2882,8 @@ async function monoCheckout(userId: string, payload: Record<string, unknown>, cl
   // a paid sale needs the author's FOP connected to the split. The test token requires a split too (monobank,
   // 18.11.2026: «'splitReceiverId' is required»): the author's linked receiver, or MONO_TEST_SPLIT_RECEIVER_ID for test payments
   const testReceiver = mode === "test" ? (Deno.env.get("MONO_TEST_SPLIT_RECEIVER_ID") ?? "").trim() : "";
-  const receiverId = (rcv?.status === "active" ? String(rcv.receiver_id ?? "") : "") || testReceiver;
+  // a real author's receiver exists only at the live merchant, so a test payment always goes to the test receiver
+  const receiverId = mode === "test" ? testReceiver : (rcv?.status === "active" ? String(rcv.receiver_id ?? "") : "");
   if (!receiverId) {
     throw new FinanceError("author_not_connected", mode === "test"
       ? "Тестова оплата: автора не прив’язано до отримувача monobank. Прив’яжіть його в адмінці «Фінанси» або додайте секрет MONO_TEST_SPLIT_RECEIVER_ID."
@@ -2908,7 +2930,7 @@ async function monoCheckout(userId: string, payload: Record<string, unknown>, cl
   if (pcErr && /seller_address|PGRST204|42703/i.test(`${pcErr.code} ${pcErr.message}`)) ({ error: pcErr } = await admin.from("purchase_consents").insert(pcRow));
   if (pcErr && !/does not exist|schema cache|PGRST205|42P01/i.test(`${pcErr.code} ${pcErr.message}`)) throw new Error(pcErr.message);
   try {
-    const inv = await monoCall("/api/merchant/invoice/create", body);
+    const inv = await monoCall("/api/merchant/invoice/create", body, mode);
     if (!inv?.invoiceId || !inv?.pageUrl) throw new FinanceError("mono_error", "Банк не повернув посилання на оплату.");
     await admin.from("mono_invoices").update({ mono_invoice_id: inv.invoiceId, page_url: inv.pageUrl, updated_at: nowIso() }).eq("id", ref);
     return { pageUrl: inv.pageUrl as string, ref };
@@ -3573,7 +3595,8 @@ async function applyMonoStatus(row: MonoRow, p: Record<string, unknown>): Promis
 
 async function handleMonoWebhook(req: Request): Promise<Response> {
   const raw = await req.text();
-  if (!(await verifyMonoWebhook(raw, req.headers.get("x-sign")))) return json({ error: "bad_signature" }, 403);
+  const signedBy = await verifyMonoWebhook(raw, req.headers.get("x-sign"));
+  if (!signedBy) return json({ error: "bad_signature" }, 403);
   let p: Record<string, unknown>;
   try { p = JSON.parse(raw); } catch { return json({ error: "bad_json" }, 400); }
   const invoiceId = String(p.invoiceId ?? "");
@@ -3583,6 +3606,8 @@ async function handleMonoWebhook(req: Request): Promise<Response> {
     if (row && invoiceId) await admin.from("mono_invoices").update({ mono_invoice_id: invoiceId }).eq("id", row.id);
   }
   if (!row) return json({ ok: true, ignored: "unknown_invoice" }); // not ours: answer 200 so the bank stops retrying
+  // a test merchant's webhook never changes a live payment, and the other way round
+  if ((row as MonoRow).mode !== signedBy) return json({ ok: true, ignored: "other_mode" });
   const out = await applyMonoStatus(row as MonoRow, p);
   return json({ ok: true, ...out });
 }
@@ -3593,7 +3618,7 @@ async function monoStatusFor(userId: string, ref: string) {
   if (!row) throw new FinanceError("no_invoice", "Оплату не знайдено.");
   let cur = row as MonoRow;
   if (["created", "processing", "hold"].includes(cur.status) && cur.mono_invoice_id) {
-    const bank = await monoCall(`/api/merchant/invoice/status?invoiceId=${encodeURIComponent(cur.mono_invoice_id)}`);
+    const bank = await monoCall(`/api/merchant/invoice/status?invoiceId=${encodeURIComponent(cur.mono_invoice_id)}`, undefined, cur.mode);
     if (bank) {
       await applyMonoStatus(cur, bank);
       cur = (await admin.from("mono_invoices").select("*").eq("id", ref).single()).data as MonoRow;
@@ -3685,12 +3710,12 @@ function lacksFunds(message: string): boolean {
 /** A full refund of a payment made through monobank goes back to the buyer's card first; only then the books change. */
 async function monoCancelIfNeeded(purchaseId: string, kind: RefundKind, requestKey: string) {
   if (kind === "chargeback") return; // the bank already took the money
-  const { data: inv } = await admin.from("mono_invoices").select("mono_invoice_id, status").eq("id", purchaseId).maybeSingle();
+  const { data: inv } = await admin.from("mono_invoices").select("mono_invoice_id, status, mode").eq("id", purchaseId).maybeSingle();
   if (!inv || inv.status !== "success" || !inv.mono_invoice_id) return; // not a monobank payment (e.g. a TEST confirmation)
   if (kind !== "full") throw new FinanceError("mono_partial_refund", "Часткове повернення через банк ще не підтримується: зверніться до розробника.");
   let res: Record<string, unknown> | null;
   try {
-    res = await monoCall("/api/merchant/invoice/cancel", { invoiceId: inv.mono_invoice_id, extRef: requestKey.slice(0, 60) });
+    res = await monoCall("/api/merchant/invoice/cancel", { invoiceId: inv.mono_invoice_id, extRef: requestKey.slice(0, 60) }, inv.mode === "live" ? "live" : "test");
   } catch (e) {
     // the bank answers with an error when a receiver's account lacks the money: the same as a refused refund
     // (monoCall reports the bank's refusal as FinanceError "mono_error")
@@ -4347,9 +4372,11 @@ Deno.serve(async (req) => {
       const byId = new Map<string, any>((profs ?? []).map((p: { id: string }) => [p.id, p]));
       let bank: Record<string, unknown>[] = [];
       let bankError: string | null = null;
-      if (Deno.env.get("MONO_TOKEN")) {
+      // real authors connect at the live merchant, also before the switch to live; without a live token — the test list
+      const listMode: MonoMode = hasMonoToken("live") ? "live" : "test";
+      if (hasMonoToken(listMode)) {
         try {
-          const res = await monoCall("/api/merchant/split-receiver/list");
+          const res = await monoCall("/api/merchant/split-receiver/list", undefined, listMode);
           bank = Array.isArray(res?.list) ? res.list : Array.isArray(res) ? res : [];
         } catch (e) {
           bankError = e instanceof Error ? e.message : String(e);

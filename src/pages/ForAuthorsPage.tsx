@@ -8,6 +8,9 @@ import { logCampaignEvent } from "../lib/campaign";
 // personal data) → three steps → questions → blue closing call with the same button. Light/dark bands give rhythm;
 // a solid white button only on blue, the gradient button only on light, so the main action always stands out. No author faces or reviews until offer 1.6 (lawyer, 03.12.2026).
 
+// under the hero title: the facts a psychologist checks first (the same as /for-authors FAQ and the profile)
+const HERO_FACTS = ["Без абонплати", "Ціну ставите ви", "Права лишаються за вами"];
+
 // one icon per line of AUDIENCE, in the same order
 const AUDIENCE_ICONS = ["brain", "comment", "heart", "image", "wind", "compass"] as const;
 const AUDIENCE = ["Психологи", "Психотерапевти", "Психосоматологи", "Арт- і тілесні терапевти", "Викладачі медитацій і дихальних практик", "Коучі"];
@@ -158,14 +161,23 @@ export default function ForAuthorsPage({ onApply }: { onApply: () => void }) {
           <div className="text-center lg:text-left">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/12 px-4 py-1.5 text-[13px] font-semibold text-white/90 ring-1 ring-white/20">
               <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#a8e8ff]" />
-              Відкрито набір перших авторів
+              Для психологів, терапевтів і коучів
             </span>
             <h1 className="mx-auto mt-6 max-w-[15ch] text-[38px] font-bold leading-[1.03] tracking-[-0.03em] sm:text-[56px] lg:mx-0 lg:text-[64px]">
               Ваш метод — у матеріалах, які клієнти проходять <span className="whitespace-nowrap text-[#bfe9ff]">між сесіями</span>
             </h1>
             <p className="mx-auto mt-6 max-w-[32em] text-[17px] leading-relaxed text-white/80 sm:text-[19px] lg:mx-0">
-              Створіть програму, гайд чи медитацію за своїм підходом — клієнти купують і проходять їх самі, у зручний для себе час. А нові люди знаходять ваші матеріали в каталозі Sensoria.
+              Створіть програму, гайд чи медитацію за своїм підходом — клієнти проходять їх самі, у зручний час. А нові люди знаходять вас у каталозі Sensoria.
             </p>
+            {/* the three answers a psychologist looks for first (owner's audit 12.12: most ad visitors left on this screen) */}
+            <ul className="mx-auto mt-6 flex max-w-[34em] flex-wrap justify-center gap-2 lg:mx-0 lg:justify-start">
+              {HERO_FACTS.map((f) => (
+                <li key={f} className="inline-flex items-center gap-2 rounded-full bg-white/12 px-3.5 py-2 text-[14px] font-semibold text-white ring-1 ring-white/20 sm:text-[15px]">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#bfe9ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                  {f}
+                </li>
+              ))}
+            </ul>
             <div ref={heroCtaRef} className="mt-9 flex flex-col items-center gap-3 lg:items-start">
               {mainButton()}
               <span className="text-[14px] font-medium text-white/75">Анкета — 3–4 хвилини. Реєстрація безкоштовна.</span>

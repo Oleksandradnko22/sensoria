@@ -20,7 +20,7 @@
 // ads_read + ads_management, set by the owner herself), META_AD_ACCOUNT_ID (act_…). Optional: META_API_VERSION.
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { renderBrandEmail, type EmailBlock } from "../_shared/brandEmail.ts";
-import { accountProblem, CAP_WARN, capShare, isPaidMeta, leadsFrom, money, placementName, rankByLeadPrice, stopVerdict, TIRED_FREQUENCY, type MetaAction } from "../_shared/metaWatchRules.ts";
+import { accountProblem, CAP_WARN, capShare, isPaidMeta, leadsFrom, money, parseBase, placementName, rankByLeadPrice, sinceRestart, stopVerdict, TIRED_FREQUENCY, type MetaAction } from "../_shared/metaWatchRules.ts";
 import { buildReportPdf, type ReportRow } from "../_shared/robotReportPdf.ts";
 import * as pdfLib from "npm:pdf-lib@1.17.1";
 import fontkit from "npm:@pdf-lib/fontkit@1.1.1";
@@ -236,13 +236,21 @@ Deno.serve(async (req) => {
         const active = await g<{ data: Campaign[] }>(`${account}/campaigns`, { fields: "id,name", effective_status: '["ACTIVE"]', limit: "50" });
         for (const c of active.data ?? []) {
           const ins = (await g<{ data: Insight[] }>(`${c.id}/insights`, { fields: "spend,actions", date_preset: "maximum" })).data?.[0];
-          const spend = Number(ins?.spend) || 0, leads = leadsFrom(ins?.actions);
+          const total = Number(ins?.spend) || 0, totalLeads = leadsFrom(ins?.actions);
+          // after an earlier pause the owner switched it on again: count only what came after that pause
+          // (pauses made before 11.12.2026 left no saved totals — then the last pause in her own log is the start)
+          let base = parseBase(await getState(admin, `lina_base_${c.id}`));
+          if (!base) {
+            const { data: last } = await admin.from("meta_watch_log").select("spend, leads").eq("kind", "pause").eq("campaign", c.name).order("at", { ascending: false }).limit(1).maybeSingle();
+            if (last) base = { spend: Number(last.spend) || 0, leads: Number(last.leads) || 0 };
+          }
+          const { spend, leads } = sinceRestart(total, totalLeads, base);
           const v = stopVerdict(spend, leads);
           result.checked++;
           await note(admin, { kind: "check", campaign: c.name, spend, leads });
           if (!v.stop) continue;
           // the rule is in hryvnias: in another currency Ліна only writes, she does not pause
-          const rows = [{ label: "Кампанія", value: c.name }, { label: "Витрачено за весь час", value: money(spend) }, { label: "Лідів", value: String(leads) }];
+          const rows = [{ label: "Кампанія", value: c.name }, { label: base ? "Витрачено після останнього увімкнення" : "Витрачено за весь час", value: money(spend) }, { label: "Лідів", value: String(leads) }];
           if (!autoPause || currency !== "UAH") {
             const key = `lina_warned_${c.id}`;
             if ((await getState(admin, key)) === kyivDate(new Date())) continue;
@@ -254,7 +262,8 @@ Deno.serve(async (req) => {
             await g(c.id, { status: "PAUSED" }, true);
             result.paused.push(c.name);
             await note(admin, { kind: "pause", campaign: c.name, spend, leads, note: v.reason });
-            await send(letter("Ліна поставила кампанію на паузу", `Кампанію «${c.name}» поставлено на паузу: ${v.reason}. Увімкнути знову можна в Ads Manager. Більше нічого не змінено.`, rows));
+            await setState(admin, `lina_base_${c.id}`, JSON.stringify({ spend: total, leads: totalLeads }));
+            await send(letter("Ліна поставила кампанію на паузу", `Кампанію «${c.name}» поставлено на паузу: ${v.reason}. Увімкнути знову можна в Ads Manager — тоді Ліна рахуватиме витрати й ліди з нуля. Більше нічого не змінено.`, rows));
           } catch (e) {
             await note(admin, { kind: "pause_failed", campaign: c.name, spend, leads, note: e instanceof Error ? e.message : String(e) });
             const key = `lina_pause_failed_${c.id}`;

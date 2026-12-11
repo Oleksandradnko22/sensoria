@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { accountProblem, capShare, isPaidMeta, leadsFrom, placementName, rankByLeadPrice, stopVerdict } from "../../supabase/functions/_shared/metaWatchRules.ts";
+import { accountProblem, capShare, isPaidMeta, leadsFrom, parseBase, placementName, rankByLeadPrice, sinceRestart, stopVerdict } from "../../supabase/functions/_shared/metaWatchRules.ts";
 
 test("lead counts: the same leads under several names are not added up", () => {
   assert.equal(leadsFrom([{ action_type: "link_click", value: "40" }, { action_type: "lead", value: "3" }, { action_type: "onsite_conversion.lead_grouped", value: "3" }]), 3);
@@ -55,4 +55,14 @@ test("placement names and paid Meta tags", () => {
   assert.equal(isPaidMeta("instagram", "ads"), true);
   assert.equal(isPaidMeta("ig", "social"), false);
   assert.equal(isPaidMeta("qa", "check"), false);
+});
+
+test("after the owner switches a paused campaign on again, only the new spend and leads are judged", () => {
+  const base = parseBase(JSON.stringify({ spend: 305.28, leads: 2 }));
+  const now = sinceRestart(320, 2, base);
+  assert.deepEqual(now, { spend: 14.72, leads: 0 });
+  assert.equal(stopVerdict(now.spend, now.leads).stop, false);
+  assert.deepEqual(sinceRestart(500, 4, null), { spend: 500, leads: 4 });
+  assert.equal(parseBase("not json"), null);
+  assert.equal(parseBase(null), null);
 });

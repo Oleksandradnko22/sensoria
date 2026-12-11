@@ -27,6 +27,18 @@ export function stopVerdict(spend: number, leads: number): Verdict {
   return { stop: false, reason: "", leadPrice };
 }
 
+// After Ліна paused a campaign and the owner switched it on again, the old numbers must not stop it again at once:
+// at the pause she saves the campaign's totals, and from then on only what came after them is judged.
+export type Base = { spend: number; leads: number };
+export function parseBase(raw: string | null | undefined): Base | null {
+  if (!raw) return null;
+  try { const b = JSON.parse(raw); return { spend: Number(b.spend) || 0, leads: Number(b.leads) || 0 }; } catch { return null; }
+}
+export function sinceRestart(spend: number, leads: number, base: Base | null): Base {
+  if (!base) return { spend, leads };
+  return { spend: Math.max(0, Math.round((spend - base.spend) * 100) / 100), leads: Math.max(0, leads - base.leads) };
+}
+
 export const money = (x: number) => `${(Math.round(x * 100) / 100).toLocaleString("uk-UA", { maximumFractionDigits: 2 })} ₴`;
 
 // ── urgent: the ad account itself (account_status from the Graph API) ──

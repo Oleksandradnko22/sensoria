@@ -1334,7 +1334,8 @@ if (page === "articles" || page === "article") {
 if (page === "for-authors") {
   return (
     <div key={page} className="page-transition">
-      <div className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-[#1e3a8a] via-[#2563eb] to-[#8b5cf6] text-white">
+      {/* the page paints its own bands (blue hero, light content, dark showcase), so the wrapper is the light one */}
+      <div className="relative min-h-screen overflow-x-hidden bg-[#f6f5fc] text-[#12172b]">
         <PrelaunchHeader />
         <ForAuthorsPage onApply={() => { setPage("author-apply"); window.scrollTo(0, 0); }} />
       </div>

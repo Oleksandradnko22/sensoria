@@ -20,9 +20,12 @@ test("150 ₴ without leads stops", () => {
   assert.match(v.reason, /без жодного ліда/);
 });
 
-test("a lead dearer than 80 ₴ stops, 80 ₴ or cheaper keeps going", () => {
-  assert.equal(stopVerdict(170, 2).stop, true);
-  assert.equal(stopVerdict(160, 2).stop, false);
+test("the lead price is judged only after 300 ₴: dearer than 80 ₴ stops, 80 ₴ or cheaper keeps going", () => {
+  assert.equal(stopVerdict(159, 1).stop, false);
+  assert.equal(stopVerdict(299, 3).stop, false);
+  assert.equal(stopVerdict(330, 3).stop, true);
+  assert.match(stopVerdict(330, 3).reason, /дорожче за 80/);
+  assert.equal(stopVerdict(320, 4).stop, false);
   assert.equal(stopVerdict(400, 6).stop, false);
   assert.equal(stopVerdict(400, 6).leadPrice, 66.67);
 });

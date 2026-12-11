@@ -1,9 +1,11 @@
 // Ліна — сторожиха реклами (supabase/functions/meta-watch). The owner's stop rule for Meta Ads campaigns, as plain
 // code so it can be tested: a campaign is paused when it spent 150 ₴ without leads, or when a lead costs more than 80 ₴.
-// The price of a lead is judged only once the campaign has spent 150 ₴, so one early lead at 90 ₴ does not stop it.
+// The price of a lead is judged only once the campaign has spent 300 ₴ (owner, 11.12.2026): one or two early leads
+// are chance, so a single lead at 82 ₴ after 159 ₴ no longer stops a campaign that has just started.
 
 export const STOP_SPEND = 150; // ₴ without a single lead
 export const MAX_LEAD_PRICE = 80; // ₴ per lead
+export const PRICE_JUDGE_SPEND = 300; // ₴ spent before the lead price is judged
 
 export type MetaAction = { action_type?: string; value?: string | number };
 
@@ -20,7 +22,7 @@ export function stopVerdict(spend: number, leads: number): Verdict {
   const leadPrice = leads > 0 ? Math.round((spend / leads) * 100) / 100 : null;
   if (spend < STOP_SPEND) return { stop: false, reason: "", leadPrice };
   if (leads === 0) return { stop: true, reason: `витрачено ${money(spend)} без жодного ліда`, leadPrice };
-  if (leadPrice! > MAX_LEAD_PRICE) return { stop: true, reason: `лід коштує ${money(leadPrice!)}, дорожче за ${MAX_LEAD_PRICE} ₴`, leadPrice };
+  if (spend >= PRICE_JUDGE_SPEND && leadPrice! > MAX_LEAD_PRICE) return { stop: true, reason: `лід коштує ${money(leadPrice!)}, дорожче за ${MAX_LEAD_PRICE} ₴`, leadPrice };
   return { stop: false, reason: "", leadPrice };
 }
 

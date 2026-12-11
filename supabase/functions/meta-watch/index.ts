@@ -177,9 +177,14 @@ async function eveningReport(admin: SupabaseClient, g: Graph | null, account: st
   return true;
 }
 
+const LINA_OFF = true;
+
 Deno.serve(async (req) => {
   const cronSecret = Deno.env.get("CRON_SECRET") ?? "";
   if (req.method !== "POST" || !cronSecret || req.headers.get("x-cron-secret") !== cronSecret) return json({ error: "forbidden" }, 403);
+  // ВИМКНЕНО (власниця, 11.12.2026): після блокування акаунта розробника Meta Ліна не звертається до Meta взагалі —
+  // ні читання цифр, ні пауз, ні звітів. Увімкнути знову — лише рішенням власниці: прибрати цей рядок і задеплоїти.
+  if (LINA_OFF) return json({ off: true });
   try {
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const body = await req.json().catch(() => ({})) as { report?: string };

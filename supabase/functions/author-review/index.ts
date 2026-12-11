@@ -238,7 +238,9 @@ async function remindAuthors({ admin, site, send }: Ctx): Promise<Section[]> {
 // the owner only sees whom they would go to.
 async function metaLeads({ admin, site, send }: Ctx): Promise<Section[]> {
   const out: Section[] = [];
-  let token = Deno.env.get("META_LEADS_TOKEN") ?? "";
+  // secret META_LEADS_IMPORT=off switches the import off without touching the token (11.12.2026: Meta blocked the
+  // developer account; the owner gets lead e-mails from Meta itself). Letters to leads already saved keep going.
+  let token = Deno.env.get("META_LEADS_IMPORT") === "off" ? "" : Deno.env.get("META_LEADS_TOKEN") ?? "";
   const forms = (Deno.env.get("META_LEAD_FORM_IDS") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
   // leads are read with the Page's token: taken from the system user's token when META_PAGE_ID is set
   const pageId = Deno.env.get("META_PAGE_ID") ?? "";

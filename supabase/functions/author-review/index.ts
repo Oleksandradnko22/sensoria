@@ -16,14 +16,19 @@
 //
 // 5. Сайт: the main pages and the site script open (_shared/siteCheckRules.ts); a letter after 2 failed runs in a row.
 // 6. Що чекає: authors and materials the helper handed to the owner, undecided after 24 h — one reminder each.
-// 8. Ліди з форми Meta (_shared/authorLeads.ts): new leads from the Graph API → author applications (source meta);
-//    the series of letters (invitation, day 2, day 5) while the person has no account. Secret LEAD_LETTERS=on sends.
+// 8. Ліди з форми Meta — ВИМКНЕНО НАЗАВЖДИ (власниця, 11.12.2026, після блокування акаунта розробника Meta).
+//    The task is out of the run list: the helper never reads leads from Meta and never writes to leads, whatever the
+//    secrets say. Do not put metaLeads back into the list without the owner's explicit decision.
+//
+// BOUNDARIES of the helper (owner, 11.12.2026): it works only with Sensoria's own data — author applications that
+// people filled on the site, registered authors, materials, scheduled jobs, the site itself — and writes only to
+// registered authors (reminders) and to the owner. It does NOT: contact Meta leads or any person who did not register
+// on the site, call Meta / Facebook / Instagram / Threads APIs, send messages in social networks, publish anything.
 // 7. Вечірній звіт о 20:00 за Києвом: a PDF in storage (robot-reports) + a row in robot_reports; the owner opens it on
 //    «Головна» in the admin panel and «Переглянуто» deletes it. Counts of the helper's own work only, no names.
 //
 // Deploy: npx --yes supabase functions deploy author-review --no-verify-jwt
-// Secrets (already set): CRON_SECRET, RESEND_API_KEY, RESEND_FROM, SITE_URL. For task 8: META_LEADS_TOKEN, META_PAGE_ID,
-// META_LEAD_FORM_IDS (comma-separated), LEAD_LETTERS=on once the lawyer approves the texts.
+// Secrets (already set): CRON_SECRET, RESEND_API_KEY, RESEND_FROM, SITE_URL. Task 8's META_* / LEAD_LETTERS are unused.
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { renderBrandEmail, type EmailBlock } from "../_shared/brandEmail.ts";
 import { authorApprovedEmail } from "../_shared/authorApprovedEmail.ts";
@@ -236,6 +241,8 @@ async function remindAuthors({ admin, site, send }: Ctx): Promise<Section[]> {
 // New leads come from the Graph API (secrets META_LEADS_TOKEN + META_LEAD_FORM_IDS) and are saved as author applications;
 // then the series of letters. Secret LEAD_LETTERS=on sends the letters (after the lawyer approves the texts); otherwise
 // the owner only sees whom they would go to.
+// kept only for history; NOT in the run list (see the boundaries at the top)
+// deno-lint-ignore no-unused-vars
 async function metaLeads({ admin, site, send }: Ctx): Promise<Section[]> {
   const out: Section[] = [];
   // secret META_LEADS_IMPORT=off switches the import off without touching the token (11.12.2026: Meta blocked the
@@ -474,7 +481,7 @@ Deno.serve(async (req) => {
     // each task on its own: one failing does not stop the others; its error goes into the letter
     const sections: Section[] = [];
     const errors: Line[] = [];
-    for (const [name, task] of [["анкети", reviewAuthors], ["матеріали", checkMaterials], ["сторож", watchdog], ["нагадування", remindAuthors], ["ліди", metaLeads], ["сайт", checkSite], ["що чекає", remindOwner]] as const) {
+    for (const [name, task] of [["анкети", reviewAuthors], ["матеріали", checkMaterials], ["сторож", watchdog], ["нагадування", remindAuthors], ["сайт", checkSite], ["що чекає", remindOwner]] as const) {
       try { sections.push(...await task(ctx)); } catch (e) { errors.push({ label: name, value: e instanceof Error ? e.message : String(e) }); }
     }
     if (errors.length) await log(admin, "помилка завдання", errors.length);

@@ -1,10 +1,11 @@
 // Ліна — сторожиха реклами (supabase/functions/meta-watch). The owner's stop rule for Meta Ads campaigns, as plain
-// code so it can be tested: a campaign is paused when it spent 150 ₴ without leads, or when a lead costs more than 80 ₴.
+// code so it can be tested: a campaign is paused when it spent 150 ₴ without leads, or when a lead costs more than 150 ₴.
 // The price of a lead is judged only once the campaign has spent 300 ₴ (owner, 11.12.2026): one or two early leads
-// are chance, so a single lead at 82 ₴ after 159 ₴ no longer stops a campaign that has just started.
+// are chance, so a single lead at 82 ₴ after 159 ₴ no longer stops a campaign that has just started. The lead price
+// limit was raised from 80 to 150 ₴ by the owner on 11.12.2026: an author is worth far more than one lead.
 
 export const STOP_SPEND = 150; // ₴ without a single lead
-export const MAX_LEAD_PRICE = 80; // ₴ per lead
+export const MAX_LEAD_PRICE = 150; // ₴ per lead
 export const PRICE_JUDGE_SPEND = 300; // ₴ spent before the lead price is judged
 
 export type MetaAction = { action_type?: string; value?: string | number };

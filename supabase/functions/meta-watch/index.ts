@@ -3,7 +3,7 @@
 //
 // 1. Reads the active campaigns of the one ad account (META_AD_ACCOUNT_ID) and their lifetime spend and lead count.
 //    Lead COUNTS only: names, phones and e-mails from the lead form are never requested.
-// 2. Stop rule (_shared/metaWatchRules.ts): 150 ₴ without leads, or a lead dearer than 80 ₴ once 300 ₴ is spent →
+// 2. Stop rule (_shared/metaWatchRules.ts): 150 ₴ without leads, or a lead dearer than 150 ₴ once 300 ₴ is spent →
 //    pauses the campaign itself (the owner's decision, 10.12.2026) and e-mails the owner at once.
 //    It only ever pauses. It never turns anything on, changes budgets, audiences or texts, or deletes.
 //    Secret META_AUTO_PAUSE=off → only writes to the owner, pauses nothing.
@@ -164,7 +164,7 @@ async function eveningReport(admin: SupabaseClient, g: Graph | null, account: st
     heading: `Звіт Ліни за ${day}`,
     period: `З ${fmt(new Date(since))} до ${fmt(now)} (Київ)`,
     sections,
-    note: "Лише цифри кабінету Meta, без даних із лід-форми. Ліна лише ставить на паузу за вашим правилом зупинки: 150 ₴ без лідів або, після 300 ₴, лід дорожчий за 80 ₴. Після перегляду натисніть «Переглянуто» в адмінці — звіт видалиться.",
+    note: "Лише цифри кабінету Meta, без даних із лід-форми. Ліна лише ставить на паузу за вашим правилом зупинки: 150 ₴ без лідів або, після 300 ₴, лід дорожчий за 150 ₴. Після перегляду натисніть «Переглянуто» в адмінці — звіт видалиться.",
   });
   const path = `lina/${date}.pdf`;
   const up = await admin.storage.from("robot-reports").upload(path, pdf, { contentType: "application/pdf", upsert: true });

@@ -212,7 +212,8 @@ async function remindAuthors({ admin, site, send }: Ctx): Promise<Section[]> {
     let kind: "sign" | "first_material" | null = null;
     const since = Date.now() - new Date(a.member_since as string).getTime();
     if (!a.author_approved_at && !signedSet.has(id) && since >= 3 * DAY && since <= 30 * DAY) kind = "sign";
-    if (a.author_approved_at && !withContent.has(id)) {
+    // the 14-day reminder is skipped for whoever already got «Що заважає почати?» (no two similar letters in a row)
+    if (a.author_approved_at && !withContent.has(id) && modeOf.get(`${id}:what_stops`) !== "sent") {
       const open = Date.now() - new Date(a.author_approved_at as string).getTime();
       if (open >= 14 * DAY && open <= 60 * DAY) kind = "first_material";
     }
@@ -240,7 +241,7 @@ async function remindAuthors({ admin, site, send }: Ctx): Promise<Section[]> {
 }
 
 // ── 7а. супровід першого матеріалу (owner 12.12.2026) ──
-// One letter each to an approved author: «Що заважає почати?» on days 7–13 without a material, congratulations on the
+// One letter each to an approved author: «Що заважає почати?» on days 7–10 without a material, congratulations on the
 // first publication, on the first paid sale. The row in author_reminders is written BEFORE sending, so a letter can
 // never repeat (if author-nudges-2026-12-12.sql is not run yet, the insert fails and nothing is sent).
 // Secret AUTHOR_NUDGES=on sends; otherwise the owner sees whom they would go to.
@@ -254,7 +255,7 @@ async function nudgeAuthors({ admin, site, send }: Ctx): Promise<Section[]> {
   const ids = (authors ?? []).map((a) => a.id as string);
   if (!ids.length) return [];
   const [{ data: content, error: e1 }, { data: done, error: e2 }] = await Promise.all([
-    admin.from("content").select("id, author_id, title, status, ever_published, price").in("author_id", ids),
+    admin.from("content").select("id, author_id, title, status, sale_status, access_restricted_at, price").in("author_id", ids),
     admin.from("author_reminders").select("profile_id, kind, mode").in("profile_id", ids),
   ]);
   if (e1 || e2) throw new Error(`супровід: ${(e1 ?? e2)!.message}`);
@@ -276,7 +277,8 @@ async function nudgeAuthors({ admin, site, send }: Ctx): Promise<Section[]> {
     const id = a.id as string, email = String(a.email ?? "");
     if (!email || a.is_banned) continue;
     const mine = (content ?? []).filter((c) => c.author_id === id);
-    const pub = mine.find((c) => c.status === "published" || c.ever_published);
+    // in the catalogue right now (lawyer 12.12: not link-only, not hidden by a complaint or a restriction)
+    const pub = mine.find((c) => c.status === "published" && ["published", "restored"].includes(String(c.sale_status)) && !c.access_restricted_at);
     const sold = mine.find((c) => soldIds.has(c.id as string));
     const kind = nudgeDue({ approvedAt: a.author_approved_at as string, hasContent: mine.length > 0, published: !!pub, sold: !!sold, sent: sentOf.get(id) ?? new Set() }, new Date());
     if (!kind) continue;

@@ -56,20 +56,22 @@ export function firstMaterialReminderEmail(name: string, site: string): { subjec
 }
 
 // ── супровід першого матеріалу (owner 12.12.2026): one letter each, the helper's task «супровід» ──
-const onceReason = "Ви отримали цей лист, бо ви автор на Sensoria. Такий лист ми надсилаємо лише один раз.";
+// lawyer 12.12.2026: the standard line of service letters under the agreement (no «unsubscribe» needed)
+const onceReason = "Ви отримали цей лист, бо ви автор Sensoria.";
 
-/** cabinet opened 7–13 days ago and no material yet: ask what is in the way, offer help */
+/** cabinet opened 7–10 days ago (lawyer: «минув тиждень» must be true) and no material yet. The platform never takes
+ *  part in the content (the author is responsible for it): we only show the tools. */
 export function whatStopsEmail(name: string, site: string): { subject: string; html: string; text: string } {
   const subject = "Що заважає почати?";
   return {
     subject,
     ...renderBrandEmail({
-      preheader: "Допоможемо з першим матеріалом — просто відповідайте на цей лист.",
+      preheader: "Підкажемо, з чого почати, — просто відповідайте на цей лист.",
       heading: "Як вам кабінет автора?",
       blocks: [
         { type: "text", text: hello(name) },
         { type: "text", text: "Минув тиждень, відколи ми відкрили ваш кабінет автора. Перший матеріал — найважчий крок: незрозуміло, з чого почати, або просто бракує часу." },
-        { type: "text", text: "Напишіть у відповідь одним реченням, що заважає, — ми допоможемо. Можемо й поговорити 20 хвилин: разом оберемо формат і складемо план вашого першого матеріалу." },
+        { type: "text", text: "Напишіть у відповідь одним реченням, що заважає, — підкажемо. Якщо зручніше, домовимося про коротку онлайн-зустріч: покажемо, як працюють конструктор і студія, і з якого формату найлегше почати. Зміст матеріалу — ваш." },
         { type: "button", label: "Увійти в кабінет автора", url: `${site}/author-login` },
         { type: "note", text: questions },
       ],
@@ -78,7 +80,7 @@ export function whatStopsEmail(name: string, site: string): { subject: string; h
   };
 }
 
-/** the author's first material is in the catalogue */
+/** the author's first material is in the catalogue (lawyer: only when it really is there, not link-only) */
 export function firstPublishedEmail(name: string, site: string, title: string, paid: boolean): { subject: string; html: string; text: string } {
   const subject = "Ваш перший матеріал опубліковано";
   return {
@@ -130,7 +132,7 @@ export function nudgeDue(a: { approvedAt: string | null; hasContent: boolean; pu
   if (a.sold && !a.sent.has("first_sale")) return "first_sale";
   const open = now.getTime() - new Date(a.approvedAt).getTime();
   const day = 86_400_000;
-  // day 14 has its own reminder (first_material) — this one only in the first week after it
-  if (!a.hasContent && open >= 7 * day && open < 14 * day && !a.sent.has("what_stops") && !a.sent.has("first_material")) return "what_stops";
+  // days 7–10 only, so that «минув тиждень» is true (no backlog of older authors); day 14 has its own reminder
+  if (!a.hasContent && open >= 7 * day && open < 11 * day && !a.sent.has("what_stops") && !a.sent.has("first_material")) return "what_stops";
   return null;
 }

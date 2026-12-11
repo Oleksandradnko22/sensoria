@@ -33,6 +33,8 @@ test("супровід: which letter is due", () => {
   const now = new Date("2026-12-20T12:00:00Z");
   const base = { approvedAt: "2026-12-11T12:00:00Z", hasContent: false, published: false, sold: false, sent: new Set<string>() };
   assert.equal(nudgeDue(base, now), "what_stops"); // day 9
+  assert.equal(nudgeDue({ ...base, approvedAt: "2026-12-09T13:00:00Z" }, now), "what_stops"); // day 10
+  assert.equal(nudgeDue({ ...base, approvedAt: "2026-12-09T11:00:00Z" }, now), null); // day 11: «минув тиждень» no longer true
   assert.equal(nudgeDue({ ...base, approvedAt: "2026-12-16T12:00:00Z" }, now), null); // day 4
   assert.equal(nudgeDue({ ...base, approvedAt: "2026-12-01T12:00:00Z" }, now), null); // day 19: the 14-day reminder's turn
   assert.equal(nudgeDue({ ...base, sent: new Set(["what_stops"]) }, now), null);
@@ -50,5 +52,10 @@ test("супровід letters: wording", () => {
   assert.match(t[1], /«Між сесіями» уже в каталозі/);
   assert.match(t[1], /15% замість 30%/);
   assert.doesNotMatch(firstPublishedEmail("О", "https://s", "X", false).text, /15%/);
-  for (const x of t) assert.doesNotMatch(x, /ділит|гарантован|безкоштовн/i);
+  assert.match(t[0], /Зміст матеріалу — ваш/);
+  assert.doesNotMatch(t[0], /складемо план|ми допоможемо/);
+  for (const x of t) {
+    assert.doesNotMatch(x, /ділит|гарантован|безкоштовн/i);
+    assert.match(x, /Ви отримали цей лист, бо ви автор Sensoria\./);
+  }
 });

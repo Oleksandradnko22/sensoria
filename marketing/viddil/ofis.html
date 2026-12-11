@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Офіс агентів Sensoria</title>
-<meta name="claude:search" content="Ілюстрований офіс агентів Sensoria на 50-му поверсі в Нью-Йорку з панорамним вікном на Центральний парк, кухнею з кавомашиною, обіднім столом, робочими місцями й лаунжем. Помічниця сайту Марта працює щогодини о :15, таргетологиня Meta Ads Ліна — щогодини о :00 перевіряє рекламу. Між роботою кожна сама по собі ходить офісом: кава, вода, обід, книжка, телефон. Нижче — картки працівниць і їхні завдання зі значками стану.">
+<meta name="claude:search" content="Ілюстрований офіс агентів Sensoria на 50-му поверсі в Нью-Йорку з панорамним вікном на Центральний парк, кухнею з кавомашиною, обіднім столом, робочими місцями й лаунжем. Помічниця сайту Марта працює щогодини о :15. Між роботою ходить офісом: кава, вода, обід, книжка, телефон. Нижче — її картка й завдання зі значками стану.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: теплий, трохи іронічний пульт власниці — як заглянути в офіс крізь скляні двері.
@@ -72,9 +72,9 @@ dt{color:var(--mute)}dd{margin:0}
 <body>
 <div class="band">
   <h1>Офіс агентів Sensoria</h1>
-  <p class="lead">Нью-Йорк, 50-й поверх, вікна на Центральний парк. Тут працюють помічниця сайту Марта й таргетологиня Ліна. Марта сідає за стіл щогодини о :15 за Києвом, Ліна — щогодини о :00, щоб перевірити рекламу. Решту часу кожна живе своїм офісним життям.</p>
+  <p class="lead">Нью-Йорк, 50-й поверх, вікна на Центральний парк. Тут працює помічниця сайту Марта. Вона сідає за стіл щогодини о :15 за Києвом, решту часу живе своїм офісним життям.</p>
   <div class="scene">
-    <svg id="office" viewBox="0 0 1200 720" role="img" aria-label="Офіс на 50-му поверсі з видом на Центральний парк: кухня, обідній стіл, два робочі місця, диван і книжкова полиця. Марта й Ліна ходять офісом, кожна сама по собі.">
+    <svg id="office" viewBox="0 0 1200 720" role="img" aria-label="Офіс на 50-му поверсі з видом на Центральний парк: кухня, обідній стіл, робоче місце, диван і книжкова полиця. Марта ходить офісом.">
       <defs>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="sk1" offset="0"/><stop id="sk2" offset="1"/></linearGradient>
         <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98a5e"/><stop offset="1" stop-color="#8f6440"/></linearGradient>
@@ -101,7 +101,7 @@ dt{color:var(--mute)}dd{margin:0}
       <g id="front"></g>
       <g id="bubbles"></g>
     </svg>
-    <div class="strip"><span class="pill" id="pill-marta"><i></i><span id="mode-marta">—</span></span><span class="pill" id="pill-lina"><i></i><span id="mode-lina">—</span></span><span>Нью-Йорк <b id="ny">—</b></span><span>Київ <b id="kyiv">—</b></span><span id="next"></span></div>
+    <div class="strip"><span class="pill" id="pill-marta"><i></i><span id="mode-marta">—</span></span><span>Нью-Йорк <b id="ny">—</b></span><span>Київ <b id="kyiv">—</b></span><span id="next"></span></div>
   </div>
 </div>
 
@@ -128,29 +128,6 @@ dt{color:var(--mute)}dd{margin:0}
       <div class="tasks" id="tasks-marta"></div>
       <p class="note">Звіт за добу — щовечора о 20:00 в адмінці, на «Головній». На пошту приходить лише те, що чекає вашого рішення або зламалось.</p>
     </div>
-
-    <details class="card profile">
-      <summary class="who">
-        <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M18 32q-3 20 2 25h32q5-5 2-25z" fill="#a3492b"/><path d="M14 72q2-16 22-16t22 16z" fill="#ef7b62"/><rect x="32" y="46" width="8" height="10" fill="#e9b48f"/><circle cx="36" cy="34" r="15" fill="#e9b48f"/><path d="M20 37q-1-19 16-19t16 19q-10-3-15-12q-6 9-17 12z" fill="#a3492b"/><g fill="none" stroke="#2b2f45" stroke-width="1.4"><circle cx="30" cy="36" r="4.6"/><circle cx="42" cy="36" r="4.6"/><path d="M34.6 36h2.8"/></g><ellipse cx="30" cy="36" rx="1.6" ry="2.1" fill="#2b2f45"/><ellipse cx="42" cy="36" rx="1.6" ry="2.1" fill="#2b2f45"/><circle cx="26" cy="42" r="2.4" fill="#f59a96" opacity=".5"/><circle cx="46" cy="42" r="2.4" fill="#f59a96" opacity=".5"/><path d="M32.5 42.5q3.5 3 7 0" stroke="#b5574f" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
-        <div><h3>Ліна</h3><div class="role">Таргетологиня Meta Ads · 34 роки · з Києва, у Нью-Йорку п'ятий рік</div></div>
-        <span class="chev" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
-      </summary>
-      <dl>
-        <dt>Зовнішність</dt><dd>Руде каре, круглі окуляри, кораловий светр, джинси й білі кеди.</dd>
-        <dt>Характер</dt><dd>Спокійна й прискіплива до цифр. Спершу показує, де зливається бюджет, потім пропонує один тест. Нічого не публікує й не чіпає бюджети без вашого слова.</dd>
-        <dt>Ролі</dt><dd>12 ролей в одній особі, по черзі: стратег, ціль, структура, бюджет, тестування, аудиторія, гео, відстеження, креатив, тексти, кнопка (CTA), перевірка (QA).</dd>
-        <dt>Кава</dt><dd>Матча без цукру. І вода з лимоном.</dd>
-        <dt>Обід</dt><dd>Рис із тофу й едамаме.</dd>
-        <dt>Після роботи</dt><dd>Гортає рілси «для дослідження», слухає подкасти про рекламу, дивиться, скільки бігунів у парку.</dd>
-        <dt>Графік</dt><dd>Щогодини о :00 за Києвом, кілька хвилин: перевіряє рекламу за вашим правилом зупинки. О 20:00 — звіт. Аудит і чернетки — коли попросите Claude.</dd>
-      </dl>
-    </details>
-    <div class="card">
-      <h3>Завдання Ліни</h3>
-      <span class="upd">Стан на <b>10.12.2026</b> · оновлюється, коли попросите Claude</span>
-      <div class="tasks" id="tasks-lina"></div>
-      <p class="note">Звіт Ліни — щовечора о 20:00 в адмінці, на «Головній», поруч зі звітом Марти. Сама Ліна лише ставить на паузу за правилом зупинки. Публікуєте, вмикаєте й міняєте бюджети ви.</p>
-    </div>
   </div>
 </div>
 
@@ -162,8 +139,6 @@ const tz=(z,o)=>new Intl.DateTimeFormat("uk-UA",Object.assign({timeZone:z},o)).f
 const nyHour=()=>Number(new Intl.DateTimeFormat("en-GB",{timeZone:"America/New_York",hour:"2-digit",hour12:false}).format(new Date()));
 const kyivMin=()=>Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Kyiv",minute:"2-digit"}).format(new Date()));
 
-// Lina checks the ads every hour at :00 Kyiv (supabase/functions/meta-watch, no AI). RUNS.lina is for longer work the owner gives Claude (audit, drafts).
-const RUNS={lina:{status:"idle",note:""}};
 
 // ── view on Central Park: time of day by New York ──
 function city(){
@@ -202,8 +177,7 @@ $("planks").innerHTML=[400,436,476,522,574,632,698].map(y=>`<path d="M0 ${y}H120
 
 // ── furniture ──
 const deco={
-  marta:x=>`<rect x="${x+52}" y="424" width="14" height="16" rx="3" fill="#fff"/><path d="M${x+66} 428q6 0 6 5t-6 5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="${x-70}" cy="428" r="12" fill="#3c9a5f"/><rect x="${x-76}" y="430" width="12" height="10" fill="#c96f3b"/>`,
-  lina:x=>`<rect x="${x+50}" y="426" width="13" height="14" rx="3" fill="#9fd08a"/><rect x="${x-84}" y="432" width="34" height="8" rx="1.5" fill="#ef7b62"/><rect x="${x-80}" y="428" width="26" height="5" rx="1" fill="#f4c27a"/><path d="M${x-44} 437l14-4" stroke="#2b2f45" stroke-width="2" stroke-linecap="round"/>`};
+  marta:x=>`<rect x="${x+52}" y="424" width="14" height="16" rx="3" fill="#fff"/><path d="M${x+66} 428q6 0 6 5t-6 5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="${x-70}" cy="428" r="12" fill="#3c9a5f"/><rect x="${x-76}" y="430" width="12" height="10" fill="#c96f3b"/>`};
 const desk=(x,label,id)=>`
   <g><rect x="${x-95}" y="440" width="190" height="14" rx="4" fill="#f4efe6"/><rect x="${x-88}" y="454" width="8" height="62" fill="#3a3f58"/><rect x="${x+80}" y="454" width="8" height="62" fill="#3a3f58"/>
   <rect x="${x-46}" y="372" width="92" height="58" rx="6" fill="#1e2340"/><rect x="${x-41}" y="377" width="82" height="48" rx="3" fill="#141831" id="screen-${id}"/>
@@ -227,7 +201,7 @@ $("furniture").innerHTML=`
   <g id="bowl" opacity="0"><ellipse cx="176" cy="576" rx="16" ry="6" fill="#fff"/><path d="M162 574q14 10 28 0" fill="#ff8a65"/><circle cx="172" cy="573" r="3" fill="#7cc36b"/></g>
   <circle cx="232" cy="574" r="9" fill="#7cc36b"/><rect x="228" y="574" width="8" height="10" fill="#c96f3b"/>
   <!-- desks -->
-  ${desk(540,"МАРТА","marta")}${desk(770,"ЛІНА","lina")}
+  ${desk(540,"МАРТА","marta")}
   <!-- plant -->
   <g transform="translate(870,470)"><rect x="-16" y="-24" width="32" height="26" rx="4" fill="#c96f3b"/><path d="M0-24c-26-20-30-58-4-78 6 24 30 46 4 78zM0-24c20-12 38-34 26-60-14 14-30 30-26 60z" fill="#3c9a5f"/></g>
   <!-- bookshelf -->
@@ -238,7 +212,7 @@ $("furniture").innerHTML=`
   <!-- floor lamp -->
   <g transform="translate(1140,610)"><rect x="-2" y="-170" width="4" height="170" fill="#2b2f45"/><path d="M-26-170h52l-12-30h-28z" fill="#ffe7a8"/><ellipse cx="0" cy="0" rx="18" ry="5" fill="#2b2f45"/></g>`;
 // desk chairs stand in front of whoever sits at the desk
-$("front").innerHTML=chair(540,560)+chair(770,560);
+$("front").innerHTML=chair(540,560);
 
 // ── the workers ──
 // owner's rules: all workers are women; calm walking; break activities only outside work;
@@ -258,18 +232,6 @@ const WORKERS=[
     {to:"shelf",pose:"stand",prop:null,back:true,say:"Що б почитати…",sec:45},
     {to:"sofa",pose:"sit",prop:"book",say:"Ще один розділ",sec:180},
     {to:"cooler",pose:"stand",prop:"glass",say:"Вода — це важливо",sec:50}]},
-  {id:"lina",name:"Ліна",desk:[770,548],
-   look:{hair:"#a3492b",skin:"#e9b48f",top:"#ef7b62",pants:"#3d5a8a",shoe:"#ffffff",style:"bob",glasses:true},
-   working:()=>{const m=kyivMin();return m<5||RUNS.lina.status==="working"},workSay:()=>RUNS.lina.note||"Перевіряю рекламу за правилом зупинки",
-   acts:[
-    {to:"window2",pose:"stand",prop:"cup",back:true,say:"Скільки бігунів у парку",sec:100},
-    {to:"coffee",pose:"stand",prop:"cup",say:"Матча без цукру",sec:70},
-    {to:"sofa",pose:"sit",prop:"phone",say:"Рілси — для дослідження",sec:130},
-    {to:"cooler",pose:"stand",prop:"glass",say:"Вода з лимоном",sec:55},
-    {to:"table",pose:"sit",prop:null,bowl:true,say:"Обід: рис із тофу",sec:140},
-    {to:"shelf",pose:"stand",prop:null,back:true,say:"Щось про рекламу…",sec:50},
-    {to:"sofa",pose:"sit",prop:"phone",say:"Подкаст про рекламу",sec:160},
-    {to:"window2",pose:"stand",prop:"glass",back:true,say:"Небо над парком",sec:80}]},
 ];
 WORKERS.forEach((W,k)=>{
   W.P=k===0?{x:540,y:548,pose:"sit",back:true,prop:null,walking:false,dir:1,dist:0}:{x:880,y:480,pose:"stand",back:true,prop:null,walking:false,dir:-1,dist:0};
@@ -373,10 +335,9 @@ function tick(now){
 function clock(){
   $("ny").textContent=tz("America/New_York",{hour:"2-digit",minute:"2-digit"});
   $("kyiv").textContent=tz("Europe/Kyiv",{hour:"2-digit",minute:"2-digit"});
-  const m=WORKERS[0].working(),l=WORKERS[1].working();
+  const m=WORKERS[0].working();
   $("pill-marta").classList.toggle("on",m);$("mode-marta").textContent=m?"Марта працює":"Марта на перерві";
-  $("pill-lina").classList.toggle("on",l);$("mode-lina").textContent=l?"Ліна перевіряє рекламу":"Ліна на перерві";
-  const k=kyivMin();$("next").textContent=(m?"Марта: перерва з :20":`Марта: до роботи ${(75-k)%60||60} хв`)+" · "+(l?"Ліна: перерва з :05":`Ліна: до роботи ${60-k} хв`);
+  const k=kyivMin();$("next").textContent=(m?"Марта: перерва з :20":`Марта: до роботи ${(75-k)%60||60} хв`);
 }
 city();WORKERS.forEach(W=>drawPerson(W));clock();setInterval(clock,20000);setInterval(city,600000);requestAnimationFrame(tick);
 }
@@ -393,24 +354,7 @@ const TASKS={
          "Матеріал лежить на модерації понад добу — нагадає один раз."]},
   {name:"Сайт і автоматичні задачі",st:"ok",state:"Сайт відкривається, задачі проходять",
    more:["Щогодини відкриває головну, «Для авторів», анкету автора, тест і /crisis і перевіряє, що вантажиться скрипт сайту. Не відкривається дві години поспіль — лист вам.",
-         "Також стежить за автоматичними задачами: розсилка, видалення акаунтів, каси. Помилка — лист вам."]}],
- lina:[
-  {name:"Правило зупинки, щогодини",st:"ok",state:"Працює з 10.12: кабінет підключено",
-   more:["Щогодини о :00 дивиться витрати й кількість лідів активних кампаній. 150 ₴ без лідів або лід дорожчий за 80 ₴ (ціну ліда оцінює, коли витрачено 150 ₴) — сама ставить кампанію на паузу й одразу пише вам. Щогодинних листів немає. Нічого не вмикає, бюджети й тексти не чіпає, нічого не видаляє.",
-         "Це звичайний код на Supabase, як у Марти, кредитів Claude не витрачає. Бачить лише кількість лідів — імен і телефонів із лід-форми не бачить. Ключ доступу — системна користувачка Lina в бізнес-портфоліо Sensoria, лише цей кабінет."]},
-  {name:"Екстрені листи",st:"idle",state:"Лист лише тоді, коли щось сталося",
-   more:["Пише одразу, якщо: поставила кампанію на паузу; Meta відхилила оголошення; не пройшла оплата або кабінет вимкнено; витрачено 80% ліміту кабінету; Meta не відповідає (наприклад, прострочився ключ).",
-         "Кожну подію — один раз, а не щогодини. Усе інше — лише у вечірньому звіті."]},
-  {name:"Звіт о 20:00",st:"idle",state:"В адмінці, на «Головній», поруч зі звітом Марти",
-   more:["PDF: витрати й ліди за сьогодні; активні кампанії за весь час; які оголошення й місця показу (Reels, стрічка, Stories) дають найдешевший лід за тиждень; чи не втомилась аудиторія; скільки переходів із реклами дійшло до сайту, скільки з них реєстрацій і анкет автора та скільки коштує одна анкета.",
-         "Ліди з форми: скільки нових — щоб ви їх вивантажили; щопонеділка — нагадування видалити в Meta ліди, вивантажені понад 30 днів тому. Самих лідів Ліна не бачить.",
-         "Звіт лежить, поки не натиснете «Переглянуто», тоді видаляється. Завантажити — кнопкою «Відкрити PDF»."]},
-  {name:"Аудит за 30 днів і план тесту",st:"idle",state:"Почне, коли попросите Claude",
-   more:["Через конектор Meta Ads у Claude, тож витрачає кредити. Кожна з 12 ролей пише 2–3 рядки: що працює, що зливає бюджет, що варто тестувати. Наприкінці — таблиця «проблема → дія → очікуваний ефект».",
-         "Потім один тест: кампанія → набір → оголошення, кожне поле з поясненням. Чернетку збирає лише після вашого «створюй». Публікуєте ви, після перевірки за чек-листом."]},
-  {name:"Що лише з вашого «так»",st:"ok",state:"Публікація, бюджети, нові аудиторії, зміна живих оголошень, видалення",
-   more:["Ніколи: дані з лід-форми, оплата й картка, доступи, піксель, завантаження аудиторій, інші кабінети.",
-         "Правила юриста: лише Україна; без пікселя, поки немає банера cookie; без облич і імен авторів до оферти 1.6; покращення Advantage+ вимкнені; «Оплата один раз, без підписки»; тест — «короткий тест-орієнтир, не діагноз»; ніколи «психологічна допомога онлайн» чи «дешевше, ніж сесія у психолога»."]}]};
+         "Також стежить за автоматичними задачами: розсилка, видалення акаунтів, каси. Помилка — лист вам."]}]};
 const ICON={ok:'<i class="st ok" aria-label="усе працює"></i>',idle:'<i class="st idle" aria-label="чекає на задачу"></i>',wait:'<i class="st wait" aria-label="чекає вашого рішення">!</i>',bad:'<i class="st bad" aria-label="щось зламалось">!</i>'};
 for(const id in TASKS) document.getElementById("tasks-"+id).innerHTML=TASKS[id].map(t=>`
   <details class="task ${t.st}">

@@ -1,7 +1,7 @@
 // Admin → «Заявки авторів» (/for-authors): read the application, send the invitation (an e-mail with the author sign-up
 // link) or decline. Owner only (admin-data refuses support).
 import { useEffect, useState } from "react";
-import { addLead, approveAuthor, fetchAuthorProgress, type AuthorProgress, declineAuthor, decideAuthorApplication, fetchAuthorApplications, fetchPendingAuthors, stopLeadLetters, type AuthorApplication, type PendingAuthor } from "../../lib/admin";
+import { addLead, approveAuthor, fetchAuthorProgress, type AuthorProgress, type LeadStats, declineAuthor, decideAuthorApplication, fetchAuthorApplications, fetchPendingAuthors, stopLeadLetters, type AuthorApplication, type PendingAuthor } from "../../lib/admin";
 
 const STATUS: Record<AuthorApplication["status"], [string, string]> = {
   new: ["Нова", "bg-amber-100 text-amber-800"],
@@ -72,8 +72,9 @@ const LETTER_NAMES: Record<string, string> = {
 };
 function FirstMaterial() {
   const [rows, setRows] = useState<AuthorProgress[] | null>(null);
+  const [leads, setLeads] = useState<LeadStats | null>(null);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => { fetchAuthorProgress().then(setRows).catch((e) => setError(e instanceof Error ? e.message : "Не вдалося завантажити.")); }, []);
+  useEffect(() => { fetchAuthorProgress().then((r) => { setRows(r.authors); setLeads(r.leads); }).catch((e) => setError(e instanceof Error ? e.message : "Не вдалося завантажити.")); }, []);
   if (error) return <p className="mb-8 text-[14px] text-rose-700">{error}</p>;
   if (!rows) return null;
   const days = (iso: string | null) => (iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000) : null);
@@ -82,6 +83,12 @@ function FirstMaterial() {
     <div className="mb-8">
       <h3 className="mb-1 text-[16px] font-semibold">Перший матеріал ({published} з {rows.length})</h3>
       <p className="mb-3 text-[14px] text-black/60">Ціль: перший опублікований матеріал за 30 днів після схвалення. Найкраще допомагає особисте повідомлення від вас.</p>
+      {/* the step before: leads from the ads → registered (goal 25%+) */}
+      {leads && leads.total > 0 && (
+        <p className="mb-3 rounded-xl bg-[#f6f4ff] px-3 py-2 text-[14px] text-black/75">
+          Ліди з реклами → реєстрація: <b>{leads.registered} з {leads.total}</b> ({Math.round((leads.registered / leads.total) * 100)}%). Ціль — від 25%. Незареєстровані ліди видаляються через 30 днів, тож це приблизно останній місяць.
+        </p>
+      )}
       {rows.length === 0 && <p className="text-[14px] text-black/50">Схвалених авторів ще немає.</p>}
       <div className="flex flex-col gap-2">
         {rows.map((r) => {

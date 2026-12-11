@@ -757,7 +757,14 @@ Deno.serve(async (req) => {
           const { data: u } = await admin.auth.admin.getUserById(id);
           logins.set(id, u?.user?.last_sign_in_at ?? null);
         }
+        // leads from the ads → registered (MOF goal 25%+). Unregistered leads are deleted after 30 days, so this is
+        // roughly «the last 30 days»; a lead who signed up through the ordinary page counts too (same e-mail).
+        const { data: leads } = await admin.from("author_applications").select("email, with_account").eq("source", "meta");
+        const leadEmails = (leads ?? []).filter((l) => !l.with_account).map((l) => String(l.email).toLowerCase());
+        const { data: viaSite } = leadEmails.length ? await admin.from("profiles").select("email").in("email", leadEmails) : { data: [] };
+        const leadStats = { total: (leads ?? []).length, registered: (leads ?? []).filter((l) => l.with_account).length + (viaSite ?? []).length };
         return json({
+          leads: leadStats,
           authors: (rows ?? []).map((r) => {
             const mine = (content ?? []).filter((c) => c.author_id === r.id);
             return {

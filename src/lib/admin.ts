@@ -311,9 +311,10 @@ export type AuthorProgress = {
   id: string; name: string | null; email: string | null; approvedAt: string; lastLogin: string | null;
   drafts: number; published: number; sales: number; letters: string[];
 };
-export async function fetchAuthorProgress(): Promise<AuthorProgress[]> {
-  const { authors } = await callAdmin<{ authors: AuthorProgress[] }>("authorProgress");
-  return authors;
+export type LeadStats = { total: number; registered: number };
+export async function fetchAuthorProgress(): Promise<{ authors: AuthorProgress[]; leads: LeadStats | null }> {
+  const r = await callAdmin<{ authors: AuthorProgress[]; leads?: LeadStats }>("authorProgress");
+  return { authors: r.authors, leads: r.leads ?? null };
 }
 
 export async function fetchPendingAuthors(): Promise<PendingAuthor[]> {

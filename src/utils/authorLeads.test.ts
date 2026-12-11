@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { leadInviteEmail, leadLastEmail, leadLetterDue, leadLink, leadReminderEmail, leadToApplication } from "../../supabase/functions/_shared/authorLeads.ts";
+import { leadInviteEmail, leadLastEmail, leadLetterDue, leadLink, leadReminderEmail, leadToApplication, manualLead } from "../../supabase/functions/_shared/authorLeads.ts";
 
 const lead = (fields: Record<string, string>) => ({ id: "L1", field_data: Object.entries(fields).map(([name, v]) => ({ name, values: [v] })) });
 
@@ -71,4 +71,11 @@ test("the series: invitation, day 2, day 5, then nothing", () => {
   assert.equal(leadLetterDue(2, at(2), now), null);
   assert.equal(leadLetterDue(2, at(3), now), 2);
   assert.equal(leadLetterDue(3, at(30), now), null);
+});
+
+test("«Додати ліда»: email checked, short name replaced, profession only from the form's list", () => {
+  assert.deepEqual(manualLead("  Олена   Коваль ", " Olena@Example.com ", "Психотерапевт"), { ok: true, row: { name: "Олена Коваль", email: "olena@example.com", profession: "Психотерапевт" } });
+  assert.equal(manualLead("Оля", "not-an-email").ok, false);
+  const r = manualLead("Я", "a@b.ua", "щось своє");
+  assert.ok(r.ok && r.row.name === "Автор Sensoria" && r.row.profession === "Не вказано у формі");
 });

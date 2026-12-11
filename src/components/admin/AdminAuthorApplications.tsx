@@ -1,13 +1,69 @@
 // Admin → «Заявки авторів» (/for-authors): read the application, send the invitation (an e-mail with the author sign-up
 // link) or decline. Owner only (admin-data refuses support).
 import { useEffect, useState } from "react";
-import { approveAuthor, declineAuthor, decideAuthorApplication, fetchAuthorApplications, fetchPendingAuthors, stopLeadLetters, type AuthorApplication, type PendingAuthor } from "../../lib/admin";
+import { addLead, approveAuthor, declineAuthor, decideAuthorApplication, fetchAuthorApplications, fetchPendingAuthors, stopLeadLetters, type AuthorApplication, type PendingAuthor } from "../../lib/admin";
 
 const STATUS: Record<AuthorApplication["status"], [string, string]> = {
   new: ["Нова", "bg-amber-100 text-amber-800"],
   invited: ["Запрошено", "bg-emerald-100 text-emerald-800"],
   declined: ["Відхилено", "bg-black/5 text-black/55"],
 };
+
+// the same options as «Ваш фах» in the Meta form
+const PROFESSIONS = ["Психолог", "Психотерапевт", "Психосоматолог", "Арт- чи тілесний терапевт", "Викладач медитацій чи дихальних практик", "Коуч", "Інше"];
+
+// «Додати ліда»: a lead from the Meta form, copied by hand from Meta's notice. Letter 1 goes at once from our e-mail,
+// letters 2 and 3 — the helper. Nothing here talks to Meta.
+function AddLead({ onAdded }: { onAdded: () => Promise<unknown> }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [profession, setProfession] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setMsg(null);
+    try {
+      const r = await addLead(name, email, profession);
+      setMsg({ ok: true, text: r.sent ? `Додано. Лист 1 надіслано на ${email.trim()}. Нагадування через 2 дні, останній лист ще через 3.` : "Додано. Лист 1 надішле помічник протягом години (10:00–19:00)." });
+      setName(""); setEmail(""); setProfession("");
+      await onAdded();
+    } catch (err) {
+      setMsg({ ok: false, text: err instanceof Error ? err.message : "Не вдалося." });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const field = "min-h-[44px] w-full rounded-xl border border-black/10 bg-white px-3 text-[15px] outline-none focus:border-[#6d5cf0]";
+  return (
+    <div className="mb-8 rounded-2xl border border-[#e4ddff] bg-[#faf9ff] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="text-[16px] font-semibold">Лід з реклами Meta</h3>
+          <p className="text-[13px] text-black/60">Скопіюйте ім'я та email з листа Meta. Людина одразу отримає лист із посиланням на анкету.</p>
+        </div>
+        {!open && <button type="button" onClick={() => { setOpen(true); setMsg(null); }} className="min-h-[44px] rounded-xl bg-[#4a2fd0] px-4 text-[14px] font-semibold text-white">Додати ліда</button>}
+      </div>
+      {open && (
+        <form onSubmit={submit} className="mt-3 grid gap-2 sm:grid-cols-3">
+          <input className={field} placeholder="Ім'я" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
+          <input className={field} placeholder="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />
+          <select className={field} value={profession} onChange={(e) => setProfession(e.target.value)}>
+            <option value="">Фах (необов'язково)</option>
+            {PROFESSIONS.map((p) => <option key={p} value={p}>{p}</option>)}
+          </select>
+          <div className="flex flex-wrap gap-2 sm:col-span-3">
+            <button type="submit" disabled={busy || !email.trim()} className="min-h-[44px] rounded-xl bg-[#4a2fd0] px-5 text-[14px] font-semibold text-white disabled:opacity-40">{busy ? "Надсилаємо…" : "Додати й надіслати лист"}</button>
+            <button type="button" onClick={() => setOpen(false)} className="min-h-[44px] rounded-xl px-4 text-[14px] text-black/60">Закрити</button>
+          </div>
+        </form>
+      )}
+      {msg && <p role={msg.ok ? "status" : "alert"} className={`mt-3 rounded-xl px-3 py-2 text-[14px] ${msg.ok ? "bg-emerald-50 text-emerald-900" : "bg-rose-50 text-rose-800"}`}>{msg.text}</p>}
+    </div>
+  );
+}
 
 export default function AdminAuthorApplications() {
   const [rows, setRows] = useState<AuthorApplication[] | null>(null);
@@ -81,6 +137,7 @@ export default function AdminAuthorApplications() {
 
   return (
     <section>
+      <AddLead onAdded={load} />
       {/* registered by the link and signed the documents — waiting for approval */}
       <h3 className="mb-2 text-[16px] font-semibold">Чекають схвалення ({pending.length})</h3>
       <p className="mb-3 text-[14px] text-black/60">Зареєструвалися за посиланням. Одразу після підписання договору автор отримує лист із запрошенням до Telegram-спільноти авторів. «Схвалити» відкриває кабінет автора й надсилає лист.</p>

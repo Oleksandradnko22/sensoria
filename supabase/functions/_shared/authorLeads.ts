@@ -27,6 +27,21 @@ const norm = (s: string) => s.replace(/_/g, " ").replace(/[-‐-―]/g, "–").r
 const same = (a: string, b: string) => norm(a) === norm(b) || norm(a).replace(/–/g, "-") === norm(b).replace(/–/g, "-");
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** the options of «Ваш фах» in the Meta form — the owner picks the same in «Додати ліда» */
+export const LEAD_PROFESSIONS = PROFESSIONS;
+
+/** «Додати ліда» in the admin panel (11.12.2026: the robot no longer reads Meta): the owner copies the name and the
+ *  e-mail from Meta's own notice. Returns the row to save, or the reason it can't be saved. */
+export function manualLead(nameIn: string, emailIn: string, professionIn?: string):
+  { ok: true; row: { name: string; email: string; profession: string } } | { ok: false; error: string } {
+  const email = String(emailIn ?? "").trim().toLowerCase();
+  if (!EMAIL.test(email) || email.length > 160) return { ok: false, error: "Перевірте email." };
+  let name = String(nameIn ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
+  if (name.length < 3) name = "Автор Sensoria";
+  const p = PROFESSIONS.find((x) => same(x, String(professionIn ?? "")));
+  return { ok: true, row: { name, email, profession: p ?? "Не вказано у формі" } };
+}
+
 /** a Meta lead → an application row; null when there is no usable e-mail (nobody to write to) */
 export function leadToApplication(lead: MetaLead): LeadApplication | null {
   const fields = lead.field_data ?? [];

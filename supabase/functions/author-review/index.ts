@@ -19,10 +19,12 @@
 // 8. Ліди з форми Meta — ВИМКНЕНО НАЗАВЖДИ (власниця, 11.12.2026, після блокування акаунта розробника Meta).
 //    The task is out of the run list: the helper never reads leads from Meta and never writes to leads, whatever the
 //    secrets say. Do not put metaLeads back into the list without the owner's explicit decision.
+// 8а. Листи лідам (leadLetters): leads the owner adds by hand in the admin panel («Додати ліда») get the series of three
+//    letters from our own e-mail. No Meta involved. Secret LEAD_LETTERS=on sends.
 //
 // BOUNDARIES of the helper (owner, 11.12.2026): it works only with Sensoria's own data — author applications that
 // people filled on the site, registered authors, materials, scheduled jobs, the site itself — and writes only to
-// registered authors (reminders) and to the owner. It does NOT: contact Meta leads or any person who did not register
+// registered authors (reminders), to leads the owner added by hand (the series of 3 letters) and to the owner. It does NOT: contact Meta leads or any person who did not register
 // on the site, call Meta / Facebook / Instagram / Threads APIs, send messages in social networks, publish anything.
 // 7. Вечірній звіт о 20:00 за Києвом: a PDF in storage (robot-reports) + a row in robot_reports; the owner opens it on
 //    «Головна» in the admin panel and «Переглянуто» deletes it. Counts of the helper's own work only, no names.
@@ -287,7 +289,15 @@ async function metaLeads({ admin, site, send }: Ctx): Promise<Section[]> {
     if (fresh.length) out.push({ important: true, title: "Нові ліди з реклами", text: `${fresh.length}. Заявку збережено, лист ліду піде автоматично. Телефон — щоб написати в Telegram чи Viber.`, rows: fresh });
   }
 
-  // the series of letters
+  return out;
+}
+
+// ── 8а. листи лідам ──
+// Leads the owner added by hand in the admin panel («Додати ліда», source meta). Only our own e-mail via Resend:
+// no Meta, no Facebook. The series: invitation → reminder (day 2) → last letter (day 5), stops on an account, the
+// «Більше не писати» link or the owner's «Зупинити листи». Secret LEAD_LETTERS=on sends.
+async function leadLetters({ admin, site, send }: Ctx): Promise<Section[]> {
+  const out: Section[] = [];
   const live = Deno.env.get("LEAD_LETTERS") === "on";
   if (live && !isReminderHour(new Date())) return out;
   const { data: leads, error } = await admin.from("author_applications")
@@ -316,7 +326,7 @@ async function metaLeads({ admin, site, send }: Ctx): Promise<Section[]> {
   }
   if (sent.length) out.push({ title: "Листи лідам: надіслано", text: `${sent.length}.`, rows: sent });
   // shown once a day at most, not every hour
-  if (would.length && kyivHour(new Date()) === 10) out.push({ title: "Листи лідам: кому надіслали б", text: `${would.length}. Листи вимкнені, доки юрист не погодить тексти (секрет LEAD_LETTERS=on).`, rows: would });
+  if (would.length && kyivHour(new Date()) === 10) out.push({ title: "Листи лідам: кому надіслали б", text: `${would.length}. Листи вимкнені (секрет LEAD_LETTERS=on вмикає).`, rows: would });
   return out;
 }
 
@@ -481,7 +491,7 @@ Deno.serve(async (req) => {
     // each task on its own: one failing does not stop the others; its error goes into the letter
     const sections: Section[] = [];
     const errors: Line[] = [];
-    for (const [name, task] of [["анкети", reviewAuthors], ["матеріали", checkMaterials], ["сторож", watchdog], ["нагадування", remindAuthors], ["сайт", checkSite], ["що чекає", remindOwner]] as const) {
+    for (const [name, task] of [["анкети", reviewAuthors], ["матеріали", checkMaterials], ["сторож", watchdog], ["нагадування", remindAuthors], ["листи лідам", leadLetters], ["сайт", checkSite], ["що чекає", remindOwner]] as const) {
       try { sections.push(...await task(ctx)); } catch (e) { errors.push({ label: name, value: e instanceof Error ? e.message : String(e) }); }
     }
     if (errors.length) await log(admin, "помилка завдання", errors.length);

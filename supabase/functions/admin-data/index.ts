@@ -17,6 +17,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { brandFromText } from "../_shared/brandEmail.ts";
 import { OPERATOR } from "../_shared/operator.ts";
 import { authorCommunityEmail } from "../_shared/authorCommunityEmail.ts";
+import { leadInviteEmail, manualLead } from "../_shared/authorLeads.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -695,6 +696,35 @@ Deno.serve(async (req) => {
       }
 
       // a lead from the Meta form asked not to write any more (author-leads-2026-12-10.sql): the series stops
+      // «Додати ліда» (11.12.2026): the owner copies a lead's name and e-mail from Meta's own notice. The application is
+      // saved like a Meta lead and letter 1 goes at once from our e-mail; letters 2 and 3 — the helper (author-review).
+      // Nothing here talks to Meta.
+      case "addLead": {
+        const v = manualLead(String(payload?.name ?? ""), String(payload?.email ?? ""), String(payload?.profession ?? ""));
+        if (!v.ok) return json({ error: v.error }, 400);
+        const { data: has } = await admin.from("profiles").select("id").ilike("email", v.row.email.replace(/[\\%_]/g, (c) => `\\${c}`)).maybeSingle();
+        if (has) return json({ error: "Ця людина вже зареєстрована на сайті — листи не потрібні." }, 400);
+        const token = crypto.randomUUID();
+        const { data: app, error } = await admin.from("author_applications").insert({
+          ...v.row, source: "meta", status: "invited", invited_at: new Date().toISOString(), lead_token: token,
+        }).select("id").single();
+        if (error) return json({ error: error.code === "23505" ? "Заявка з цим email уже є в списку." : error.message }, 400);
+        await logAction("author_lead_added", app.id);
+        let sent = false;
+        if (resendKey) {
+          const site = Deno.env.get("SITE_URL") ?? "https://sensoria.courses";
+          const r = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ from: fromAddress, to: v.row.email, ...leadInviteEmail(v.row.name, site, token) }),
+          });
+          sent = r.ok;
+          if (sent) await admin.from("author_applications").update({ lead_letters: 1, lead_last_letter_at: new Date().toISOString() }).eq("id", app.id);
+        }
+        // not sent now → the helper sends it within the hour (10:00–19:00)
+        return json({ ok: true, sent });
+      }
+
       case "stopLeadLetters": {
         const id = String(payload?.applicationId ?? "");
         const { data: app, error } = await admin.from("author_applications").update({ lead_stopped_at: new Date().toISOString() })

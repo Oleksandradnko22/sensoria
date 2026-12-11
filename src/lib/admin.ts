@@ -329,6 +329,11 @@ export function decideAuthorApplication(applicationId: string, decision: "invite
   return callAdmin("inviteAuthorApplication", { applicationId, decision }).then(() => undefined);
 }
 
+/** «Додати ліда»: saves the lead and sends letter 1 at once; sent=false → the helper sends it within the hour */
+export function addLead(name: string, email: string, profession: string): Promise<{ sent: boolean }> {
+  return callAdmin<{ ok: boolean; sent: boolean }>("addLead", { name, email, profession }).then((r) => ({ sent: !!r.sent }));
+}
+
 export function stopLeadLetters(applicationId: string): Promise<void> {
   return callAdmin("stopLeadLetters", { applicationId }).then(() => undefined);
 }

@@ -42,9 +42,9 @@ test("the personal link carries only the random code", () => {
 test("letters greet by first name and keep the approved wording", () => {
   const inv = leadInviteEmail("Олена Коваль", "https://s", "t").text;
   assert.match(inv, /Вітаємо, Олена!/);
-  assert.match(inv, /Тариф платформи — 30% за продажі з каталогу, 15% — за вашим посиланням\. Комісію еквайрингу утримує банк\./);
-  assert.match(inv, /Оплата надходить на ваш рахунок ФОП у monobank/);
-  assert.match(inv, /власна каса ПРРО \(наприклад, Checkbox\)/);
+  // 11.12.2026: no conditions in letter 1 (owner + lawyer) — they live on /for-authors
+  assert.doesNotMatch(inv, /ПРРО|Тариф платформи|ФОП/);
+  assert.match(inv, /Створити акаунт автора/);
   assert.match(leadInviteEmail("Автор Sensoria", "https://s", "t").text, /\nВітаємо!\n/);
   for (const t of [inv, leadReminderEmail("Олена", "https://s", "t").text, leadLastEmail("Олена", "https://s", "t").text]) {
     assert.doesNotMatch(t, /ділит|лікуван|терапі[яю] |діагноз|гарантован|замість психолога|одразу/i);

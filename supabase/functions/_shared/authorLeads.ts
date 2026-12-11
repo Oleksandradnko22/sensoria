@@ -90,10 +90,8 @@ const hello = (name: string) => {
 };
 const reason = "Ви отримали цей лист, бо залишили заявку автора Sensoria у формі в Facebook чи Instagram.";
 const stop = `Питання — відповідайте на цей лист або пишіть ${OPERATOR.email}. Якщо ви передумали, відповідайте «ні» — і ми більше не писатимемо щодо цієї заявки.`;
-// lawyer 10.12.2026: the cash register (ПРРО) is named before the contract — it is the author's own cost
-const money =
-  "Щоб продавати матеріали, потрібні ФОП з рахунком у monobank і власна каса ПРРО (наприклад, Checkbox) — через неї покупці отримують чеки. Підключення оплат — за анкетою банку, рішення ухвалює банк. Оплата надходить на ваш рахунок ФОП у monobank, а тариф Sensoria банк переказує окремим платежем за вашим дорученням. Безкоштовний матеріал можна опублікувати й без ФОП.";
-const tariff = "Тариф платформи — 30% за продажі з каталогу, 15% — за вашим посиланням. Комісію еквайрингу утримує банк. Без абонплати.";
+// 11.12.2026: the conditions (ФОП, ПРРО, tariff) left letter 1 — the owner found they scared people off and the lawyer
+// allowed removing them; they stay on /for-authors and in the author agreement.
 /** the personal link: a random code only, no name or e-mail in the address */
 export const leadLink = (site: string, token: string) => `${site}/author-signup?lead=${encodeURIComponent(token)}`;
 /** one click stops the series (lawyer 10.12.2026: a simple way to refuse is required by law) */
@@ -115,9 +113,6 @@ export function leadInviteEmail(name: string, site: string, token: string): Mail
         { type: "text", text: "Ви залишили заявку автора Sensoria у формі в Facebook чи Instagram. Ваші відповіді з форми вже збережені — заповнювати їх ще раз не потрібно." },
         { type: "text", text: "Наступний крок — створити акаунт автора: обрати напрями, придумати пароль і ознайомитися з договором. Це займе кілька хвилин." },
         { type: "button", label: "Створити акаунт автора", url: leadLink(site, token) },
-        { type: "text", text: "Потім ви підтвердите пошту, підпишете договір кодом з листа й допишете освіту та плани. Після цього ми розглянемо заявку й відкриємо кабінет — у ньому можна створити перший гайд, медитацію чи програму." },
-        { type: "text", text: money },
-        { type: "text", text: tariff },
         { type: "note", text: stop },
         stopLink(site, token),
       ],

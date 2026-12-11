@@ -735,6 +735,42 @@ Deno.serve(async (req) => {
       }
 
       // authors who registered by the link and signed the documents, waiting for the owner's approval
+      // «Перший матеріал»: approved authors and how far each got (owner 12.12.2026: the goal is a published material
+      // within 30 days of approval)
+      case "authorProgress": {
+        const { data: rows, error } = await admin.from("profiles")
+          .select("id, name, email, author_approved_at").eq("role", "author").not("author_approved_at", "is", null)
+          .is("deletion_requested_at", null).order("author_approved_at", { ascending: false }).limit(300);
+        if (error) return json({ error: error.message }, 500);
+        const ids = (rows ?? []).map((r) => r.id);
+        const [{ data: content }, { data: notes }] = ids.length ? await Promise.all([
+          admin.from("content").select("id, author_id, status, ever_published").in("author_id", ids),
+          admin.from("author_reminders").select("profile_id, kind").in("profile_id", ids).eq("mode", "sent"),
+        ]) : [{ data: [] }, { data: [] }];
+        const cids = (content ?? []).map((c) => c.id);
+        const { data: sales } = cids.length
+          ? await admin.from("purchases").select("content_id").in("content_id", cids).eq("status", "completed").gt("amount", 0)
+          : { data: [] };
+        const sold = new Set((sales ?? []).map((x) => x.content_id));
+        const logins = new Map<string, string | null>();
+        for (const id of ids) {
+          const { data: u } = await admin.auth.admin.getUserById(id);
+          logins.set(id, u?.user?.last_sign_in_at ?? null);
+        }
+        return json({
+          authors: (rows ?? []).map((r) => {
+            const mine = (content ?? []).filter((c) => c.author_id === r.id);
+            return {
+              id: r.id, name: r.name, email: r.email, approvedAt: r.author_approved_at, lastLogin: logins.get(r.id) ?? null,
+              drafts: mine.filter((c) => c.status !== "published" && !c.ever_published).length,
+              published: mine.filter((c) => c.status === "published" || c.ever_published).length,
+              sales: mine.filter((c) => sold.has(c.id)).length,
+              letters: (notes ?? []).filter((n) => n.profile_id === r.id).map((n) => n.kind),
+            };
+          }),
+        });
+      }
+
       case "pendingAuthors": {
         const { data: rows, error } = await admin.from("profiles")
           .select("id, name, email, member_since").eq("role", "author").is("author_approved_at", null)

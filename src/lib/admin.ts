@@ -306,6 +306,16 @@ export type PendingAuthor = {
   id: string; name: string; email: string; member_since: string; signed: boolean;
   application: (AuthorApplication & { education?: string | null; experience?: string | null; formats?: string[]; ready?: string | null }) | null;
 };
+/** approved authors on the way to their first material (admin «Перший матеріал») */
+export type AuthorProgress = {
+  id: string; name: string | null; email: string | null; approvedAt: string; lastLogin: string | null;
+  drafts: number; published: number; sales: number; letters: string[];
+};
+export async function fetchAuthorProgress(): Promise<AuthorProgress[]> {
+  const { authors } = await callAdmin<{ authors: AuthorProgress[] }>("authorProgress");
+  return authors;
+}
+
 export async function fetchPendingAuthors(): Promise<PendingAuthor[]> {
   const { authors } = await callAdmin<{ authors: PendingAuthor[] }>("pendingAuthors");
   return authors;

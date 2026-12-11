@@ -1,7 +1,7 @@
 // Admin → «Заявки авторів» (/for-authors): read the application, send the invitation (an e-mail with the author sign-up
 // link) or decline. Owner only (admin-data refuses support).
 import { useEffect, useState } from "react";
-import { addLead, approveAuthor, declineAuthor, decideAuthorApplication, fetchAuthorApplications, fetchPendingAuthors, stopLeadLetters, type AuthorApplication, type PendingAuthor } from "../../lib/admin";
+import { addLead, approveAuthor, fetchAuthorProgress, type AuthorProgress, declineAuthor, decideAuthorApplication, fetchAuthorApplications, fetchPendingAuthors, stopLeadLetters, type AuthorApplication, type PendingAuthor } from "../../lib/admin";
 
 const STATUS: Record<AuthorApplication["status"], [string, string]> = {
   new: ["Нова", "bg-amber-100 text-amber-800"],
@@ -61,6 +61,51 @@ function AddLead({ onAdded }: { onAdded: () => Promise<unknown> }) {
         </form>
       )}
       {msg && <p role={msg.ok ? "status" : "alert"} className={`mt-3 rounded-xl px-3 py-2 text-[14px] ${msg.ok ? "bg-emerald-50 text-emerald-900" : "bg-rose-50 text-rose-800"}`}>{msg.text}</p>}
+    </div>
+  );
+}
+
+// «Перший матеріал» (owner 12.12.2026): the goal is a published material within 30 days of approval; the bottleneck
+// is between «registered» and «published», so each approved author is shown with how far they got.
+const LETTER_NAMES: Record<string, string> = {
+  what_stops: "«Що заважає?» (7 днів)", first_material: "нагадування (14 днів)", first_published: "вітання з публікацією", first_sale: "вітання з продажем",
+};
+function FirstMaterial() {
+  const [rows, setRows] = useState<AuthorProgress[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => { fetchAuthorProgress().then(setRows).catch((e) => setError(e instanceof Error ? e.message : "Не вдалося завантажити.")); }, []);
+  if (error) return <p className="mb-8 text-[14px] text-rose-700">{error}</p>;
+  if (!rows) return null;
+  const days = (iso: string | null) => (iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000) : null);
+  const published = rows.filter((r) => r.published > 0).length;
+  return (
+    <div className="mb-8">
+      <h3 className="mb-1 text-[16px] font-semibold">Перший матеріал ({published} з {rows.length})</h3>
+      <p className="mb-3 text-[14px] text-black/60">Ціль: перший опублікований матеріал за 30 днів після схвалення. Найкраще допомагає особисте повідомлення від вас.</p>
+      {rows.length === 0 && <p className="text-[14px] text-black/50">Схвалених авторів ще немає.</p>}
+      <div className="flex flex-col gap-2">
+        {rows.map((r) => {
+          const d = days(r.approvedAt) ?? 0;
+          const login = days(r.lastLogin);
+          const late = r.published === 0 && d > 30;
+          const [label, tone] = r.sales > 0 ? ["є продажі", "bg-emerald-100 text-emerald-800"]
+            : r.published > 0 ? [`опубліковано: ${r.published}`, "bg-emerald-100 text-emerald-800"]
+            : r.drafts > 0 ? [`чернетки: ${r.drafts}`, "bg-amber-100 text-amber-800"]
+            : ["немає матеріалів", late ? "bg-rose-100 text-rose-800" : "bg-black/5 text-black/60"];
+          return (
+            <div key={r.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-black/5 bg-white px-4 py-3">
+              <div className="min-w-0 flex-1">
+                <div className="font-semibold">{r.name ?? "Без імені"}</div>
+                <div className="break-words text-[13px] text-black/55">
+                  {r.email} · схвалено {d} дн. тому · {login === null ? "ще не входив(-ла)" : login === 0 ? "заходив(-ла) сьогодні" : `останній вхід ${login} дн. тому`}
+                </div>
+                {r.letters.length > 0 && <div className="mt-1 text-[13px] text-black/55">Листи: {r.letters.map((k) => LETTER_NAMES[k] ?? k).join(", ")}</div>}
+              </div>
+              <span className={`rounded-full px-3 py-1 text-[13px] font-semibold ${tone}`}>{label}{late && r.drafts === 0 ? " · понад 30 днів" : ""}</span>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -138,6 +183,7 @@ export default function AdminAuthorApplications() {
   return (
     <section>
       <AddLead onAdded={load} />
+      <FirstMaterial />
       {/* registered by the link and signed the documents — waiting for approval */}
       <h3 className="mb-2 text-[16px] font-semibold">Чекають схвалення ({pending.length})</h3>
       <p className="mb-3 text-[14px] text-black/60">Зареєструвалися за посиланням. Одразу після підписання договору автор отримує лист із запрошенням до Telegram-спільноти авторів. «Схвалити» відкриває кабінет автора й надсилає лист.</p>

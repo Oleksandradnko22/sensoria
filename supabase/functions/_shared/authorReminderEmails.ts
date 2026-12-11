@@ -54,3 +54,83 @@ export function firstMaterialReminderEmail(name: string, site: string): { subjec
     }),
   };
 }
+
+// ── супровід першого матеріалу (owner 12.12.2026): one letter each, the helper's task «супровід» ──
+const onceReason = "Ви отримали цей лист, бо ви автор на Sensoria. Такий лист ми надсилаємо лише один раз.";
+
+/** cabinet opened 7–13 days ago and no material yet: ask what is in the way, offer help */
+export function whatStopsEmail(name: string, site: string): { subject: string; html: string; text: string } {
+  const subject = "Що заважає почати?";
+  return {
+    subject,
+    ...renderBrandEmail({
+      preheader: "Допоможемо з першим матеріалом — просто відповідайте на цей лист.",
+      heading: "Як вам кабінет автора?",
+      blocks: [
+        { type: "text", text: hello(name) },
+        { type: "text", text: "Минув тиждень, відколи ми відкрили ваш кабінет автора. Перший матеріал — найважчий крок: незрозуміло, з чого почати, або просто бракує часу." },
+        { type: "text", text: "Напишіть у відповідь одним реченням, що заважає, — ми допоможемо. Можемо й поговорити 20 хвилин: разом оберемо формат і складемо план вашого першого матеріалу." },
+        { type: "button", label: "Увійти в кабінет автора", url: `${site}/author-login` },
+        { type: "note", text: questions },
+      ],
+      reason: onceReason,
+    }),
+  };
+}
+
+/** the author's first material is in the catalogue */
+export function firstPublishedEmail(name: string, site: string, title: string, paid: boolean): { subject: string; html: string; text: string } {
+  const subject = "Ваш перший матеріал опубліковано";
+  return {
+    subject,
+    ...renderBrandEmail({
+      preheader: "Вітаємо! Ваш матеріал уже в каталозі Sensoria.",
+      heading: "Вітаємо з першою публікацією!",
+      blocks: [
+        { type: "text", text: hello(name) },
+        { type: "text", text: `Ваш матеріал «${title}» уже в каталозі Sensoria.` },
+        { type: "text", text: paid
+          ? "Порада: поділіться посиланням на матеріал зі своїми клієнтами — наприклад, як підтримкою між сесіями. За покупки за вашим посиланням тариф платформи — 15% замість 30%. Посилання — у кабінеті автора."
+          : "Порада: поділіться посиланням на матеріал зі своїми клієнтами — наприклад, як підтримкою між сесіями. Посилання — у кабінеті автора." },
+        { type: "button", label: "Відкрити кабінет автора", url: `${site}/author-login` },
+        { type: "note", text: questions },
+      ],
+      reason: onceReason,
+    }),
+  };
+}
+
+/** the first paid purchase of the author's material */
+export function firstSaleEmail(name: string, site: string, title: string): { subject: string; html: string; text: string } {
+  const subject = "Ваш перший продаж на Sensoria";
+  return {
+    subject,
+    ...renderBrandEmail({
+      preheader: "Хтось придбав ваш матеріал — вітаємо!",
+      heading: "Перший продаж!",
+      blocks: [
+        { type: "text", text: hello(name) },
+        { type: "text", text: `Хтось придбав ваш матеріал «${title}». Вітаємо з першим продажем на Sensoria!` },
+        { type: "text", text: "Оплата надходить на ваш рахунок ФОП у monobank. Деталі продажу — у кабінеті автора." },
+        { type: "text", text: "Наступний крок: розкажіть про матеріал своїм клієнтам або почніть другий — у кабінеті все поруч." },
+        { type: "button", label: "Відкрити кабінет автора", url: `${site}/author-login` },
+        { type: "note", text: questions },
+      ],
+      reason: onceReason,
+    }),
+  };
+}
+
+/** which «супровід» letter is due for one author now, if any (plain rule, tested) */
+export function nudgeDue(a: { approvedAt: string | null; hasContent: boolean; published: boolean; sold: boolean; sent: Set<string> }, now: Date):
+  "what_stops" | "first_published" | "first_sale" | null {
+  if (!a.approvedAt) return null;
+  // publication first, the sale an hour later at the earliest
+  if (a.published && !a.sent.has("first_published")) return "first_published";
+  if (a.sold && !a.sent.has("first_sale")) return "first_sale";
+  const open = now.getTime() - new Date(a.approvedAt).getTime();
+  const day = 86_400_000;
+  // day 14 has its own reminder (first_material) — this one only in the first week after it
+  if (!a.hasContent && open >= 7 * day && open < 14 * day && !a.sent.has("what_stops") && !a.sent.has("first_material")) return "what_stops";
+  return null;
+}

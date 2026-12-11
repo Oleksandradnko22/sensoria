@@ -37,7 +37,7 @@ import { authorApprovedEmail } from "../_shared/authorApprovedEmail.ts";
 import { reviewReasons, type ReviewApplication } from "../_shared/authorReviewRules.ts";
 import { checkMaterial, textsOf, type MaterialPart } from "../_shared/materialCheckRules.ts";
 import { watchdogProblems, type FailedRunRow, type HttpResponseRow } from "../_shared/watchdogRules.ts";
-import { firstMaterialReminderEmail, isReminderHour, signReminderEmail } from "../_shared/authorReminderEmails.ts";
+import { firstMaterialReminderEmail, firstPublishedEmail, firstSaleEmail, isReminderHour, nudgeDue, signReminderEmail, whatStopsEmail } from "../_shared/authorReminderEmails.ts";
 import { looksLikeSitePage, SITE_PAGES, siteVerdict, type PageResult } from "../_shared/siteCheckRules.ts";
 import { leadInviteEmail, leadLastEmail, leadLetterDue, leadReminderEmail, leadToApplication, type MetaLead } from "../_shared/authorLeads.ts";
 import { buildReportPdf, type ReportRow } from "../_shared/robotReportPdf.ts";
@@ -233,6 +233,72 @@ async function remindAuthors({ admin, site, send }: Ctx): Promise<Section[]> {
   if (would.length) out.push({
     title: "Нагадування авторам: кому надіслали б",
     text: `${would.length}. Нагадування вимкнені, доки юрист не погодить тексти (секрет AUTHOR_REMINDERS=on).`,
+    rows: would,
+    done: () => admin.from("author_reminders").upsert(record.map((x) => ({ ...x, at: new Date().toISOString() }))),
+  });
+  return out;
+}
+
+// ── 7а. супровід першого матеріалу (owner 12.12.2026) ──
+// One letter each to an approved author: «Що заважає почати?» on days 7–13 without a material, congratulations on the
+// first publication, on the first paid sale. The row in author_reminders is written BEFORE sending, so a letter can
+// never repeat (if author-nudges-2026-12-12.sql is not run yet, the insert fails and nothing is sent).
+// Secret AUTHOR_NUDGES=on sends; otherwise the owner sees whom they would go to.
+async function nudgeAuthors({ admin, site, send }: Ctx): Promise<Section[]> {
+  const live = Deno.env.get("AUTHOR_NUDGES") === "on";
+  if (live && !isReminderHour(new Date())) return [];
+  const { data: authors, error } = await admin.from("profiles")
+    .select("id, name, email, author_approved_at, is_banned")
+    .eq("role", "author").not("author_approved_at", "is", null).is("deletion_requested_at", null).is("left_platform_at", null).limit(500);
+  if (error) throw new Error(`супровід: ${error.message}`);
+  const ids = (authors ?? []).map((a) => a.id as string);
+  if (!ids.length) return [];
+  const [{ data: content, error: e1 }, { data: done, error: e2 }] = await Promise.all([
+    admin.from("content").select("id, author_id, title, status, ever_published, price").in("author_id", ids),
+    admin.from("author_reminders").select("profile_id, kind, mode").in("profile_id", ids),
+  ]);
+  if (e1 || e2) throw new Error(`супровід: ${(e1 ?? e2)!.message}`);
+  const contentIds = (content ?? []).map((c) => c.id as string);
+  const { data: sales, error: e3 } = contentIds.length
+    ? await admin.from("purchases").select("content_id").in("content_id", contentIds).eq("status", "completed").gt("amount", 0).gte("purchased_at", ago(30 * DAY))
+    : { data: [], error: null };
+  if (e3) throw new Error(`супровід: ${e3.message}`);
+  const soldIds = new Set((sales ?? []).map((p) => p.content_id as string));
+  const sentOf = new Map<string, Set<string>>();
+  for (const r of done ?? []) {
+    if (!live && r.mode === "would") (sentOf.get(r.profile_id) ?? sentOf.set(r.profile_id, new Set()).get(r.profile_id)!).add(r.kind);
+    if (r.mode === "sent") (sentOf.get(r.profile_id) ?? sentOf.set(r.profile_id, new Set()).get(r.profile_id)!).add(r.kind);
+  }
+  const names = { what_stops: "7 днів без матеріалу: «Що заважає почати?»", first_published: "перша публікація", first_sale: "перший продаж" };
+  const sent: Line[] = [], would: Line[] = [];
+  const record: { profile_id: string; kind: string; mode: string }[] = [];
+  for (const a of authors ?? []) {
+    const id = a.id as string, email = String(a.email ?? "");
+    if (!email || a.is_banned) continue;
+    const mine = (content ?? []).filter((c) => c.author_id === id);
+    const pub = mine.find((c) => c.status === "published" || c.ever_published);
+    const sold = mine.find((c) => soldIds.has(c.id as string));
+    const kind = nudgeDue({ approvedAt: a.author_approved_at as string, hasContent: mine.length > 0, published: !!pub, sold: !!sold, sent: sentOf.get(id) ?? new Set() }, new Date());
+    if (!kind) continue;
+    const who = `${a.name ?? "Без імені"} (${email})`;
+    if (!live) { would.push({ label: who, value: names[kind] }); record.push({ profile_id: id, kind, mode: "would" }); continue; }
+    // the mark first: a failed insert (e.g. the SQL not run yet) means no letter at all, never a repeated one
+    const { error: markError } = await admin.from("author_reminders").upsert({ profile_id: id, kind, mode: "sent", at: new Date().toISOString() });
+    if (markError) throw new Error(`супровід: ${markError.message}`);
+    const name = String(a.name ?? "");
+    const mail = kind === "what_stops" ? whatStopsEmail(name, site)
+      : kind === "first_published" ? firstPublishedEmail(name, site, String(pub!.title ?? ""), Number(pub!.price ?? 0) > 0)
+      : firstSaleEmail(name, site, String(sold!.title ?? ""));
+    const res = await send(email, mail);
+    if (!res?.ok) { await admin.from("author_reminders").delete().eq("profile_id", id).eq("kind", kind); continue; } // next hour again
+    await log(admin, "супровід автора");
+    sent.push({ label: who, value: names[kind] });
+  }
+  const out: Section[] = [];
+  if (sent.length) out.push({ title: "Супровід авторів: надіслано", text: `${sent.length}.`, rows: sent });
+  if (would.length) out.push({
+    title: "Супровід авторів: кому надіслали б",
+    text: `${would.length}. Листи вимкнені, доки власниця не погодить тексти (секрет AUTHOR_NUDGES=on).`,
     rows: would,
     done: () => admin.from("author_reminders").upsert(record.map((x) => ({ ...x, at: new Date().toISOString() }))),
   });
@@ -491,7 +557,7 @@ Deno.serve(async (req) => {
     // each task on its own: one failing does not stop the others; its error goes into the letter
     const sections: Section[] = [];
     const errors: Line[] = [];
-    for (const [name, task] of [["анкети", reviewAuthors], ["матеріали", checkMaterials], ["сторож", watchdog], ["нагадування", remindAuthors], ["листи лідам", leadLetters], ["сайт", checkSite], ["що чекає", remindOwner]] as const) {
+    for (const [name, task] of [["анкети", reviewAuthors], ["матеріали", checkMaterials], ["сторож", watchdog], ["нагадування", remindAuthors], ["супровід", nudgeAuthors], ["листи лідам", leadLetters], ["сайт", checkSite], ["що чекає", remindOwner]] as const) {
       try { sections.push(...await task(ctx)); } catch (e) { errors.push({ label: name, value: e instanceof Error ? e.message : String(e) }); }
     }
     if (errors.length) await log(admin, "помилка завдання", errors.length);

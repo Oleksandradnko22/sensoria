@@ -123,7 +123,7 @@ export function leadReminderEmail(name: string, site: string, token: string): Ma
         { type: "text", text: hello(name) },
         { type: "text", text: "Кілька днів тому ви залишили заявку автора Sensoria. Ваші відповіді збережені — лишилося створити акаунт автора: обрати напрями й придумати пароль." },
         { type: "button", label: "Створити акаунт автора", url: leadLink(site, token) },
-        { type: "text", text: "Якщо зручніше поговорити, відповідайте на цей лист — напишемо вам у Telegram чи Viber за номером із заявки." },
+        { type: "text", text: "Є запитання чи зручніше поговорити? Відповідайте на цей лист — ми напишемо вам." },
         { type: "note", text: stop },
         stopLink(site, token),
       ],

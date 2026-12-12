@@ -18,7 +18,7 @@
 - **Сегменти, аватари, висновки й стратегія (12.12.2026): marketing/viddil/tsa.md.** Читати перед будь-яким контентом чи рекламою.
 
 ## Канали
-- Instagram: @sensoria.courses. Threads. Мова — українська.
+- Instagram (з 12.12.2026): **@sensoria.authors** — для фахівців (колишній @sensoria.courses, з ним Threads); **@sensoria.courses** — новий, для учасників, поки неактивний. Мова — українська. Деталі: tsa.md, «Акаунти».
 - Реклама для авторів: Instagram boost 09–12.12, потім лід-форма Meta 13–18.12 (marketing/meta-ads-launch-2026-12-09.md).
 - Посилання з мітками: marketing/utm-links.md.
 

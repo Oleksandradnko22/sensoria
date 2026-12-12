@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Офіс агентів Sensoria</title>
-<meta name="claude:search" content="Ілюстрований офіс агентів Sensoria на 50-му поверсі в Нью-Йорку з панорамним вікном на Центральний парк, кухнею з кавомашиною, обіднім столом, робочими місцями й лаунжем. Помічниця сайту Марта працює щогодини о :15. Між роботою ходить офісом: кава, вода, обід, книжка, телефон. Нижче — її картка й завдання зі значками стану.">
+<meta name="claude:search" content="Ілюстрований офіс агентів Sensoria на 50-му поверсі в Нью-Йорку з панорамним вікном на Центральний парк, кухнею з кавомашиною, обіднім столом, робочими місцями й лаунжем. Помічниця сайту Марта й юристка Віра працюють щогодини о :15. Між роботою кожна сама по собі ходить офісом: кава, вода, обід, книжка, телефон. Нижче — картки працівниць і їхні завдання зі значками стану.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: теплий, трохи іронічний пульт власниці — як заглянути в офіс крізь скляні двері.
@@ -72,9 +72,9 @@ dt{color:var(--mute)}dd{margin:0}
 <body>
 <div class="band">
   <h1>Офіс агентів Sensoria</h1>
-  <p class="lead">Нью-Йорк, 50-й поверх, вікна на Центральний парк. Тут працює помічниця сайту Марта. Вона сідає за стіл щогодини о :15 за Києвом, решту часу живе своїм офісним життям.</p>
+  <p class="lead">Нью-Йорк, 50-й поверх, вікна на Центральний парк. Тут працюють помічниця сайту Марта й юристка Віра. Обидві сідають за стіл щогодини о :15 за Києвом, решту часу кожна живе своїм офісним життям.</p>
   <div class="scene">
-    <svg id="office" viewBox="0 0 1200 720" role="img" aria-label="Офіс на 50-му поверсі з видом на Центральний парк: кухня, обідній стіл, робоче місце, диван і книжкова полиця. Марта ходить офісом.">
+    <svg id="office" viewBox="0 0 1200 720" role="img" aria-label="Офіс на 50-му поверсі з видом на Центральний парк: кухня, обідній стіл, два робочі місця, диван і книжкова полиця. Марта й Віра ходять офісом, кожна сама по собі.">
       <defs>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="sk1" offset="0"/><stop id="sk2" offset="1"/></linearGradient>
         <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98a5e"/><stop offset="1" stop-color="#8f6440"/></linearGradient>
@@ -101,7 +101,7 @@ dt{color:var(--mute)}dd{margin:0}
       <g id="front"></g>
       <g id="bubbles"></g>
     </svg>
-    <div class="strip"><span class="pill" id="pill-marta"><i></i><span id="mode-marta">—</span></span><span>Нью-Йорк <b id="ny">—</b></span><span>Київ <b id="kyiv">—</b></span><span id="next"></span></div>
+    <div class="strip"><span class="pill" id="pill-marta"><i></i><span id="mode-marta">—</span></span><span class="pill" id="pill-vira"><i></i><span id="mode-vira">—</span></span><span>Нью-Йорк <b id="ny">—</b></span><span>Київ <b id="kyiv">—</b></span><span id="next"></span></div>
   </div>
 </div>
 
@@ -127,6 +127,28 @@ dt{color:var(--mute)}dd{margin:0}
       <span class="upd">Стан на <b>09.12.2026, 03:00</b> · оновлюється, коли попросите Claude</span>
       <div class="tasks" id="tasks-marta"></div>
       <p class="note">Звіт за добу — щовечора о 20:00 в адмінці, на «Головній». На пошту приходить лише те, що чекає вашого рішення або зламалось.</p>
+    </div>
+
+    <details class="card profile">
+      <summary class="who">
+        <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M18 32q-3 20 2 25h32q5-5 2-25z" fill="#1f1a24"/><path d="M14 72q2-16 22-16t22 16z" fill="#2f4a8a"/><rect x="32" y="46" width="8" height="10" fill="#d9a77f"/><circle cx="36" cy="34" r="15" fill="#d9a77f"/><path d="M20 37q-1-19 16-19t16 19q-10-3-15-12q-6 9-17 12z" fill="#1f1a24"/><ellipse cx="30" cy="36" rx="1.6" ry="2.1" fill="#2b2f45"/><ellipse cx="42" cy="36" rx="1.6" ry="2.1" fill="#2b2f45"/><circle cx="26" cy="42" r="2.4" fill="#f59a96" opacity=".5"/><circle cx="46" cy="42" r="2.4" fill="#f59a96" opacity=".5"/><path d="M32.5 42.5q3.5 3 7 0" stroke="#b5574f" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+        <div><h3>Віра</h3><div class="role">Юристка з формулювань · 38 років · зі Львова, у Нью-Йорку сьомий рік</div></div>
+        <span class="chev" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+      </summary>
+      <dl>
+        <dt>Зовнішність</dt><dd>Чорне каре, темно-синій піджак, графітові штани, теракотові лофери.</dd>
+        <dt>Характер</dt><dd>Стримана й точна. Читає кожне слово, але не панікує: пише лише тоді, коли справді треба виправити. Нічого не видаляє й не приховує сама — рішення ваше.</dd>
+        <dt>Кава</dt><dd>Чорна, без цукру. І трав'яний чай після обіду.</dd>
+        <dt>Обід</dt><dd>Суп дня й житній хліб.</dd>
+        <dt>Після роботи</dt><dd>Розгадує кросворди, читає вірші, дивиться, як у парку змінюється світло.</dd>
+        <dt>Графік</dt><dd>Щогодини о :15 за Києвом, разом із Мартою, кілька хвилин. І щоразу, коли на сайт виходять зміни.</dd>
+      </dl>
+    </details>
+    <div class="card">
+      <h3>Завдання Віри</h3>
+      <span class="upd">Стан на <b>12.12.2026</b> · оновлюється, коли попросите Claude</span>
+      <div class="tasks" id="tasks-vira"></div>
+      <p class="note">Віра працює за переліком слів і фраз від юриста, без ШІ й без кредитів Claude. Вона ловить відомі заборонені формулювання, а не зміст. Нові теми, акції й тексти для категорій Сон і Батьківство все одно йдуть до юриста.</p>
     </div>
   </div>
 </div>
@@ -177,6 +199,7 @@ $("planks").innerHTML=[400,436,476,522,574,632,698].map(y=>`<path d="M0 ${y}H120
 
 // ── furniture ──
 const deco={
+  vira:x=>`<rect x="${x+50}" y="426" width="13" height="14" rx="3" fill="#2b2f45"/><rect x="${x-84}" y="430" width="30" height="10" rx="1.5" fill="#fff"/><rect x="${x-81}" y="426" width="30" height="5" rx="1" fill="#e9e1d4"/><path d="M${x-48} 438l16-6" stroke="#c0573b" stroke-width="2" stroke-linecap="round"/>`,
   marta:x=>`<rect x="${x+52}" y="424" width="14" height="16" rx="3" fill="#fff"/><path d="M${x+66} 428q6 0 6 5t-6 5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="${x-70}" cy="428" r="12" fill="#3c9a5f"/><rect x="${x-76}" y="430" width="12" height="10" fill="#c96f3b"/>`};
 const desk=(x,label,id)=>`
   <g><rect x="${x-95}" y="440" width="190" height="14" rx="4" fill="#f4efe6"/><rect x="${x-88}" y="454" width="8" height="62" fill="#3a3f58"/><rect x="${x+80}" y="454" width="8" height="62" fill="#3a3f58"/>
@@ -201,7 +224,7 @@ $("furniture").innerHTML=`
   <g id="bowl" opacity="0"><ellipse cx="176" cy="576" rx="16" ry="6" fill="#fff"/><path d="M162 574q14 10 28 0" fill="#ff8a65"/><circle cx="172" cy="573" r="3" fill="#7cc36b"/></g>
   <circle cx="232" cy="574" r="9" fill="#7cc36b"/><rect x="228" y="574" width="8" height="10" fill="#c96f3b"/>
   <!-- desks -->
-  ${desk(540,"МАРТА","marta")}
+  ${desk(540,"МАРТА","marta")}${desk(770,"ВІРА","vira")}
   <!-- plant -->
   <g transform="translate(870,470)"><rect x="-16" y="-24" width="32" height="26" rx="4" fill="#c96f3b"/><path d="M0-24c-26-20-30-58-4-78 6 24 30 46 4 78zM0-24c20-12 38-34 26-60-14 14-30 30-26 60z" fill="#3c9a5f"/></g>
   <!-- bookshelf -->
@@ -212,7 +235,7 @@ $("furniture").innerHTML=`
   <!-- floor lamp -->
   <g transform="translate(1140,610)"><rect x="-2" y="-170" width="4" height="170" fill="#2b2f45"/><path d="M-26-170h52l-12-30h-28z" fill="#ffe7a8"/><ellipse cx="0" cy="0" rx="18" ry="5" fill="#2b2f45"/></g>`;
 // desk chairs stand in front of whoever sits at the desk
-$("front").innerHTML=chair(540,560);
+$("front").innerHTML=chair(540,560)+chair(770,560);
 
 // ── the workers ──
 // owner's rules: all workers are women; calm walking; break activities only outside work;
@@ -232,6 +255,18 @@ const WORKERS=[
     {to:"shelf",pose:"stand",prop:null,back:true,say:"Що б почитати…",sec:45},
     {to:"sofa",pose:"sit",prop:"book",say:"Ще один розділ",sec:180},
     {to:"cooler",pose:"stand",prop:"glass",say:"Вода — це важливо",sec:50}]},
+  {id:"vira",name:"Віра",desk:[770,548],
+   look:{hair:"#1f1a24",skin:"#d9a77f",top:"#2f4a8a",pants:"#3a3f58",shoe:"#c0573b",style:"bob"},
+   working:()=>{const m=kyivMin();return m>=15&&m<20},workSay:()=>"Перевіряю формулювання",
+   acts:[
+    {to:"window2",pose:"stand",prop:"cup",back:true,say:"Світло над парком",sec:90},
+    {to:"coffee",pose:"stand",prop:"cup",say:"Чорна, без цукру",sec:60},
+    {to:"sofa",pose:"sit",prop:"book",say:"Кросворд на 12 по горизонталі",sec:170},
+    {to:"cooler",pose:"stand",prop:"glass",say:"Склянка води",sec:50},
+    {to:"table",pose:"sit",prop:null,bowl:true,say:"Обід: суп дня",sec:140},
+    {to:"shelf",pose:"stand",prop:null,back:true,say:"Де ж та збірка віршів…",sec:50},
+    {to:"sofa",pose:"sit",prop:"book",say:"Ще один вірш",sec:150},
+    {to:"window2",pose:"stand",prop:"glass",back:true,say:"Гарний вечір",sec:80}]},
 ];
 WORKERS.forEach((W,k)=>{
   W.P=k===0?{x:540,y:548,pose:"sit",back:true,prop:null,walking:false,dir:1,dist:0}:{x:880,y:480,pose:"stand",back:true,prop:null,walking:false,dir:-1,dist:0};
@@ -335,9 +370,10 @@ function tick(now){
 function clock(){
   $("ny").textContent=tz("America/New_York",{hour:"2-digit",minute:"2-digit"});
   $("kyiv").textContent=tz("Europe/Kyiv",{hour:"2-digit",minute:"2-digit"});
-  const m=WORKERS[0].working();
+  const m=WORKERS[0].working(),v=WORKERS[1].working();
   $("pill-marta").classList.toggle("on",m);$("mode-marta").textContent=m?"Марта працює":"Марта на перерві";
-  const k=kyivMin();$("next").textContent=(m?"Марта: перерва з :20":`Марта: до роботи ${(75-k)%60||60} хв`);
+  $("pill-vira").classList.toggle("on",v);$("mode-vira").textContent=v?"Віра перевіряє формулювання":"Віра на перерві";
+  const k=kyivMin();$("next").textContent=(m?"Марта: перерва з :20":`Марта: до роботи ${(75-k)%60||60} хв`)+" · "+(v?"Віра: перерва з :20":`Віра: до роботи ${(75-k)%60||60} хв`);
 }
 city();WORKERS.forEach(W=>drawPerson(W));clock();setInterval(clock,20000);setInterval(city,600000);requestAnimationFrame(tick);
 }
@@ -354,7 +390,18 @@ const TASKS={
          "Матеріал лежить на модерації понад добу — нагадає один раз."]},
   {name:"Сайт і автоматичні задачі",st:"ok",state:"Сайт відкривається, задачі проходять",
    more:["Щогодини відкриває головну, «Для авторів», анкету автора, тест і /crisis і перевіряє, що вантажиться скрипт сайту. Не відкривається дві години поспіль — лист вам.",
-         "Також стежить за автоматичними задачами: розсилка, видалення акаунтів, каси. Помилка — лист вам."]}]};
+         "Також стежить за автоматичними задачами: розсилка, видалення акаунтів, каси. Помилка — лист вам."]}],
+ vira:[
+  {name:"Сайт, листи й чернетки соцмереж",st:"ok",state:"Перевіряє кожну зміну, що виходить на сайт",
+   more:["Щоразу, коли на GitHub приходять зміни, читає тексти сайту, листи людям і чернетки постів, каруселей і сценаріїв у папці marketing. Шукає: обіцянки результату, ліки й діагнози (крім «не діагноз»), «замість психолога» й «дешевше, ніж сесія», GAD-7 і PSS, «науково доведено», «психологічна допомога онлайн», «ділить» про оплату, емодзі на сайті й у листах.",
+         "Знайшла — GitHub надсилає вам лист «Юристка» з файлом, рядком і правилом. Усе чисто — листів немає. Свідомі винятки записані в scripts/legal-check-allow.txt.",
+         "Соцмережі — лише чернетки до публікації: в Instagram і Threads Віра не заходить, щоб не ризикувати акаунтом."]},
+  {name:"Матеріали й публікації авторів",st:"ok",state:"Щогодини о :15, лист лише коли є що виправити",
+   more:["Опубліковані програми, гайди й медитації — щоразу, коли автор змінив текст. Публікації й коментарі авторів і офіційні публікації Sensoria — нові й змінені за годину.",
+         "Шукає обіцянки результату, медицину, «замість психолога», шкали тестів. Нічого не приховує й не пише авторам сама: лист вам з назвою, місцем і фразою, рішення ваше.",
+         "Публікації учасників не читає: людина пише про себе, а кризові слова, контакти й реклама — робота фільтра сайту."]},
+  {name:"Чого Віра не вміє",st:"idle",state:"Ловить слова, а не зміст",
+   more:["Обіцянку без заборонених слів вона пропустить. Це страховка, а не заміна юриста: нові теми, акції, тексти для Сну й Батьківства — до юриста."]}]};
 const ICON={ok:'<i class="st ok" aria-label="усе працює"></i>',idle:'<i class="st idle" aria-label="чекає на задачу"></i>',wait:'<i class="st wait" aria-label="чекає вашого рішення">!</i>',bad:'<i class="st bad" aria-label="щось зламалось">!</i>'};
 for(const id in TASKS) document.getElementById("tasks-"+id).innerHTML=TASKS[id].map(t=>`
   <details class="task ${t.st}">

@@ -26,6 +26,10 @@
 // people filled on the site, registered authors, materials, scheduled jobs, the site itself — and writes only to
 // registered authors (reminders), to leads the owner added by hand (the series of 3 letters) and to the owner. It does NOT: contact Meta leads or any person who did not register
 // on the site, call Meta / Facebook / Instagram / Threads APIs, send messages in social networks, publish anything.
+// 9. Юристка (_shared/legalCheckRules.ts): authors' published materials (when their text changed) and posts/comments of
+//    authors and official Sensoria posts in «Публікації» — promises of a cure, medicine, «замість психолога», test scales.
+//    A letter only when something is found. Our own texts (site, letters, social drafts) are checked on every push by
+//    scripts/legal-check.mjs in GitHub Actions.
 // 7. Вечірній звіт о 20:00 за Києвом: a PDF in storage (robot-reports) + a row in robot_reports; the owner opens it on
 //    «Головна» in the admin panel and «Переглянуто» deletes it. Counts of the helper's own work only, no names.
 //
@@ -36,6 +40,7 @@ import { renderBrandEmail, type EmailBlock } from "../_shared/brandEmail.ts";
 import { authorApprovedEmail } from "../_shared/authorApprovedEmail.ts";
 import { reviewReasons, type ReviewApplication } from "../_shared/authorReviewRules.ts";
 import { checkMaterial, textsOf, type MaterialPart } from "../_shared/materialCheckRules.ts";
+import { AUTHOR_POST_RULES, checkText } from "../_shared/legalCheckRules.ts";
 import { watchdogProblems, type FailedRunRow, type HttpResponseRow } from "../_shared/watchdogRules.ts";
 import { firstMaterialReminderEmail, firstPublishedEmail, firstSaleEmail, isReminderHour, nudgeDue, signReminderEmail, whatStopsEmail } from "../_shared/authorReminderEmails.ts";
 import { looksLikeSitePage, SITE_PAGES, siteVerdict, type PageResult } from "../_shared/siteCheckRules.ts";
@@ -120,6 +125,25 @@ async function reviewAuthors({ admin, site, send }: Ctx): Promise<Section[]> {
   return out;
 }
 
+/** every text of a material: title, description, modules, lessons, guide and meditation bodies */
+async function materialParts(admin: SupabaseClient, it: { id: string; title?: unknown; description?: unknown }): Promise<MaterialPart[]> {
+  const parts: MaterialPart[] = [
+    { where: "назва", text: String(it.title ?? "") },
+    { where: "опис", text: String(it.description ?? "") },
+  ];
+  const { data: modules } = await admin.from("content_modules").select("id, title").eq("content_id", it.id);
+  for (const m of modules ?? []) parts.push({ where: `модуль «${m.title}»`, text: String(m.title ?? "") });
+  if (modules?.length) {
+    const { data: lessons } = await admin.from("content_items").select("title, body, transcript, practice, checklist, content_warning").in("module_id", modules.map((m) => m.id));
+    for (const l of lessons ?? []) parts.push({ where: `урок «${l.title}»`, text: textsOf(l).join(" \n ") });
+  }
+  for (const [table, where] of [["content_guide_body", "текст гайду"], ["content_guide_meta", "опис гайду"], ["content_meditation_body", "текст медитації"], ["content_meditation_meta", "опис медитації"]] as const) {
+    const { data } = await admin.from(table).select("*").eq("content_id", it.id).maybeSingle();
+    if (data) parts.push({ where, text: textsOf(data).join(" \n ") });
+  }
+  return parts;
+}
+
 // ── 2. матеріали на модерації ──
 async function checkMaterials({ admin }: Ctx): Promise<Section[]> {
   const { data: items, error } = await admin.from("content").select("id, kind, title, description, updated_at").eq("status", "review").limit(50);
@@ -133,20 +157,7 @@ async function checkMaterials({ admin }: Ctx): Promise<Section[]> {
   for (const it of items) {
     const version = String(it.updated_at ?? "");
     if (versionOf.get(it.id) === version) continue;
-    const parts: MaterialPart[] = [
-      { where: "назва", text: String(it.title ?? "") },
-      { where: "опис", text: String(it.description ?? "") },
-    ];
-    const { data: modules } = await admin.from("content_modules").select("id, title").eq("content_id", it.id);
-    for (const m of modules ?? []) parts.push({ where: `модуль «${m.title}»`, text: String(m.title ?? "") });
-    if (modules?.length) {
-      const { data: lessons } = await admin.from("content_items").select("title, body, transcript, practice, checklist, content_warning").in("module_id", modules.map((m) => m.id));
-      for (const l of lessons ?? []) parts.push({ where: `урок «${l.title}»`, text: textsOf(l).join(" \n ") });
-    }
-    for (const [table, where] of [["content_guide_body", "текст гайду"], ["content_guide_meta", "опис гайду"], ["content_meditation_body", "текст медитації"], ["content_meditation_meta", "опис медитації"]] as const) {
-      const { data } = await admin.from(table).select("*").eq("content_id", it.id).maybeSingle();
-      if (data) parts.push({ where, text: textsOf(data).join(" \n ") });
-    }
+    const parts = await materialParts(admin, it);
     const hits = checkMaterial(parts);
     const name = `«${it.title}» (${kindName[it.kind as string] ?? it.kind})`;
     if (!hits.length) clean.push({ label: name, value: "нічого з переліку не знайдено" });
@@ -162,6 +173,67 @@ async function checkMaterials({ admin }: Ctx): Promise<Section[]> {
     text: "Знайдено за переліком слів, без ШІ. Це лише підказка: читайте в контексті, рішення ухвалюєте ви в «Модерації».",
     rows: [...rows, ...clean],
     done: save,
+  }];
+}
+
+// ── 9. юристка: опубліковані матеріали й публікації авторів ──
+// The lawyer's wording rules (_shared/legalCheckRules.ts), no AI. Published materials: the whole text is hashed and
+// checked again only when it changed (an author can edit after approval). Posts and comments in «Публікації»: only by
+// authors and Sensoria's official posts, written or edited since the last run — participants speak about themselves,
+// and crisis words, contacts and ads are the site filter's job. A letter only when something needs fixing; each
+// version of a material and each post once.
+const sha1 = async (text: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(text))))
+  .map((b) => b.toString(16).padStart(2, "0")).join("");
+
+async function legalWatch({ admin, site }: Ctx): Promise<Section[]> {
+  const since = await getState(admin, "legal_checked_at");
+  const now = new Date().toISOString();
+  const rows: Line[] = [];
+  const marks: (() => PromiseLike<unknown>)[] = [];
+
+  const { data: published, error } = await admin.from("content").select("id, kind, title, description, slug").eq("status", "published").limit(500);
+  if (error) throw new Error(`юристка: ${error.message}`);
+  const kindName: Record<string, string> = { program: "програма", guide: "гайд", meditation: "медитація" };
+  for (const it of published ?? []) {
+    const parts = await materialParts(admin, it);
+    const hash = await sha1(parts.map((x) => x.text).join("\n"));
+    const key = `legal:content:${it.id}`;
+    if (await getState(admin, key) === hash) continue;
+    const name = `«${it.title}» (${kindName[it.kind as string] ?? it.kind})`;
+    for (const part of parts) for (const h of checkText(part.text, part.where, AUTHOR_POST_RULES, 10)) rows.push({ label: `${name} · ${h.where}`, value: `${h.label}: ${h.snippet}` });
+    marks.push(() => setState(admin, key, hash));
+  }
+
+  const { data: authors } = await admin.from("profiles").select("id, name").eq("role", "author");
+  const authorName = new Map((authors ?? []).map((a) => [a.id as string, String(a.name ?? "автор")]));
+  const ids = [...authorName.keys()];
+  let posts = admin.from("author_posts").select("id, author_id, body, official, updated_at").is("hidden_at", null).limit(500);
+  if (since) posts = posts.gt("updated_at", since);
+  const { data: postRows, error: postError } = await posts;
+  if (postError) throw new Error(`юристка, публікації: ${postError.message}`);
+  for (const p of postRows ?? []) {
+    if (!p.official && !authorName.has(p.author_id as string)) continue;
+    const who = p.official ? "офіційна публікація Sensoria" : `публікація автора ${authorName.get(p.author_id as string)}`;
+    for (const h of checkText(String(p.body ?? ""), who, AUTHOR_POST_RULES, 10)) rows.push({ label: h.where, value: `${h.label}: ${h.snippet}` });
+  }
+  if (ids.length) {
+    let comments = admin.from("author_post_comments").select("id, user_id, body").in("user_id", ids).limit(500);
+    if (since) comments = comments.gt("updated_at", since);
+    const { data: commentRows } = await comments;
+    for (const c of commentRows ?? []) {
+      for (const h of checkText(String(c.body ?? ""), `коментар автора ${authorName.get(c.user_id as string)}`, AUTHOR_POST_RULES, 10)) rows.push({ label: h.where, value: `${h.label}: ${h.snippet}` });
+    }
+  }
+
+  const done = async () => { for (const m of marks) await m(); await setState(admin, "legal_checked_at", now); };
+  if (!rows.length) { await done(); return []; }
+  await log(admin, "юристка: знахідки", rows.length);
+  return [{
+    important: true,
+    title: "Юристка: що варто виправити",
+    text: `Знайдено за правилами юриста, без ШІ. Перевірте в контексті: якщо це справді обіцянка результату, медицина чи заміна фахівця — попросіть автора виправити або приховайте публікацію. ${site}`,
+    rows: rows.slice(0, 40),
+    done,
   }];
 }
 
@@ -559,7 +631,7 @@ Deno.serve(async (req) => {
     // each task on its own: one failing does not stop the others; its error goes into the letter
     const sections: Section[] = [];
     const errors: Line[] = [];
-    for (const [name, task] of [["анкети", reviewAuthors], ["матеріали", checkMaterials], ["сторож", watchdog], ["нагадування", remindAuthors], ["супровід", nudgeAuthors], ["листи лідам", leadLetters], ["сайт", checkSite], ["що чекає", remindOwner]] as const) {
+    for (const [name, task] of [["анкети", reviewAuthors], ["матеріали", checkMaterials], ["сторож", watchdog], ["нагадування", remindAuthors], ["супровід", nudgeAuthors], ["листи лідам", leadLetters], ["сайт", checkSite], ["що чекає", remindOwner], ["юристка", legalWatch]] as const) {
       try { sections.push(...await task(ctx)); } catch (e) { errors.push({ label: name, value: e instanceof Error ? e.message : String(e) }); }
     }
     if (errors.length) await log(admin, "помилка завдання", errors.length);

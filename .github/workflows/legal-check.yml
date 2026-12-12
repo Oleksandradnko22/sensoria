@@ -1,0 +1,23 @@
+# Юристка: перевіряє тексти сайту, листів і чернеток соцмереж за правилами юриста (scripts/legal-check.mjs).
+# Без ШІ й без кредитів Claude. Якщо щось знайшла — запуск падає, і GitHub надсилає власниці лист зі списком.
+name: Юристка
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Перевірка формулювань
+        run: node --experimental-strip-types --no-warnings scripts/legal-check.mjs

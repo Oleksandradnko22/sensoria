@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "legal-check": "node --experimental-strip-types --no-warnings scripts/legal-check.mjs",
     "test": "node --experimental-strip-types --test src/utils/*.test.ts && node scripts/build-finance.mjs --check && node --experimental-strip-types scripts/build-materials-seed.mjs --check",
     "build:finance": "node scripts/build-finance.mjs",
     "deploy:finance": "node scripts/build-finance.mjs && npx supabase functions deploy finance --no-verify-jwt",

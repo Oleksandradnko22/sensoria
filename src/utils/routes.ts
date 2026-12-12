@@ -108,7 +108,9 @@ export const SHORT_LINKS: Record<string, { page: Page; state?: string }> = {
   "/son": { page: "state-selection", state: "sleep" },
   // for captions under videos about anxiety and sleep (lawyer, 03.12.2026)
   "/crisis": { page: "crisis-help" },
-  // the bio of @sensoria.authors (12.12.2026): a short address instead of a long UTM link; counted as campaign «avtoram»
+  // the bio of @sensoria.authors (12.12.2026): a short address instead of a long UTM link; counted as campaign
+  // «dlia-avtoriv». «/avtoram» was the first try (read as Russian) and stays working.
+  "/dlia-avtoriv": { page: "for-authors" },
   "/avtoram": { page: "for-authors" },
 };
 

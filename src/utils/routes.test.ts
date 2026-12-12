@@ -64,3 +64,9 @@ test("short addresses for social media", () => {
   assert.equal(SHORT_LINKS["/trivoga"].state, "anxiety");
   assert.equal(isKnownPath("/son"), true);
 });
+
+test("short link for the authors' Instagram bio", () => {
+  assert.equal(SHORT_LINKS["/avtoram"].page, "for-authors");
+  assert.equal(pageForPath("/avtoram").page, "for-authors");
+  assert.ok(isKnownPath("/avtoram"));
+});

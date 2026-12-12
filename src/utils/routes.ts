@@ -108,6 +108,8 @@ export const SHORT_LINKS: Record<string, { page: Page; state?: string }> = {
   "/son": { page: "state-selection", state: "sleep" },
   // for captions under videos about anxiety and sleep (lawyer, 03.12.2026)
   "/crisis": { page: "crisis-help" },
+  // the bio of @sensoria.authors (12.12.2026): a short address instead of a long UTM link; counted as campaign «avtoram»
+  "/avtoram": { page: "for-authors" },
 };
 
 function pageForPathBase(pathname: string): { page: Page; authorId: string | null } {

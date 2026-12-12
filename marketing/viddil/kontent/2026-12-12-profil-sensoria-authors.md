@@ -9,6 +9,6 @@
 Створюйте й продавайте програми, гайди й медитації
 Стати автором ↓
 
-**Посилання:** https://sensoria.courses/for-authors?utm_source=instagram&utm_medium=bio&utm_campaign=authors
+**Посилання:** sensoria.courses/avtoram (коротке, рахується як кампанія «avtoram»)
 
 Якщо в шапці «Без абонплати» — лише з тарифом: «Без абонплати · тариф 15–30% · Стати автором ↓».
